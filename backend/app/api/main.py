@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.app.api.resilience import CircuitBreaker, PublicTTLCache
@@ -77,6 +79,10 @@ def create_app() -> FastAPI:
         allow_origins=[
             "http://localhost:8501",
             "http://127.0.0.1:8501",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+            "http://localhost:8080",
+            "http://127.0.0.1:8080",
             "http://localhost:5173",
             "http://127.0.0.1:5173",
         ],
@@ -91,6 +97,22 @@ def create_app() -> FastAPI:
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"
         return resp
+
+    frontend_dir = Path(CONFIG.data_dir).parent / "frontend"
+    if frontend_dir.exists():
+        app.mount("/pwa", StaticFiles(directory=str(frontend_dir), html=True), name="pwa")
+
+    @app.get("/")
+    def root() -> dict:
+        return {
+            "service": "ADHI TATTVA API",
+            "version": CONFIG.version,
+            "docs": "/docs",
+            "pwa": "/pwa/" if frontend_dir.exists() else None,
+            "health": "/health",
+            "ready": "/ready",
+            "endpoints": ["/v1/verses", "/v1/stories", "/v1/daily", "/v1/graph", "/v1/guidance"],
+        }
 
     @app.get("/health")
     def health() -> dict:

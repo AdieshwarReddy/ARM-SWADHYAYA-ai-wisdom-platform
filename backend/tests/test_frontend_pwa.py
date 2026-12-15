@@ -5,6 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
+from backend.app.api.main import app
+
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 
@@ -37,4 +41,19 @@ def test_frontend_security_privacy_and_responsive_rules() -> None:
     assert "తెలుగు" in html_src and "हिन्दी" in html_src
     assert "@media (max-width: 480px)" in css_src
     assert "overflow-x: hidden" in css_src
+
+
+def test_fastapi_serves_root_and_pwa_frontend() -> None:
+    with TestClient(app) as client:
+        root_resp = client.get("/")
+        assert root_resp.status_code == 200
+        assert root_resp.json()["pwa"] == "/pwa/"
+
+        pwa_resp = client.get("/pwa/")
+        assert pwa_resp.status_code == 200
+        assert "ADHI TATTVA" in pwa_resp.text
+
+        man_resp = client.get("/pwa/manifest.webmanifest")
+        assert man_resp.status_code == 200
+        assert man_resp.json()["short_name"] == "ADHI TATTVA"
 

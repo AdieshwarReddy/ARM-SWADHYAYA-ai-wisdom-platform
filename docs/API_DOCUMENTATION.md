@@ -10,6 +10,8 @@
 
 | Method | Path | Cache Header | Description |
 | --- | --- | --- | --- |
+| `GET` | `/` | — | Root discovery metadata (`version`, `/docs`, `/pwa/`, endpoint index) |
+| `GET` | `/pwa/` | — | Decoupled zero-build PWA frontend (`frontend/`) served cleanly same-origin |
 | `GET` | `/health` | — | Liveness check (`status`, `version`, `corpus_valid`, `circuit_breaker`) |
 | `GET` | `/ready` | — | Readiness check (`503` if corpus failed validation) |
 | `GET` | `/metrics/summary` | — | Total guidance requests, shed count, public cache hits/misses, circuit state |
