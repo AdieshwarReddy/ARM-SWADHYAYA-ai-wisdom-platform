@@ -32,6 +32,16 @@ from backend.app.database.schemas import (
     VerseRecord,
 )
 from backend.app.database.session_store import PrivacySessionStore
+from backend.app.personalization.character_explorer import build_character_profiles
+from backend.app.personalization.daily_wisdom import (
+    build_offline_corpus_bundle,
+    format_shareable_wisdom_card,
+    get_daily_wisdom,
+)
+from backend.app.personalization.learning_engine import (
+    build_flashcards,
+    build_verified_quiz,
+)
 from backend.app.stories.story_engine import StoryGuidanceEngine
 from backend.app.validation.corpus_validator import (
     VerifiedCorpus,
@@ -96,6 +106,11 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
         .stApp {{
             background-color: {bg};
             color: {text_main};
+            overflow-x: hidden;
+        }}
+        .stButton > button, .stDownloadButton > button {{
+            min-height: 44px;
+            border-radius: 10px;
         }}
         .adhi-hero {{
             background: linear-gradient(135deg, #0F1E36 0%, #193156 100%);
@@ -104,6 +119,7 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
             border-radius: 14px;
             border-bottom: 3px solid {accent_gold};
             margin-bottom: 1rem;
+            overflow-wrap: anywhere;
         }}
         .adhi-hero h1 {{
             margin: 0;
@@ -123,6 +139,7 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
             padding: 1.1rem 1.25rem;
             margin-bottom: 0.95rem;
             color: {text_main};
+            overflow-wrap: anywhere;
         }}
         .adhi-shloka-box {{
             background-color: {shloka_bg};
@@ -131,18 +148,21 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
             padding: 1.1rem 1.25rem;
             margin: 0.75rem 0;
             color: {text_main};
+            overflow-wrap: anywhere;
         }}
         .adhi-sanskrit {{
             font-size: {shloka_font};
             line-height: 1.75;
             font-weight: 600;
             white-space: pre-line;
+            overflow-wrap: anywhere;
             margin-bottom: 0.5rem;
         }}
         .adhi-iast {{
             font-style: italic;
             color: {text_muted};
             white-space: pre-line;
+            overflow-wrap: anywhere;
             line-height: 1.6;
         }}
         .adhi-badge {{
@@ -378,8 +398,14 @@ def _render_guidance_response(
 
 
 def _render_ask_page(
-    engine: StoryGuidanceEngine, store: PrivacySessionStore, lang: str
+    corpus: VerifiedCorpus, engine: StoryGuidanceEngine, store: PrivacySessionStore, lang: str
 ) -> None:
+    daily = get_daily_wisdom(corpus)
+    if daily is not None:
+        with st.expander(f"{get_text(lang, 'daily_heading')} — {daily.verse.canonical_ref}"):
+            st.write(_localized(daily.verse.meanings, lang))
+            st.caption(daily.verse.sanskrit_devanagari.replace("\n", " / "))
+
     st.markdown(f"**{get_text(lang, 'suggested_heading')}:**")
     suggestions = SUGGESTED_SITUATIONS.get(lang, SUGGESTED_SITUATIONS["en"])
     cols = st.columns(len(suggestions))
@@ -554,6 +580,115 @@ def _render_story_explorer_page(corpus: VerifiedCorpus, lang: str) -> None:
             )
 
 
+def _render_daily_page(corpus: VerifiedCorpus, lang: str) -> None:
+    st.subheader(get_text(lang, "daily_heading"))
+    bundle = get_daily_wisdom(corpus)
+    if bundle is None:
+        return
+    st.caption(f"Date: `{bundle.day_iso}`")
+    _render_verse_card(bundle.verse, lang, compact=False)
+    if bundle.story is not None:
+        st.markdown(f"### {get_text(lang, 'sec_story')}: {_localized(bundle.story.title, lang)}")
+        st.write(_localized(bundle.story.summary, lang))
+        st.markdown(f"**{get_text(lang, 'sec_reflection')}:** {_localized(bundle.story.reflection_question, lang)}")
+    card_txt = format_shareable_wisdom_card(bundle, lang)
+    st.download_button(
+        label=get_text(lang, "share_card_btn"),
+        data=card_txt,
+        file_name=f"adhi_tattva_daily_{bundle.day_iso}.txt",
+        mime="text/plain",
+    )
+
+
+def _render_characters_page(corpus: VerifiedCorpus, lang: str) -> None:
+    st.subheader(get_text(lang, "characters_heading"))
+    st.info(get_text(lang, "characters_notice"))
+    profiles = build_character_profiles(corpus)
+    if not profiles:
+        return
+    selected_name = st.selectbox("Character", options=list(profiles.keys()))
+    prof = profiles[selected_name]
+    st.markdown(f"**Works:** {', '.join(prof.works)}")
+    theme_badges = " ".join(
+        f"<span class='adhi-badge'>{get_theme_label(t, lang)}</span>" for t in prof.themes
+    )
+    st.markdown(theme_badges, unsafe_allow_html=True)
+    for st_rec in prof.stories:
+        with st.expander(f"{_localized(st_rec.title, lang)} ({st_rec.source_work})"):
+            st.markdown(f"**Conflict:** {_localized(st_rec.central_conflict, lang)}")
+            st.markdown(f"**Decisions:** {_localized(st_rec.decisions_taken, lang)}")
+            st.markdown(f"**Consequences:** {_localized(st_rec.consequences, lang)}")
+    for v_rec in prof.verses:
+        with st.expander(f"{v_rec.canonical_ref}"):
+            _render_verse_card(v_rec, lang, compact=True)
+
+
+def _render_journal_page(store: PrivacySessionStore, lang: str) -> None:
+    st.subheader(get_text(lang, "journal_heading"))
+    session = st.session_state["user_session"]
+    if not session.consent_granted:
+        st.info(get_text(lang, "consent_needed_notice"))
+
+    cat_map = get_text(lang, "journal_cats")
+    selected_cat = st.selectbox(
+        get_text(lang, "journal_cat_label"),
+        options=list(cat_map.keys()),
+        format_func=lambda k: cat_map[k],
+    )
+    note_txt = st.text_area(get_text(lang, "reflection_note_label"), height=110, key="journal_note_box")
+    if st.button(get_text(lang, "save_reflection_btn"), key="journal_save_btn"):
+        if note_txt.strip():
+            st.session_state["user_session"] = store.add_reflection(
+                session=session,
+                note=note_txt,
+                themes=[],
+                category=selected_cat,
+            )
+            st.success(get_text(lang, "saved_feedback"))
+
+    reflections = st.session_state["user_session"].reflections
+    if reflections:
+        for r in reversed(reflections):
+            cat_label = cat_map.get(r.category, r.category)
+            st.markdown(f"- **[{cat_label}]** `{r.created_at[:19]}` — {r.note}")
+
+
+def _render_learning_page(
+    corpus: VerifiedCorpus, store: PrivacySessionStore, lang: str
+) -> None:
+    st.subheader(get_text(lang, "learning_heading"))
+    track = st.selectbox(
+        get_text(lang, "learning_track"),
+        options=["all", "beginner", "philosophical"],
+    )
+    cards = build_flashcards(corpus, track=track)
+    st.caption(f"Flashcards in track: {len(cards)}")
+    for idx, card in enumerate(cards[:6]):
+        with st.expander(f"Card {idx + 1}: {card.verse.canonical_ref} ({card.track})"):
+            _render_verse_card(card.verse, lang, compact=True)
+
+    st.divider()
+    questions = build_verified_quiz(corpus, lang=lang)
+    if questions:
+        answers: dict[str, int] = {}
+        for q in questions:
+            choice = st.radio(
+                q.prompt,
+                options=list(range(len(q.options))),
+                format_func=lambda i, opts=q.options: opts[i],
+                key=q.question_id,
+            )
+            answers[q.question_id] = choice
+        if st.button(get_text(lang, "learning_check_btn"), type="primary"):
+            score = sum(1 for q in questions if answers.get(q.question_id) == q.correct_index)
+            st.session_state["user_session"] = store.record_quiz_score(
+                st.session_state["user_session"], score=score, total=len(questions)
+            )
+            st.success(f"Score: {score} / {len(questions)}")
+            for q in questions:
+                st.caption(q.explanation)
+
+
 def _render_saved_privacy_page(
     corpus: VerifiedCorpus, store: PrivacySessionStore, lang: str
 ) -> None:
@@ -603,13 +738,21 @@ def _render_saved_privacy_page(
         for r in st.session_state["user_session"].reflections:
             st.markdown(f"- `{r.created_at[:19]}` — {r.note}")
 
-    col_exp, col_del = st.columns(2)
+    col_exp, col_off, col_del = st.columns(3)
     with col_exp:
         export_payload = store.export_session_json(st.session_state["user_session"])
         st.download_button(
             label=get_text(lang, "export_btn"),
             data=export_payload,
             file_name="adhi_tattva_session_export.json",
+            mime="application/json",
+        )
+    with col_off:
+        offline_json = build_offline_corpus_bundle(corpus)
+        st.download_button(
+            label=get_text(lang, "offline_export_btn"),
+            data=offline_json,
+            file_name="adhi_tattva_offline_corpus.json",
             mime="application/json",
         )
     with col_del:
@@ -680,11 +823,25 @@ def main() -> None:
                 }
             )
 
-        nav_options = ["ask", "library", "stories", "saved", "about"]
+        nav_options = [
+            "ask",
+            "daily",
+            "library",
+            "stories",
+            "characters",
+            "journal",
+            "learning",
+            "saved",
+            "about",
+        ]
         nav_labels = {
             "ask": get_text(lang, "nav_ask"),
+            "daily": get_text(lang, "nav_daily"),
             "library": get_text(lang, "nav_library"),
             "stories": get_text(lang, "nav_stories"),
+            "characters": get_text(lang, "nav_characters"),
+            "journal": get_text(lang, "nav_journal"),
+            "learning": get_text(lang, "nav_learning"),
             "saved": get_text(lang, "nav_saved"),
             "about": get_text(lang, "nav_about"),
         }
@@ -709,11 +866,19 @@ def main() -> None:
     )
 
     if page == "ask":
-        _render_ask_page(engine, store, lang)
+        _render_ask_page(corpus, engine, store, lang)
+    elif page == "daily":
+        _render_daily_page(corpus, lang)
     elif page == "library":
         _render_library_page(corpus, lang)
     elif page == "stories":
         _render_story_explorer_page(corpus, lang)
+    elif page == "characters":
+        _render_characters_page(corpus, lang)
+    elif page == "journal":
+        _render_journal_page(store, lang)
+    elif page == "learning":
+        _render_learning_page(corpus, store, lang)
     elif page == "saved":
         _render_saved_privacy_page(corpus, store, lang)
     else:

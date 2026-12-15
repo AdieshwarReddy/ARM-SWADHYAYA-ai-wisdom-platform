@@ -13,14 +13,12 @@
 
 > **Educational & Reflective Companion Notice:** ADHI TATTVA is an educational and reflective platform. It never claims divine authority and is not a substitute for qualified medical, psychological, financial, or legal professionals.
 
-## Current Phase: Phase 4 — AI Answer Generation
+## Current Phase: Phase 5 — Premium Application
 
-- **Multi-Collection Corpus & Structural Catalogs:** Covers **Bhagavad Gita** (18-chapter / 700-verse map + 11 verified verses), **Valmiki Ramayana** (all 7 Kandas + edition-notes catalog), **Mahabharata** (18-Parva catalog + Yaksha Prashna, Vidura Niti, Bhishma teachings), and **Sanskrit Pancha Mahakavyas** (*Raghuvamsha*, *Kumarasambhava*, *Kiratarjuniya*, *Shishupala Vadha*, *Naishadha Charita*), plus **14 structured authentic stories** in **English**, **Telugu (తెలుగు)**, and **Hindi (हिन्दी)**.
-- **Grounded RAG + Extractive Fallback (`backend/app/generation/`):** Loopback-only local LLM support (`LOCAL_LLM_ENDPOINT`) with guaranteed zero-hallucination `extractive_grounded` fallback, 4 response modes (`detailed`, `concise`, `story_only`, `research`), and Markdown export.
-- **Post-Generation Citation & Safety Validation (`backend/app/validation/response_validator.py`):** Blocks hallucinated references and divine/medical/miracle claims, automatically reverting to verified extractive synthesis.
-- **Conversational Follow-Ups (`backend/app/stories/conversation_manager.py`):** Ephemeral-by-default multi-turn context across English, Telugu, and Hindi.
-- **Hybrid Retrieval & Ingestion:** Okapi BM25 + dense semantic index + Hybrid RRF (`hybrid_retriever.py`), SARIT TEI-XML `<teiHeader>` license check, and Gita–Mahabharata deduplication (`corpus_ingestor.py`).
-- **Privacy & Safety:** Input/crisis/boundary guard (`safety_guard.py`) and ephemeral-default, opt-in SQLite session manager (`session_store.py`).
+- **9-Screen Multilingual Application (`streamlit_app/app.py`):** *Home & Ask Tattva*, *Daily Shloka & Story* (with shareable card), *Scripture Libraries* (4 collections + structural catalogs), *Story Explorer* (Theme + Character filters), *Character Explorer*, *Spiritual Journal* (6 categories), *Learning & Quizzes* (flashcards + verified EN/TE/HI quizzes), *Saved Wisdom & Privacy* (with offline JSON corpus export), and *Sources, Verification & Ethics*.
+- **Multi-Collection Corpus & Ingestion:** 27 verified verses across Bhagavad Gita, 7-Kanda Valmiki Ramayana, Mahabharata, and 5 Sanskrit Pancha Mahakavyas + 14 authentic stories, plus SARIT TEI-XML license gating and Gita–Mahabharata deduplication (`corpus_ingestor.py`).
+- **Hybrid Retrieval & Grounded RAG:** Okapi BM25 + dense semantic index + Hybrid RRF (`hybrid_retriever.py`), loopback-only local LLM support with `extractive_grounded` fallback (`rag_generator.py`), post-generation citation/safety guards (`response_validator.py`), and multi-turn follow-ups (`conversation_manager.py`).
+- **Privacy & Accessibility:** Ephemeral-default / opt-in SQLite session store (`session_store.py`), Warm Ivory / Deep Navy themes, Large Text mode, and mobile-safe CSS wrapping.
 - **Zero-Budget Compliant:** ₹0 expenditure; zero paid APIs.
 
 ## Quickstart (Local)

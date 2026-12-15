@@ -142,6 +142,7 @@ class PrivacySessionStore:
         note: str,
         themes: list[str],
         matched_story_id: Optional[str] = None,
+        category: str = "emotional_reflection",
     ) -> UserSessionRecord:
         """Store a personal reflection note in memory or consented SQLite."""
         cleaned = note.strip()
@@ -150,11 +151,26 @@ class PrivacySessionStore:
         entry = ReflectionNote(
             reflection_id=secrets.token_hex(8),
             created_at=_utc_now_iso(),
+            category=category,  # type: ignore[arg-type]
             themes=themes,
             matched_story_id=matched_story_id,
             note=cleaned[:2000],
         )
         updated = session.model_copy(update={"reflections": [*session.reflections, entry]})
+        return self._save_session_state(updated)
+
+    def record_quiz_score(
+        self, session: UserSessionRecord, score: int, total: int
+    ) -> UserSessionRecord:
+        """Record a self-check quiz score in ephemeral or consented session state."""
+        updated = session.model_copy(
+            update={
+                "quiz_scores": [
+                    *session.quiz_scores[-9:],
+                    {"recorded_at": _utc_now_iso(), "score": score, "total": total},
+                ]
+            }
+        )
         return self._save_session_state(updated)
 
     def append_conversation_turn(

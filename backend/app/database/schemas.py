@@ -98,6 +98,14 @@ class ReflectionNote(BaseModel):
 
     reflection_id: str
     created_at: str
+    category: Literal[
+        "gratitude",
+        "daily_responsibilities",
+        "emotional_reflection",
+        "nishkama_karma",
+        "attachments",
+        "next_intentions",
+    ] = "emotional_reflection"
     themes: list[str] = Field(default_factory=list)
     matched_story_id: Optional[str] = None
     note: str = Field(min_length=1, max_length=2000)
@@ -127,6 +135,7 @@ class UserSessionRecord(BaseModel):
     saved_story_ids: list[str] = Field(default_factory=list)
     reflections: list[ReflectionNote] = Field(default_factory=list)
     conversation_history: list[ConversationTurn] = Field(default_factory=list)
+    quiz_scores: list[dict] = Field(default_factory=list)
     created_at: str
     retention_expires_at: Optional[str] = None
 
