@@ -27,18 +27,25 @@
 cd adhi-tattva
 python -m pip install -r requirements.txt
 python -m pytest -v
-python -m streamlit run streamlit_app/app.py
+python run_app.py        # Streamlit Web UI (http://localhost:8501)
+python run_api.py        # FastAPI REST API (http://127.0.0.1:8000/docs)
 ```
 
 ## Documentation
 
-- [PROJECT_STATUS.md](PROJECT_STATUS.md) — Verified progress, commands, test results, and next milestone
+- [PROJECT_STATUS.md](PROJECT_STATUS.md) — Verified progress, Definition-of-Done audit, and test results
 - [DATASET_CARD.md](DATASET_CARD.md) — Corpus composition, schema, provenance, and limitations
+- [MODEL_CARD.md](MODEL_CARD.md) — ML training, leakage-free splits, and held-out test results
 - [PRIVACY_POLICY.md](PRIVACY_POLICY.md) — Ephemeral defaults, consent, isolation, and deletion guarantees
 - [COST_REGISTER.md](COST_REGISTER.md) — Actual ₹0 cost log and future tier boundaries
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System design and Phase 1 → 9 roadmap
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Complete 10-phase system architecture
+- [docs/EVALUATION_SUMMARY.md](docs/EVALUATION_SUMMARY.md) — Consolidated retrieval, RAG, safety, and load metrics
+- [docs/SCALABILITY_ARCHITECTURE_99K.md](docs/SCALABILITY_ARCHITECTURE_99K.md) — 99,000-user scaling design & local load benchmarks
+- [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) — FastAPI REST endpoint specification
+- [docs/SECURITY.md](docs/SECURITY.md) & [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) — Hardening & latency profiling
+- [docs/USER_MANUAL.md](docs/USER_MANUAL.md) & [docs/MAINTENANCE_GUIDE.md](docs/MAINTENANCE_GUIDE.md) — Operating & extending ADHI TATTVA
+- [docs/INTERVIEW_PREP_60_PLUS.md](docs/INTERVIEW_PREP_60_PLUS.md) & [docs/PORTFOLIO_AND_DEMO_GUIDE.md](docs/PORTFOLIO_AND_DEMO_GUIDE.md) — 65 interview Q&As, demo scripts, and resume bullets
 - [docs/LICENSING_RESEARCH.md](docs/LICENSING_RESEARCH.md) — Legal assessment of GRETIL, SARIT, Wikisource, and IITK
-- [docs/PHASE1_LEARNING_GUIDE.md](docs/PHASE1_LEARNING_GUIDE.md) — Interview & engineering walkthrough of Phase 1
 
 ## License
 

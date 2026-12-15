@@ -1,40 +1,50 @@
-# ADHI TATTVA — Project Status
+# ADHI TATTVA — Project Status & Definition-of-Done Audit
 
 **Last Updated:** 2026-12-15  
-**Current Phase:** Phase 9 — Scalability (**Completed & Verified Locally**)  
-**Next Milestone:** Phase 10 — Final Engineering & Portfolio (System Diagrams, Complete Evaluation Synthesis, 60+ Interview Q&As, Demo Walkthrough, Resume Bullets, Maintenance Guide)
+**Current Phase:** Phase 10 — Final Engineering and Portfolio (**Completed**)  
+**Total Actual Expenditure:** **₹0** (`COST_REGISTER.md`)
 
 ---
 
-## 1. Completed Phases Summary
+## 1. Completed Phases (1 → 10)
 
-- **Phases 1–8:** Foundation, Hybrid RRF core intelligence, 4-collection corpus (27 verses / 14 stories + catalogs + SARIT TEI ingestor), Grounded RAG + safety/citation guards, 10-screen UI, Multimodal OCR/Voice/TTS, 153-query dataset + PyTorch Pairwise Reranker (`0.9361` MRR), and security/performance/Docker/CI readiness.
-- **Phase 9 — Scalability:**
-  1. **Stateless FastAPI Service (`backend/app/api/main.py`, `run_api.py`):** Exposes `/health`, `/ready`, `/metrics/summary`, CDN-cacheable public scripture endpoints (`/v1/verses`, `/v1/stories`, `/v1/daily` with `public, max-age=3600`), and strictly uncached `POST /v1/guidance` (`Cache-Control: private, no-store`).
-  2. **Resilience Controls (`backend/app/api/resilience.py`):** Thread-safe LRU+TTL public cache, `CircuitBreaker`, `asyncio.Semaphore` bounded concurrency + overload shedding, and per-session rate limiting.
-  3. **Controlled Local Load Testing (`load_testing/run_load_test.py` -> `local_load_test_results.json`):** Tested 10, 100, and 500 concurrent requests on 1 local Uvicorn worker (`127.0.0.1:8019`).
-  4. **99,000-User Architecture & Deployment Blueprints:** `docs/SCALABILITY_ARCHITECTURE_99K.md`, `docs/API_DOCUMENTATION.md`, `deployment/nginx.conf.example`, and `deployment/docker-compose.scale.yml`.
-
----
-
-## 2. Observed Single-Worker Load-Test Results (1 Local Uvicorn Worker)
-
-| Tier | Endpoint | RPS | P50 | P95 | Error Rate |
-| ---: | --- | ---: | ---: | ---: | ---: |
-| 10 | `GET /v1/verses` (cached) | 471.26 | 19.67 ms | 20.20 ms | 0.0% |
-| 10 | `POST /v1/guidance` | 46.49 | 212.31 ms | 213.79 ms | 0.0% |
-| 100 | `GET /v1/verses` (cached) | 498.13 | 99.79 ms | 176.74 ms | 0.0% |
-| 100 | `POST /v1/guidance` | 47.20 | 1,258.23 ms | 2,040.67 ms | 0.0% |
-| 500 | `GET /v1/verses` (cached) | 102.10 | 3,339.32 ms | 4,512.50 ms | 0.2% (499/500 ok) |
-| 500 | `POST /v1/guidance` | 25.20 | 19,549.01 ms | 19,664.98 ms | 52.6% (237 ok, 263 timeouts) |
-
-- **Post-Burst Recovery:** `post_burst_recovery_ok: true`.
-- **Full Pytest Suite (Phases 1–9):** Verified passing after final edits (`42 passed`).
-- **Cost Expenditure:** **₹0** (`COST_REGISTER.md`).
+| Phase | Status | Key Artifact / Verification |
+| --- | --- | --- |
+| Phase 1 — Foundation | Completed | Repo, schemas, licensing research, privacy session store, Streamlit MVP |
+| Phase 2 — Core Intelligence | Completed | Language detector, query understanding, Okapi BM25, dense LSA/E5, Hybrid RRF, 45-query eval |
+| Phase 3 — Knowledge Expansion | Completed | 4-collection corpus (27 verses, 14 stories), 18-ch/7-kanda/18-parva/5-kavya catalogs, SARIT TEI ingestor, deduplication |
+| Phase 4 — AI Answer Generation | Completed | Grounded RAG context builder, local LLM / extractive fallback, post-gen citation & safety guards, follow-ups, Research mode |
+| Phase 5 — Premium Application | Completed | 10-screen UI, Daily Wisdom, Character Explorer, 6-category Spiritual Journal, Flashcards & Quizzes, Offline Bundle |
+| Phase 6 — Multimodal Intelligence | Completed | Client Web Speech TTS, voice duration/size validation, Otsu image preprocessing, honest OCR scanner + CER/WER, TXT/DOCX/PDF sanitizer |
+| Phase 7 — Custom Training | Completed | 153-query EN/TE/HI annotation set, zero-leakage splits, PyTorch contrastive baseline + PyTorch Pairwise Reranker (`0.9361` MRR) |
+| Phase 8 — Free Deployment | Completed | Non-root Dockerfile, GitHub Actions CI, rate limiter, XSRF/CORS hardening, security tests, cold/warm perf profiling |
+| Phase 9 — Scalability | Completed | Stateless FastAPI API (`run_api.py`), TTL public cache, circuit breaker, 10/100/500 local load tests, 99k architecture |
+| Phase 10 — Engineering & Portfolio | Completed | Architecture, User Manual, Maintenance Guide, Evaluation Summary, 65 Interview Q&As, Demo/Resume Guide |
 
 ---
 
-## 3. Next Milestone (Phase 10 — Final Engineering & Portfolio)
+## 2. Honest Definition-of-Done Audit (Section 26)
 
-1. Complete final engineering portfolio materials: 60+ implementation-grounded technical interview Q&As, 2-minute & 5-minute demo scripts, system design walkthrough, truthful resume bullets, and maintenance guide.
-2. Perform final Definition-of-Done audit across all 28 checklist items (honestly distinguishing verified local capabilities from deferred items).
+Items checked `[x]` are directly verified in code, automated tests, or execution logs; unchecked `[ ]` items clearly state what remains external, deferred, or pending user action.
+
+- [x] Verified scripture and literary seed corpus (27 verses across Gita, 7-Kanda Ramayana, Mahabharata, 5 Pancha Mahakavyas; 14 stories; structural catalogs for 700-verse Gita, 7 Kandas, 18 Parvas, 5 Mahakavyas)
+- [ ] Full verse-by-verse bulk corpus ingestion (awaiting bulk public-domain/SARIT file download & human review via `ml/preprocessing/corpus_ingestor.py`)
+- [x] Source licenses documented (`data/sources.json`, `docs/LICENSING_RESEARCH.md`)
+- [x] Story-based problem understanding & relevant authentic story retrieval
+- [x] Exact citation validation (`corpus_validator.py`, `response_validator.py`)
+- [x] Keyword retrieval (`OkapiBM25Index`, `TfidfVectorizer`)
+- [x] Semantic retrieval (`DenseSemanticIndex`: `tfidf_svd_lsa` offline + `multilingual-e5-small` hook)
+- [x] Hybrid retrieval (`HybridRetriever` Reciprocal Rank Fusion + trained PyTorch `PairwiseRerankerMLP`)
+- [x] RAG + documented extractive fallback (`GroundedRAGGenerator`, `1.0` citation validity in `evaluate_phase4_generation.py`)
+- [x] English, Telugu (`తెలుగు`), and Hindi (`हिन्दी`) support verified across UI, retrieval, quizzes, and evals
+- [x] Audio output (`audio_tts.py` Web Speech API player verified in HTML/component & Streamlit UI; device voice presence depends on user's OS/browser)
+- [x] Voice input & handwriting OCR pipeline built with duration/size limits, Otsu preprocessing, CER/WER metrics, and mandatory user confirmation (`faster-whisper` and `tesseract.exe`/`opencv-python` native binaries are not installed in this local environment, so status reports `engine_unavailable` honestly without fabricating text)
+- [x] Responsive CSS & 10-screen UI verified via `AppTest` in Light/Dark & Large Text Telugu mode
+- [ ] Live human visual screenshots across 320px/360px/390px mobile viewports and demonstration video (to be captured by you when running `python run_app.py` locally)
+- [x] Privacy, consent controls, user data isolation, no mandatory signup, no required paid API (₹0)
+- [x] Actual model training experiments (`train_contrastive_retriever.py`, `train_reranker.py`) & independent leakage-free evaluation (`0.9361` MRR)
+- [x] Security testing (`test_phase8_security.py`) & performance profiling (`profile_performance.py`: `63.69 ms` warm full answer)
+- [ ] Verified public free-tier deployment (Streamlit Community Cloud / HF Spaces configs ready; external publishing withheld awaiting explicit user approval per Section 27)
+- [x] Actual concurrent user capacity documented (`10` & `100` concurrent at `0%` error; `500` concurrent limits & recovery measured in `local_load_test_results.json`)
+- [x] 99,000-user scaling architecture documented (`docs/SCALABILITY_ARCHITECTURE_99K.md`)
+- [x] Complete technical documentation, 65 interview Q&As, demo scripts, and resume bullets (`docs/`)
