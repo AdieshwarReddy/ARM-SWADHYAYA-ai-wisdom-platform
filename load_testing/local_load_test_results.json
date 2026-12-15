@@ -1,0 +1,101 @@
+{
+  "target_host": "http://127.0.0.1:8019",
+  "workers": 1,
+  "cold_start_ms": 4989.22,
+  "tiers": [
+    {
+      "concurrency": 10,
+      "endpoint": "public_verses",
+      "wall_seconds": 0.021,
+      "throughput_rps": 471.26,
+      "avg_ms": 17.43,
+      "p50_ms": 19.67,
+      "p95_ms": 20.2,
+      "p99_ms": 20.2,
+      "status_counts": {
+        "200": 10
+      },
+      "error_rate_pct": 0.0
+    },
+    {
+      "concurrency": 10,
+      "endpoint": "guidance_post",
+      "wall_seconds": 0.215,
+      "throughput_rps": 46.49,
+      "avg_ms": 200.02,
+      "p50_ms": 212.31,
+      "p95_ms": 213.79,
+      "p99_ms": 213.79,
+      "status_counts": {
+        "200": 10
+      },
+      "error_rate_pct": 0.0
+    },
+    {
+      "concurrency": 100,
+      "endpoint": "public_verses",
+      "wall_seconds": 0.201,
+      "throughput_rps": 498.13,
+      "avg_ms": 101.6,
+      "p50_ms": 99.79,
+      "p95_ms": 176.74,
+      "p99_ms": 186.54,
+      "status_counts": {
+        "200": 100
+      },
+      "error_rate_pct": 0.0
+    },
+    {
+      "concurrency": 100,
+      "endpoint": "guidance_post",
+      "wall_seconds": 2.119,
+      "throughput_rps": 47.2,
+      "avg_ms": 1224.87,
+      "p50_ms": 1258.23,
+      "p95_ms": 2040.67,
+      "p99_ms": 2077.17,
+      "status_counts": {
+        "200": 100
+      },
+      "error_rate_pct": 0.0
+    },
+    {
+      "concurrency": 500,
+      "endpoint": "public_verses",
+      "wall_seconds": 4.897,
+      "throughput_rps": 102.1,
+      "avg_ms": 3052.89,
+      "p50_ms": 3339.32,
+      "p95_ms": 4512.5,
+      "p99_ms": 4698.36,
+      "status_counts": {
+        "200": 499,
+        "exception": 1
+      },
+      "error_rate_pct": 0.2
+    },
+    {
+      "concurrency": 500,
+      "endpoint": "guidance_post",
+      "wall_seconds": 19.841,
+      "throughput_rps": 25.2,
+      "avg_ms": 11539.58,
+      "p50_ms": 19549.01,
+      "p95_ms": 19664.98,
+      "p99_ms": 19760.0,
+      "status_counts": {
+        "200": 237,
+        "exception": 263
+      },
+      "error_rate_pct": 52.6
+    }
+  ],
+  "post_burst_recovery_ok": true,
+  "server_metrics": {
+    "total_guidance_requests": 347,
+    "shed_requests": 0,
+    "public_cache_hits": 608,
+    "public_cache_misses": 1,
+    "circuit_breaker_state": "closed"
+  }
+}

@@ -1,0 +1,32 @@
+# Reference multi-service topology (architecture blueprint; not run on free single-node hosting)
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf.example:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-1
+      - api-2
+
+  api-1:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    command: ["python", "run_api.py", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      - APP_ENV=production
+
+  api-2:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    command: ["python", "run_api.py", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      - APP_ENV=production
+
+  redis:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--save", ""]
+

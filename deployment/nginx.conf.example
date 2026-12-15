@@ -1,0 +1,44 @@
+# Example Nginx Reverse Proxy for ADHI TATTVA Production Scaling
+worker_processes auto;
+
+events {
+    worker_connections 4096;
+}
+
+http {
+    gzip on;
+    gzip_types text/plain application/json text/css application/javascript;
+
+    limit_req_zone $binary_remote_addr zone=guidance_limit:20m rate=10r/s;
+
+    upstream adhi_api_pool {
+        least_conn;
+        server api-1:8000;
+        server api-2:8000;
+        keepalive 64;
+    }
+
+    server {
+        listen 80;
+
+        location /v1/verses {
+            proxy_pass http://adhi_api_pool;
+            proxy_set_header Host $host;
+            add_header Cache-Control "public, max-age=3600";
+        }
+
+        location /v1/guidance {
+            limit_req zone=guidance_limit burst=20 nodelay;
+            proxy_pass http://adhi_api_pool;
+            proxy_set_header Host $host;
+            proxy_read_timeout 15s;
+            add_header Cache-Control "private, no-store";
+        }
+
+        location / {
+            proxy_pass http://adhi_api_pool;
+            proxy_set_header Host $host;
+        }
+    }
+}
+

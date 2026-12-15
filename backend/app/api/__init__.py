@@ -1,0 +1,2 @@
+"""Stateless FastAPI service package."""
+

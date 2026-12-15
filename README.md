@@ -13,13 +13,13 @@
 
 > **Educational & Reflective Companion Notice:** ADHI TATTVA is an educational and reflective platform. It never claims divine authority and is not a substitute for qualified medical, psychological, financial, or legal professionals.
 
-## Current Phase: Phase 8 — Free Deployment & Production Readiness
+## Current Phase: Phase 9 — Scalability & Independent API
 
 - **10-Screen Multilingual Application (`streamlit_app/app.py`):** *Home & Ask Tattva*, *Daily Shloka & Story*, *Scripture Libraries*, *Story Explorer*, *Character Explorer*, *Spiritual Journal*, *Learning & Quizzes*, *Voice, Handwriting & Docs*, *Saved Wisdom & Privacy*, and *Sources, Verification & Ethics*.
-- **Production, Security & Performance ([SECURITY.md](docs/SECURITY.md), [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md), [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)):** Non-root `deployment/Dockerfile`, GitHub Actions CI (`.github/workflows/ci.yml`), sliding-window rate limiting, XSRF/CORS hardening, `2.07 s` cold start, and `63.69 ms` mean full extractive answer latency.
+- **Stateless FastAPI Backend & 99k Scaling Architecture ([API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md), [SCALABILITY_ARCHITECTURE_99K.md](docs/SCALABILITY_ARCHITECTURE_99K.md)):** Independent REST API (`run_api.py`), public TTL caching (`public, max-age=3600`), uncached private guidance (`private, no-store`), circuit breaker, concurrency semaphore, Nginx/Compose blueprints, and local 10/100/500 concurrent load-test measurements (`498 RPS` cached / `47 RPS` guidance at 0% error up to 100 concurrent on 1 worker).
+- **Production, Security & Performance ([SECURITY.md](docs/SECURITY.md), [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md), [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)):** Non-root `deployment/Dockerfile`, GitHub Actions CI, rate limiting, XSRF/CORS hardening, and `63.69 ms` warm full answer latency.
 - **Custom ML Training & Evaluation ([MODEL_CARD.md](MODEL_CARD.md)):** 153 reviewed EN/TE/HI queries split strictly by `paraphrase_group_id` (`train=90`, `val=27`, `test=36`), PyTorch InfoNCE contrastive baseline, and PyTorch `MarginRankingLoss` pairwise reranker (**0.9361 MRR** on held-out test queries).
-- **Multimodal & Grounded RAG:** Web Speech Listen player (`en-IN`, `te-IN`, `hi-IN`), duration-bounded voice capture, Otsu image preprocessing + OCR scanner with CER/WER metrics, injection-resistant `.txt`/`.docx`/`.pdf` extraction, Okapi BM25 + Hybrid RRF, loopback-only local LLM support with `extractive_grounded` fallback, and post-generation citation/safety guards.
-- **Privacy & Zero-Budget:** Ephemeral-default / opt-in SQLite session store, **₹0** expenditure, zero paid APIs.
+- **Multimodal, Grounded RAG & Zero-Budget:** Web Speech Listen player, voice validation, Otsu OCR scanner with CER/WER metrics, injection-resistant `.txt`/`.docx`/`.pdf` extraction, Okapi BM25 + Hybrid RRF, `extractive_grounded` fallback, and **₹0** expenditure.
 
 ## Quickstart (Local)
 
