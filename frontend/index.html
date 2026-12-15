@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F2942" />
+  <title>ADHI TATTVA — Ancient Wisdom. Modern Intelligence.</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-theme="light">
+  <header class="adhi-header">
+    <div class="adhi-header-inner">
+      <div>
+        <h1 id="brandTitle">ADHI TATTVA • तत्त्व • తత్త్వం</h1>
+        <p id="brandSubtitle" class="subtitle">Ancient Wisdom. Modern Intelligence.</p>
+      </div>
+      <div class="header-controls">
+        <label for="langSelect" class="sr-only">Language</label>
+        <select id="langSelect" aria-label="Language selector">
+          <option value="en">English</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+        </select>
+        <button id="themeToggle" type="button" class="btn-secondary">Dark Theme</button>
+        <button id="largeTextToggle" type="button" class="btn-secondary">Large Text</button>
+      </div>
+    </div>
+    <div id="boundaryBanner" class="boundary-banner">
+      Educational & Reflective Companion: ADHI TATTVA is not a divine authority, medical professional, therapist, or legal/financial advisor.
+    </div>
+  </header>
+
+  <nav class="adhi-nav" aria-label="Primary navigation">
+    <button type="button" class="nav-btn active" data-view="ask" id="navAsk">Ask Tattva</button>
+    <button type="button" class="nav-btn" data-view="daily" id="navDaily">Daily Wisdom</button>
+    <button type="button" class="nav-btn" data-view="library" id="navLibrary">Scripture Library</button>
+    <button type="button" class="nav-btn" data-view="graph" id="navGraph">Knowledge Graph</button>
+  </nav>
+
+  <main class="adhi-main">
+    <section class="api-bar card" aria-label="API connection">
+      <label for="apiBaseInput" id="apiLabel">FastAPI Backend URL (local or deployed):</label>
+      <div class="api-row">
+        <input id="apiBaseInput" type="url" value="http://127.0.0.1:8000" />
+        <button id="checkHealthBtn" type="button" class="btn-secondary">Check API</button>
+        <span id="apiStatusBadge" class="status-pill">Not checked</span>
+      </div>
+    </section>
+
+    <section id="view-ask" class="view active">
+      <div class="card">
+        <h2 id="askHeading">Share Your Real-Life Situation</h2>
+        <div class="prompt-chips">
+          <button type="button" class="chip" data-prompt="I am preparing for interviews, but I am afraid that I will fail. Everyone around me is getting jobs.">Interview Fear</button>
+          <button type="button" class="chip" data-prompt="నాకు చిన్న విషయాలకే కోపం వస్తోంది మరియు నా మాటలు ఇతరులను బాధపెడుతున్నాయి.">కోపం (Telugu)</button>
+          <button type="button" class="chip" data-prompt="मेरा मन बहुत चंचल है और पढ़ाई में ध्यान नहीं लगता।">चंचल मन (Hindi)</button>
+        </div>
+        <textarea id="queryInput" rows="4" maxlength="2000" placeholder="Describe what you are facing right now..."></textarea>
+        <div class="controls-row">
+          <select id="modeSelect" aria-label="Response mode">
+            <option value="detailed">Detailed Guidance</option>
+            <option value="concise">Concise</option>
+            <option value="story_only">Story & Shloka Only</option>
+            <option value="research">Research Mode</option>
+          </select>
+          <select id="workSelect" aria-label="Scripture filter">
+            <option value="all">All Collections</option>
+            <option value="Bhagavad Gita">Bhagavad Gita</option>
+            <option value="Valmiki Ramayana">Valmiki Ramayana</option>
+            <option value="Mahabharata">Mahabharata</option>
+            <option value="classical_mahakavya">Pancha Mahakavyas</option>
+          </select>
+          <button id="askBtn" type="button" class="btn-primary">Find Guidance</button>
+        </div>
+      </div>
+      <div id="guidanceResult" class="result-stack" aria-live="polite"></div>
+    </section>
+
+    <section id="view-daily" class="view">
+      <div class="card">
+        <h2 id="dailyHeading">Daily Shloka & Authentic Story</h2>
+        <div id="dailyContent"></div>
+      </div>
+    </section>
+
+    <section id="view-library" class="view">
+      <div class="card">
+        <h2 id="libraryHeading">Verified Scripture & Literary Collection</h2>
+        <div id="libraryContent"></div>
+      </div>
+    </section>
+
+    <section id="view-graph" class="view">
+      <div class="card">
+        <h2 id="graphHeading">Wisdom Knowledge Graph Summary</h2>
+        <div id="graphContent"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="adhi-footer">
+    <p>ADHI TATTVA • Parent Initiative: ADHI • Zero-Budget (₹0) Open Educational Platform • Default Session: Volatile Memory (No Server Storage)</p>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
+

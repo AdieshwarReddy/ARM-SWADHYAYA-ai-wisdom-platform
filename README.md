@@ -40,6 +40,8 @@ python run_api.py        # FastAPI REST API (http://127.0.0.1:8000/docs)
 - [COST_REGISTER.md](COST_REGISTER.md) — Actual ₹0 cost log and future tier boundaries
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Complete 10-phase system architecture
 - [docs/EVALUATION_SUMMARY.md](docs/EVALUATION_SUMMARY.md) — Consolidated retrieval, RAG, safety, and load metrics
+- [docs/ERROR_ANALYSIS_AND_LIMITATIONS.md](docs/ERROR_ANALYSIS_AND_LIMITATIONS.md) — Empirical retrieval error analysis, negative ML baseline findings, and environment limits
+- [frontend/index.html](frontend/index.html) — Zero-build decoupled PWA client (GitHub Pages / Cloudflare Pages ready) for FastAPI endpoints
 - [docs/SCALABILITY_ARCHITECTURE_99K.md](docs/SCALABILITY_ARCHITECTURE_99K.md) — 99,000-user scaling design & local load benchmarks
 - [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) — FastAPI REST endpoint specification
 - [docs/SECURITY.md](docs/SECURITY.md) & [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) — Hardening & latency profiling

@@ -1,0 +1,11 @@
+{
+  "name": "ADHI TATTVA — Indian Wisdom & Scripture Companion",
+  "short_name": "ADHI TATTVA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F0",
+  "theme_color": "#0F2942",
+  "description": "Multilingual, privacy-first educational companion grounded in Indian scriptures and classical literature.",
+  "icons": []
+}
+

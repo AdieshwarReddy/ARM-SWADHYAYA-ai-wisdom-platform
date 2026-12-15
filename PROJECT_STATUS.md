@@ -18,8 +18,8 @@
 | Phase 6 — Multimodal Intelligence | Completed | Client Web Speech TTS, voice duration/size validation, Otsu image preprocessing, honest OCR scanner + CER/WER, TXT/DOCX/PDF sanitizer |
 | Phase 7 — Custom Training | Completed | 234-query EN/TE/HI annotation set, zero-leakage splits, PyTorch contrastive baseline + PyTorch Pairwise Reranker (`0.9471` MRR on 54 held-out queries) |
 | Phase 8 — Free Deployment | Completed | Non-root Dockerfile, GitHub Actions CI, rate limiter, XSRF/CORS hardening, security tests, cold/warm perf profiling |
-| Phase 9 — Scalability | Completed | Stateless FastAPI API (`run_api.py`), TTL public cache, circuit breaker, 10/100/500 local load tests, 99k architecture |
-| Phase 10 — Engineering & Portfolio | Completed | Architecture, User Manual, Maintenance Guide, Evaluation Summary, 65 Interview Q&As, Demo/Resume Guide |
+| Phase 9 — Scalability | Completed | Stateless FastAPI API (`run_api.py`), zero-build PWA frontend (`frontend/`), TTL public cache, circuit breaker, 10/100/500 local load tests, 99k architecture |
+| Phase 10 — Engineering & Portfolio | Completed | Architecture, Error Analysis & Limitations, User Manual, Maintenance Guide, Evaluation Summary, 65 Interview Q&As, Demo/Resume Guide |
 
 ---
 
