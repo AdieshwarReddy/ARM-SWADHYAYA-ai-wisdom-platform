@@ -70,6 +70,10 @@ def test_production_configs_and_no_hardcoded_secrets() -> None:
     assert "USER adhiuser" in dockerfile_txt
     assert "HEALTHCHECK" in dockerfile_txt
 
+    req_txt = (root / "requirements.txt").read_text(encoding="utf-8")
+    for pkg in ("streamlit", "fastapi", "uvicorn", "pydantic", "scikit-learn", "torch", "httpx"):
+        assert pkg in req_txt, f"Missing required runtime package in requirements.txt: {pkg}"
+
     secret_re = re.compile(r"(sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{30,}|ghp_[A-Za-z0-9]{20,})")
     for path in root.rglob("*"):
         if not path.is_file() or any(part in path.parts for part in (".git", ".pytest_cache", "__pycache__")):

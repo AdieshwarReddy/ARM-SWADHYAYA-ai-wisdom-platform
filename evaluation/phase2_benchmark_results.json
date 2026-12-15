@@ -15,7 +15,7 @@
         "verse_recall_at_3": 0.7111,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.5759,
-        "latency_ms": 32.7463
+        "latency_ms": 19.3483
       },
       "en": {
         "count": 15,
@@ -27,7 +27,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.5,
-        "latency_ms": 25.2174
+        "latency_ms": 19.1221
       },
       "te": {
         "count": 15,
@@ -39,7 +39,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.7,
-        "latency_ms": 29.543
+        "latency_ms": 20.8197
       },
       "hi": {
         "count": 15,
@@ -51,7 +51,7 @@
         "verse_recall_at_3": 0.6667,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.5278,
-        "latency_ms": 43.4784
+        "latency_ms": 18.1031
       }
     },
     "bm25": {
@@ -65,7 +65,7 @@
         "verse_recall_at_3": 0.6889,
         "verse_recall_at_5": 0.7778,
         "verse_mrr": 0.5656,
-        "latency_ms": 33.3315
+        "latency_ms": 15.2318
       },
       "en": {
         "count": 15,
@@ -77,7 +77,7 @@
         "verse_recall_at_3": 0.6,
         "verse_recall_at_5": 0.8667,
         "verse_mrr": 0.5078,
-        "latency_ms": 38.8092
+        "latency_ms": 17.9446
       },
       "te": {
         "count": 15,
@@ -89,7 +89,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.6222,
-        "latency_ms": 33.1725
+        "latency_ms": 13.7397
       },
       "hi": {
         "count": 15,
@@ -101,7 +101,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.5667,
-        "latency_ms": 28.0128
+        "latency_ms": 14.011
       }
     },
     "dense": {
@@ -115,7 +115,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7778,
         "verse_mrr": 0.6111,
-        "latency_ms": 27.1199
+        "latency_ms": 15.9876
       },
       "en": {
         "count": 15,
@@ -127,7 +127,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.5444,
-        "latency_ms": 25.5668
+        "latency_ms": 16.7573
       },
       "te": {
         "count": 15,
@@ -139,7 +139,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.8,
         "verse_mrr": 0.7167,
-        "latency_ms": 21.3846
+        "latency_ms": 15.6431
       },
       "hi": {
         "count": 15,
@@ -151,7 +151,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.8,
         "verse_mrr": 0.5722,
-        "latency_ms": 34.4084
+        "latency_ms": 15.5626
       }
     },
     "hybrid_rrf": {
@@ -165,7 +165,7 @@
         "verse_recall_at_3": 0.8,
         "verse_recall_at_5": 0.8222,
         "verse_mrr": 0.6981,
-        "latency_ms": 29.5675
+        "latency_ms": 15.9665
       },
       "en": {
         "count": 15,
@@ -177,7 +177,7 @@
         "verse_recall_at_3": 0.9333,
         "verse_recall_at_5": 1.0,
         "verse_mrr": 0.6944,
-        "latency_ms": 29.7147
+        "latency_ms": 15.1422
       },
       "te": {
         "count": 15,
@@ -189,7 +189,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.7,
-        "latency_ms": 32.6287
+        "latency_ms": 14.4814
       },
       "hi": {
         "count": 15,
@@ -201,7 +201,7 @@
         "verse_recall_at_3": 0.7333,
         "verse_recall_at_5": 0.7333,
         "verse_mrr": 0.7,
-        "latency_ms": 26.359
+        "latency_ms": 18.2759
       }
     }
   }

@@ -12,7 +12,7 @@ WORKDIR /app
 RUN useradd --create-home --shell /bin/bash adhiuser
 
 COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r /app/requirements.txt
 
 COPY . /app
 RUN chown -R adhiuser:adhiuser /app
