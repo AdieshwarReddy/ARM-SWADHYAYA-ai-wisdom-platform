@@ -1,0 +1,183 @@
+{
+  "test_queries": 36,
+  "test_groups": [
+    "grp_kiratarjuniya_prudence_a",
+    "grp_rama_grief_a",
+    "grp_shishupala_boundaries_a",
+    "grp_yaksha_worry_a"
+  ],
+  "contrastive_ckpt_loaded": true,
+  "reranker_ckpt_loaded": true,
+  "stages": {
+    "tfidf": {
+      "all": {
+        "count": 36,
+        "recall_at_1": 0.8889,
+        "recall_at_3": 0.9722,
+        "mrr": 0.9315,
+        "ndcg_at_3": 0.9378,
+        "latency_ms": 6.25
+      },
+      "en": {
+        "count": 12,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 1.0,
+        "mrr": 0.9167,
+        "ndcg_at_3": 0.9385,
+        "latency_ms": 6.14
+      },
+      "te": {
+        "count": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 1.0,
+        "mrr": 0.9444,
+        "ndcg_at_3": 0.9583,
+        "latency_ms": 6.43
+      },
+      "hi": {
+        "count": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 0.9167,
+        "mrr": 0.9333,
+        "ndcg_at_3": 0.9167,
+        "latency_ms": 6.18
+      }
+    },
+    "bm25": {
+      "all": {
+        "count": 36,
+        "recall_at_1": 0.8889,
+        "recall_at_3": 0.9722,
+        "mrr": 0.9345,
+        "ndcg_at_3": 0.9415,
+        "latency_ms": 6.31
+      },
+      "en": {
+        "count": 12,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 1.0,
+        "mrr": 0.9167,
+        "ndcg_at_3": 0.9385,
+        "latency_ms": 6.24
+      },
+      "te": {
+        "count": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 1.0,
+        "mrr": 0.9583,
+        "ndcg_at_3": 0.9692,
+        "latency_ms": 6.47
+      },
+      "hi": {
+        "count": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 0.9167,
+        "mrr": 0.9286,
+        "ndcg_at_3": 0.9167,
+        "latency_ms": 6.22
+      }
+    },
+    "hybrid_rrf": {
+      "all": {
+        "count": 36,
+        "recall_at_1": 0.8056,
+        "recall_at_3": 0.9722,
+        "mrr": 0.8866,
+        "ndcg_at_3": 0.9034,
+        "latency_ms": 6.24
+      },
+      "en": {
+        "count": 12,
+        "recall_at_1": 0.6667,
+        "recall_at_3": 0.9167,
+        "mrr": 0.8125,
+        "ndcg_at_3": 0.8244,
+        "latency_ms": 6.15
+      },
+      "te": {
+        "count": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 1.0,
+        "mrr": 0.9583,
+        "ndcg_at_3": 0.9692,
+        "latency_ms": 6.4
+      },
+      "hi": {
+        "count": 12,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 1.0,
+        "mrr": 0.8889,
+        "ndcg_at_3": 0.9167,
+        "latency_ms": 6.17
+      }
+    },
+    "contrastive_trained": {
+      "all": {
+        "count": 36,
+        "recall_at_1": 0.1944,
+        "recall_at_3": 0.4444,
+        "mrr": 0.3819,
+        "ndcg_at_3": 0.334,
+        "latency_ms": 1.66
+      },
+      "en": {
+        "count": 12,
+        "recall_at_1": 0.25,
+        "recall_at_3": 0.5833,
+        "mrr": 0.4537,
+        "ndcg_at_3": 0.4385,
+        "latency_ms": 1.82
+      },
+      "te": {
+        "count": 12,
+        "recall_at_1": 0.3333,
+        "recall_at_3": 0.5,
+        "mrr": 0.498,
+        "ndcg_at_3": 0.4276,
+        "latency_ms": 1.61
+      },
+      "hi": {
+        "count": 12,
+        "recall_at_1": 0.0,
+        "recall_at_3": 0.25,
+        "mrr": 0.1939,
+        "ndcg_at_3": 0.1359,
+        "latency_ms": 1.57
+      }
+    },
+    "hybrid_rrf_reranked": {
+      "all": {
+        "count": 36,
+        "recall_at_1": 0.8889,
+        "recall_at_3": 0.9722,
+        "mrr": 0.9361,
+        "ndcg_at_3": 0.9415,
+        "latency_ms": 6.91
+      },
+      "en": {
+        "count": 12,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 1.0,
+        "mrr": 0.9167,
+        "ndcg_at_3": 0.9385,
+        "latency_ms": 6.9
+      },
+      "te": {
+        "count": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 1.0,
+        "mrr": 0.9583,
+        "ndcg_at_3": 0.9692,
+        "latency_ms": 7.12
+      },
+      "hi": {
+        "count": 12,
+        "recall_at_1": 0.9167,
+        "recall_at_3": 0.9167,
+        "mrr": 0.9333,
+        "ndcg_at_3": 0.9167,
+        "latency_ms": 6.72
+      }
+    }
+  }
+}

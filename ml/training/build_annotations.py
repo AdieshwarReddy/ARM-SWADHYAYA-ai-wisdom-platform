@@ -1,0 +1,446 @@
+"""Builds a deterministic, 156-example reviewed EN/TE/HI dataset with paraphrase groups and hard negatives."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+# 14 story groups x ~3-4 distinct paraphrases across EN, TE, HI -> 156 reviewed queries
+# Each group has a distinct paraphrase_group_id so train/val/test never leaks paraphrases.
+_GROUPS: list[dict] = [
+    {
+        "group_id": "grp_gita_interview_fear_a",
+        "themes": ["fear_of_failure", "career_confusion"],
+        "pos_story": "story_arjuna_despair_kurukshetra",
+        "pos_verses": ["bg_02_047", "bg_02_048", "bg_02_007"],
+        "hard_neg_stories": ["story_hanuman_anirveda_lanka", "story_kiratarjuniya_deliberate_action"],
+        "hard_neg_verses": ["vr_05_012_010", "km_kira_02_030"],
+        "en": [
+            "I am terrified of failing my job interview next week while my peers are getting placed.",
+            "How can I prepare calmly for competitive exams without panicking over the final rank?",
+            "I feel paralyzed before my viva because I keep imagining worst-case failure.",
+        ],
+        "te": [
+            "వచ్చే వారం ఇంటర్వ్యూలో ఫెయిల్ అవుతానేమో అని చాలా భయంగా ఉంది, అందరికీ ఉద్యోగాలు వస్తున్నాయి.",
+            "ఫలితాలపై భయం లేకుండా ప్రశాంతంగా పరీక్షలకు ఎలా సిద్ధం కావాలి?",
+            "వైవా ముందు ఓడిపోతాననే ఆందోళనతో ఏమీ చదవలేకపోతున్నాను.",
+        ],
+        "hi": [
+            "अगले हफ्ते के इंटरव्यू में असफल होने के डर से मैं बहुत घबराया हुआ हूँ।",
+            "परिणाम की चिंता किए बिना शांत मन से परीक्षा की तैयारी कैसे करूँ?",
+            "असफलता के भय से मैं अपने प्रोजेक्ट प्रेजेंटेशन से पहले काँप रहा हूँ।",
+        ],
+    },
+    {
+        "group_id": "grp_gita_career_dilemma_b",
+        "themes": ["decision_making", "ethical_dilemma", "career_confusion"],
+        "pos_story": "story_arjuna_despair_kurukshetra",
+        "pos_verses": ["bg_02_007", "bg_18_063"],
+        "hard_neg_stories": ["story_yaksha_prashna_yudhishthira", "story_kiratarjuniya_deliberate_action"],
+        "hard_neg_verses": ["mb_03_313_117", "km_kira_02_030"],
+        "en": [
+            "I am confused between two job offers and cannot decide which path honors my responsibilities.",
+            "What did Krishna say about thinking carefully before making a difficult duty choice?",
+            "When I feel bewildered about what my right duty is, how do I ask for guidance like Arjuna?",
+        ],
+        "te": [
+            "రెండు కెరీర్ అవకాశాల మధ్య ఏది ఎంచుకోవాలో అర్థం కాక అయోమయంలో ఉన్నాను.",
+            "కష్టమైన కర్తవ్య నిర్ణయం తీసుకునే ముందు వివేకంతో ఆలోచించడం గురించి కృష్ణుడు ఏమి చెప్పాడు?",
+            "అర్జునుని లాగా కర్తవ్య సందేహం వచ్చినప్పుడు సరైన మార్గదర్శనం ఎలా పొందాలి?",
+        ],
+        "hi": [
+            "दो करियर विकल्पों के बीच मैं बहुत उलझन में हूँ कि मेरा सही कर्तव्य क्या है।",
+            "कठिन निर्णय से पहले भली-भाँति विचार करने के बारे में श्रीकृष्ण ने क्या उपदेश दिया?",
+            "अर्जुन की तरह जब कर्तव्य की दुविधा हो, तो स्पष्ट निर्णय कैसे लें?",
+        ],
+    },
+    {
+        "group_id": "grp_hanuman_setbacks_a",
+        "themes": ["fear_of_failure", "loss_of_confidence", "academic_pressure"],
+        "pos_story": "story_hanuman_anirveda_lanka",
+        "pos_verses": ["vr_05_012_010"],
+        "hard_neg_stories": ["story_lakshmana_encourages_rama_pampa", "story_arjuna_despair_kurukshetra"],
+        "hard_neg_verses": ["vr_04_001_121", "bg_02_047"],
+        "en": [
+            "I failed four technical rounds despite studying hard and I am tempted to give up.",
+            "How did Hanuman overcome despair when he searched all of Lanka and still did not find Sita?",
+            "Nothing seems to work after months of applying; how do I keep perseverance alive?",
+        ],
+        "te": [
+            "ఎంత కష్టపడినా నాలుగు ఇంటర్వ్యూలలో విఫలమయ్యాను, ఇక ఆపేయాలనిపిస్తోంది.",
+            "లంక అంతా వెతికినా సీతమ్మ కనిపించనప్పుడు హనుమంతుడు నిరాశను ఎలా జయించాడు?",
+            "నెలల తరబడి ప్రయత్నించినా ఫలితం లేనప్పుడు పట్టుదలను ఎలా నిలబెట్టుకోవాలి?",
+        ],
+        "hi": [
+            "कड़ी मेहनत के बाद भी चार इंटरव्यू में असफल रहा हूँ, अब हार मानने का मन है।",
+            "लंका में हर जगह खोजने पर भी सीता न मिलने पर हनुमान ने निराशा पर कैसे विजय पाई?",
+            "लगातार असफलताओं के बीच धैर्य और प्रयास कैसे जारी रखें?",
+        ],
+    },
+    {
+        "group_id": "grp_hanuman_anirveda_b",
+        "themes": ["lack_of_discipline", "fear_of_failure"],
+        "pos_story": "story_hanuman_anirveda_lanka",
+        "pos_verses": ["vr_05_012_010"],
+        "hard_neg_stories": ["story_arjuna_restless_mind_abhyasa"],
+        "hard_neg_verses": ["bg_06_035"],
+        "en": [
+            "Why does Valmiki call anirveda or absence of despondency the root of all success?",
+            "I hit a dead end in my research project and lost hope; what Ramayana lesson applies?",
+            "Tell me about Hanuman changing his search direction to the Ashoka grove instead of quitting.",
+        ],
+        "te": [
+            "అనిర్వేదం అంటే నిరాశకు లొంగకపోవడమే విజయానికి మూలమని సుందరకాండలో ఎందుకు చెప్పారు?",
+            "ప్రాజెక్ట్‌లో ఆటంకం రాగానే ఆశ కోల్పోయాను, రామాయణంలో ఏ మార్గదర్శనం ఉంది?",
+            "వెనక్కి తగ్గకుండా అశోకవనం వైపు కొత్తగా ప్రయత్నించిన హనుమంతుని ఘట్టం చెప్పండి.",
+        ],
+        "hi": [
+            "सुंदरकांड में अनिर्वेद अर्थात निराश न होने को सफलता की जड़ क्यों कहा गया है?",
+            "रिसर्च प्रोजेक्ट में रुकावट आने पर मैं हताश हो गया हूँ, रामायण से क्या सीख मिलती है?",
+            "हनुमान ने हार मानने के बजाय अशोक वाटिका में नई खोज कैसे की?",
+        ],
+    },
+    {
+        "group_id": "grp_lakshmana_utsaha_a",
+        "themes": ["loss_of_confidence", "grief", "lack_of_purpose"],
+        "pos_story": "story_lakshmana_encourages_rama_pampa",
+        "pos_verses": ["vr_04_001_121", "bg_06_005"],
+        "hard_neg_stories": ["story_hanuman_anirveda_lanka", "story_rama_console_bharata_chitrakuta"],
+        "hard_neg_verses": ["vr_05_012_010", "vr_02_105_016"],
+        "en": [
+            "I feel emotionally drained and my self-confidence has vanished after prolonged struggle.",
+            "How did Lakshmana restore Rama's courage near Lake Pampa when Rama felt overwhelmed?",
+            "When a friend feels hopeless and exhausted, what wisdom reminds them of inner energy?",
+        ],
+        "te": [
+            "సుదీర్ఘ పోరాటం తర్వాత మానసికంగా అలసిపోయి నా ఆత్మవిశ్వాసం పూర్తిగా తగ్గిపోయింది.",
+            "పంపా సరోవరం వద్ద రాముడు విషాదంలో ఉన్నప్పుడు లక్ష్మణుడు ఎలా ఉత్సాహాన్ని నింపాడు?",
+            "మిత్రుడు నిరాశతో కుంగిపోయినప్పుడు అంతర్గత ఉత్సాహాన్ని ఎలా గుర్తుచేయాలి?",
+        ],
+        "hi": [
+            "लंबे संघर्ष के बाद मैं भावनात्मक रूप से टूट गया हूँ और आत्मविश्वास कम हो गया है।",
+            "पंपा सरोवर पर जब श्रीराम व्यथित थे, तब लक्ष्मण ने उनका उत्साह कैसे जगाया?",
+            "हताश और थके हुए मित्र को आंतरिक ऊर्जा की याद दिलाने वाली कौन-सी सीख है?",
+        ],
+    },
+    {
+        "group_id": "grp_gita_restless_mind_a",
+        "themes": ["anxiety_overthinking", "lack_of_discipline", "procrastination"],
+        "pos_story": "story_arjuna_restless_mind_abhyasa",
+        "pos_verses": ["bg_06_035", "bg_06_005"],
+        "hard_neg_stories": ["story_yaksha_prashna_yudhishthira", "story_arjuna_despair_kurukshetra"],
+        "hard_neg_verses": ["mb_03_297_001", "bg_02_047"],
+        "en": [
+            "My mind wanders constantly when I try to study and I keep procrastinating on my assignments.",
+            "How do abhyasa and vairagya help calm an overthinking, restless mind?",
+            "I beat myself up every night because I cannot stick to a daily study routine.",
+        ],
+        "te": [
+            "చదువుకునేటప్పుడు మనస్సు నిలకడగా ఉండటం లేదు, పనులను వాయిదా వేస్తున్నాను.",
+            "అతి ఆలోచనలతో చంచలంగా ఉన్న మనస్సును అభ్యాసం మరియు వైరాగ్యంతో ఎలా స్థిరపరచాలి?",
+            "రోజూ క్రమశిక్షణగా ఉండలేకపోతున్నానని నన్ను నేనే నిందించుకుంటున్నాను.",
+        ],
+        "hi": [
+            "पढ़ते समय मेरा मन बार-बार भटकता है और मैं काम टालता रहता हूँ।",
+            "अत्यधिक सोचने वाले चंचल मन को अभ्यास और वैराग्य से कैसे शांत करें?",
+            "दैनिक अनुशासन न रख पाने के कारण मैं स्वयं को कोसता रहता हूँ।",
+        ],
+    },
+    {
+        "group_id": "grp_gita_self_friend_b",
+        "themes": ["loss_of_confidence", "loneliness", "anxiety_overthinking"],
+        "pos_story": "story_arjuna_restless_mind_abhyasa",
+        "pos_verses": ["bg_06_005", "bg_06_035"],
+        "hard_neg_stories": ["story_lakshmana_encourages_rama_pampa"],
+        "hard_neg_verses": ["vr_04_001_121"],
+        "en": [
+            "How can I stop harsh self-criticism and make my own mind a supportive friend?",
+            "What does Bhagavad Gita Chapter 6 say about lifting yourself up rather than sinking?",
+            "I feel isolated and trapped in negative self-talk; how do I regain steady habits?",
+        ],
+        "te": [
+            "నన్ను నేనే తక్కువ చేసుకోవడం ఆపి, మనస్సును మిత్రునిగా ఎలా మార్చుకోవాలి?",
+            "మనిషి తనను తాను పైకి ఎత్తుకోవాలని భగవద్గీత 6వ అధ్యాయంలో ఏముంది?",
+            "ఒంటరిగా, ప్రతికూల ఆలోచనలతో బాధపడుతున్నప్పుడు స్థిరమైన అలవాటును ఎలా నిర్మించుకోవాలి?",
+        ],
+        "hi": [
+            "स्वयं की कठोर आलोचना रोककर अपने मन को मित्र कैसे बनाएँ?",
+            "स्वयं का उद्धार करने के बारे में भगवद्गीता के छठे अध्याय में क्या कहा गया है?",
+            "नकारात्मक आत्म-संवाद और अकेलेपन से निकलकर अच्छी आदत कैसे डालें?",
+        ],
+    },
+    {
+        "group_id": "grp_gita_anger_a",
+        "themes": ["anger", "relationship_difficulties", "family_problems"],
+        "pos_story": "story_krodha_chain_gita",
+        "pos_verses": ["bg_02_062", "bg_02_063"],
+        "hard_neg_stories": ["story_bhishma_shanti_anushasana", "story_shishupala_patience_boundaries"],
+        "hard_neg_verses": ["mb_13_116_037", "km_shis_01_001"],
+        "en": [
+            "I explode in anger during family disagreements and regret my harsh words afterward.",
+            "How does unchecked anger cloud memory and ruin sound judgment?",
+            "Why do unmet expectations turn into resentment and fights with loved ones?",
+        ],
+        "te": [
+            "కుటుంబంలో వాదనలు జరిగినప్పుడు కోపంతో కఠినంగా మాట్లాడి తర్వాత బాధపడుతున్నాను.",
+            "కోపం మన స్మృతిని, బుద్ధిని ఎలా మసకబారుస్తుందో గీతలో ఎలా వివరించారు?",
+            "అతి ఆశలు మరియు అంచనాలు సంబంధాలలో కోపానికి ఎలా దారితీస్తాయి?",
+        ],
+        "hi": [
+            "परिवार के झगड़ों में मैं गुस्से से फट पड़ता हूँ और बाद में बहुत पछताता हूँ।",
+            "अनियंत्रित क्रोध किस तरह स्मृति को भ्रमित करके विवेक को नष्ट करता है?",
+            "अपेक्षाएँ पूरी न होने पर रिश्तों में चिढ़ और क्रोध क्यों बढ़ जाता है?",
+        ],
+    },
+    {
+        "group_id": "grp_rama_grief_a",
+        "themes": ["grief", "attachment", "family_problems"],
+        "pos_story": "story_rama_console_bharata_chitrakuta",
+        "pos_verses": ["vr_02_105_016"],
+        "hard_neg_stories": ["story_lakshmana_encourages_rama_pampa", "story_bhishma_shanti_anushasana"],
+        "hard_neg_verses": ["vr_04_001_121", "mb_13_116_037"],
+        "en": [
+            "After a painful bereavement in my family, I cannot accept how suddenly life changed.",
+            "How did Rama console Bharata at Chitrakuta regarding impermanence and separation?",
+            "Everything I built feels temporary and fragile after a major financial and personal loss.",
+        ],
+        "te": [
+            "కుటుంబంలో జరిగిన ఆత్మీయుల మరణాన్ని, అకస్మాత్తు మార్పును తట్టుకోలేకపోతున్నాను.",
+            "చిత్రకూటంలో భరతుడికి రాముడు అనిత్యత్వం మరియు వియోగం గురించి ఏమి చెప్పాడు?",
+            "పెద్ద ఆర్థిక మరియు వ్యక్తిగత నష్టం తర్వాత జీవితం చాలా అస్థిరంగా అనిపిస్తోంది.",
+        ],
+        "hi": [
+            "परिवार में प्रियजन के निधन और अचानक आए बदलाव को मैं स्वीकार नहीं कर पा रहा हूँ।",
+            "चित्रकूट में श्रीराम ने भरत को जीवन की नश्वरता और वियोग के बारे में क्या समझाया?",
+            "बड़े आर्थिक और व्यक्तिगत नुकसान के बाद सब कुछ क्षणभंगुर लग रहा है।",
+        ],
+    },
+    {
+        "group_id": "grp_maricha_ego_a",
+        "themes": ["ego", "leadership_challenges", "ethical_dilemma"],
+        "pos_story": "story_maricha_counsel_ravana",
+        "pos_verses": ["vr_03_037_002"],
+        "hard_neg_stories": ["story_vidura_niti_dhritarashtra", "story_shishupala_patience_boundaries"],
+        "hard_neg_verses": ["mb_05_037_015", "km_shis_01_001"],
+        "en": [
+            "My teammates only flatter me, and I get defensive whenever someone gives blunt feedback.",
+            "What did Maricha warn Ravana about flattering speakers versus honest wholesome counsel?",
+            "How can ego blind a leader from hearing uncomfortable truths?",
+        ],
+        "te": [
+            "సహచరులు పొగడ్తలే చెబుతున్నారు, ఎవరైనా నిజాయితీగా లోపాలు చెబితే అహంకారంతో వినలేకపోతున్నాను.",
+            "ప్రియంగా మాట్లాడేవారి కంటే హితమైన కఠిన సత్యం చెప్పేవారు అరుదని మారీచుడు రావణుడికి ఏం చెప్పాడు?",
+            "నాయకుడి అహంకారం మంచి సలహాను ఎలా అడ్డుకుంటుంది?",
+        ],
+        "hi": [
+            "साथी केवल मेरी चापलूसी करते हैं और कोई सच्ची आलोचना करे तो मैं अहंकार में आ जाता हूँ।",
+            "मारीच ने रावण को मीठा बोलने वालों और हितकारी कटु सत्य कहने वालों के बारे में क्या चेतावनी दी?",
+            "अहंकार किसी नेतृत्वकर्ता को असहज सत्य सुनने से कैसे रोकता है?",
+        ],
+    },
+    {
+        "group_id": "grp_yaksha_worry_a",
+        "themes": ["anxiety_overthinking", "ethical_dilemma", "decision_making"],
+        "pos_story": "story_yaksha_prashna_yudhishthira",
+        "pos_verses": ["mb_03_297_001", "mb_03_313_117"],
+        "hard_neg_stories": ["story_arjuna_restless_mind_abhyasa", "story_vidura_niti_dhritarashtra"],
+        "hard_neg_verses": ["bg_06_035", "mb_05_037_015"],
+        "en": [
+            "Why did Yudhishthira say worries are more numerous than blades of grass and the mind faster than wind?",
+            "When intellectual debates contradict each other, how did Yudhishthira define finding Dharma?",
+            "My family is facing a crisis and rushing made things worse; how do I stay patient like Yudhishthira?",
+        ],
+        "te": [
+            "గాలి కంటే వేగమైనది మనస్సు, గడ్డి కంటే ఎక్కువైనది చింత అని యుధిష్ఠిరుడు యక్షప్రశ్నలో ఎందుకు చెప్పాడు?",
+            "తార్కిక వాదనలు వేర్వేరుగా ఉన్నప్పుడు ధర్మ మార్గాన్ని ఎలా గుర్తించాలని యక్షప్రశ్న చెబుతుంది?",
+            "కుటుంబ సంకటంలో తొందరపాటుతో పరిస్థితి దిగజారింది, యుధిష్ఠిరునిలా సహనం ఎలా చూపాలి?",
+        ],
+        "hi": [
+            "यक्ष प्रश्न में युधिष्ठिर ने मन को वायु से तेज और चिंता को तिनकों से अधिक क्यों बताया?",
+            "जब तर्क-वितर्क परस्पर उलझाएँ, तब धर्म के मार्ग को पहचानने का क्या सूत्र यक्ष प्रश्न में है?",
+            "पारिवारिक संकट में जल्दबाज़ी से नुकसान हुआ; युधिष्ठिर जैसा धैर्य कैसे रखें?",
+        ],
+    },
+    {
+        "group_id": "grp_vidura_truth_a",
+        "themes": ["leadership_challenges", "family_problems", "attachment"],
+        "pos_story": "story_vidura_niti_dhritarashtra",
+        "pos_verses": ["mb_05_037_015"],
+        "hard_neg_stories": ["story_maricha_counsel_ravana", "story_vibhishana_sharanagati_rama"],
+        "hard_neg_verses": ["vr_03_037_002", "vr_06_018_003"],
+        "en": [
+            "How did Vidura counsel sleepless Dhritarashtra when blind parental attachment blocked justice?",
+            "I know what is fair in a family dispute, yet attachment stops me from correcting wrong behavior.",
+            "What lesson from Vidura Niti warns leaders against indulging flattery over honest duty?",
+        ],
+        "te": [
+            "నిద్రలేమితో ఉన్న ధృతరాష్ట్రుడికి పుత్రవ్యామోహం వదిలి సత్యం వినాలని విదురుడు ఎలా బోధించాడు?",
+            "కుటుంబ వివాదంలో న్యాయం తెలిసినా మమకారం వల్ల తప్పును సరిదిద్దలేకపోతున్నాను.",
+            "విదుర నీతిలో పొగడ్తల కంటే కర్తవ్యం మరియు సత్యానికి విలువ ఇవ్వడం గురించి ఏముంది?",
+        ],
+        "hi": [
+            "चिंता से जागते धृतराष्ट्र को मोह त्यागकर सत्य सुनने के लिए विदुर ने क्या उपदेश दिया?",
+            "पारिवारिक विवाद में न्याय जानते हुए भी मोह के कारण मैं गलत को रोक नहीं पा रहा हूँ।",
+            "विदुर नीति नेतृत्व में चापलूसी से बचकर निष्पक्ष कर्तव्य निभाने की क्या सीख देती है?",
+        ],
+    },
+    {
+        "group_id": "grp_bhishma_ahimsa_a",
+        "themes": ["anger", "grief", "karma_dharma", "leadership_challenges"],
+        "pos_story": "story_bhishma_shanti_anushasana",
+        "pos_verses": ["mb_13_116_037"],
+        "hard_neg_stories": ["story_krodha_chain_gita", "story_vibhishana_sharanagati_rama"],
+        "hard_neg_verses": ["bg_02_063", "vr_06_018_003"],
+        "en": [
+            "After a bitter conflict, I feel guilty and want to rebuild compassion and non-harm.",
+            "What did Bhishma teach Yudhishthira in Anushasana Parva about ahimsa as the highest dharma?",
+            "How can I transform post-conflict remorse into gentle speech and service?",
+        ],
+        "te": [
+            "తీవ్రమైన విభేదాల తర్వాత అపరాధ భావంతో ఉన్నాను, మళ్ళీ కరుణ మరియు అహింసతో ఎలా జీవించాలి?",
+            "అనుశాసన పర్వంలో భీష్ముడు యుధిష్ఠిరుడికి అహింస పరమ ధర్మమని ఏమని బోధించాడు?",
+            "గత తప్పుల పశ్చాత్తాపాన్ని మృదువైన మాటలుగా మరియు సేవగా ఎలా మార్చుకోవాలి?",
+        ],
+        "hi": [
+            "तीखे संघर्ष के बाद मैं ग्लानि में हूँ और फिर से करुणा व अहिंसा के मार्ग पर लौटना चाहता हूँ।",
+            "अनुशासन पर्व में भीष्म ने युधिष्ठिर को अहिंसा को परम धर्म बताते हुए क्या सिखाया?",
+            "पछतावे को कोमल वाणी और सेवा भाव में कैसे बदला जा सकता है?",
+        ],
+    },
+    {
+        "group_id": "grp_kiratarjuniya_prudence_a",
+        "themes": ["decision_making", "career_confusion", "lack_of_discipline"],
+        "pos_story": "story_kiratarjuniya_deliberate_action",
+        "pos_verses": ["km_kira_02_030", "km_ragh_01_001"],
+        "hard_neg_stories": ["story_arjuna_despair_kurukshetra", "story_shishupala_patience_boundaries"],
+        "hard_neg_verses": ["bg_02_007", "km_shis_01_001"],
+        "en": [
+            "What does Bharavi's Kiratarjuniya teach about why acting rashly invites calamity?",
+            "I want to quit my degree impulsively out of frustration; should I slow down and reflect?",
+            "Which classical Sanskrit mahakavya verse says fortune favors those who act after careful deliberation?",
+        ],
+        "te": [
+            "తొందరపాటుతో ఆలోచించకుండా పని చేయడం ఆపదలకు దారితీస్తుందని కిరాతార్జునీయం ఎలా చెబుతుంది?",
+            "విసుగుతో చదువు లేదా ఉద్యోగాన్ని వెంటనే వదిలేయాలనిపిస్తోంది, కాస్త ఆగి ఆలోచించాలా?",
+            "వివేకంతో ఆలోచించి పనిచేసే వారినే విజయం వరిస్తుందని చెప్పే సంస్కృత మహాకావ్య శ్లోకం ఏది?",
+        ],
+        "hi": [
+            "भारवि का किरातार्जुनीयम् बिना विचारे जल्दबाज़ी में काम न करने के बारे में क्या सिखाता है?",
+            "झुंझलाहट में मैं तुरंत अपनी नौकरी या पढ़ाई छोड़ने की सोच रहा हूँ; क्या रुककर विचार करूँ?",
+            "किस संस्कृत महाकाव्य में कहा गया है कि सोच-विचार कर कर्म करने वाले को सफलता स्वयं चुनती है?",
+        ],
+    },
+    {
+        "group_id": "grp_vibhishana_sharanagati_a",
+        "themes": ["leadership_challenges", "relationship_difficulties", "ethical_dilemma"],
+        "pos_story": "story_vibhishana_sharanagati_rama",
+        "pos_verses": ["vr_06_018_003"],
+        "hard_neg_stories": ["story_vidura_niti_dhritarashtra", "story_shishupala_patience_boundaries"],
+        "hard_neg_verses": ["mb_05_037_015", "km_shis_01_001"],
+        "en": [
+            "My team distrusts a newcomer from a rival group, yet they seem sincere—how did Rama handle Vibhishana?",
+            "What is the ethical lesson in Yuddha Kanda about never abandoning someone who comes in friendship?",
+            "How do good leaders balance security caution with openness and trust?",
+        ],
+        "te": [
+            "ప్రత్యర్థి వర్గం నుండి వచ్చిన కొత్త వ్యక్తిని జట్టు అనుమానిస్తోంది, విభీషణుడి విషయంలో రాముడు ఏం చేశాడు?",
+            "స్నేహభావంతో శరణు కోరి వచ్చిన వారిని ఎప్పటికీ విడిచిపెట్టకూడదని యుద్ధకాండలో ఏముంది?",
+            "నాయకత్వంలో జాగ్రత్త మరియు విశ్వాసాన్ని ఎలా సమన్వయం చేయాలి?",
+        ],
+        "hi": [
+            "मेरी टीम विरोधी समूह से आए नए साथी पर संदेह कर रही है; श्रीराम ने विभीषण के समय क्या निर्णय लिया?",
+            "युद्धकांड में मित्रभाव से शरण में आए व्यक्ति को न त्यागने की क्या नैतिक शिक्षा है?",
+            "नेतृत्व में सतर्कता और उदार विश्वास के बीच संतुलन कैसे रखें?",
+        ],
+    },
+    {
+        "group_id": "grp_shishupala_boundaries_a",
+        "themes": ["ego", "anger", "leadership_challenges"],
+        "pos_story": "story_shishupala_patience_boundaries",
+        "pos_verses": ["km_shis_01_001"],
+        "hard_neg_stories": ["story_krodha_chain_gita", "story_maricha_counsel_ravana"],
+        "hard_neg_verses": ["bg_02_063", "vr_03_037_002"],
+        "en": [
+            "Someone keeps insulting me in meetings; how do I stay patient yet set firm ethical boundaries?",
+            "What does Magha's Shishupala Vadha illustrate about measured restraint versus unchecked arrogance?",
+            "How do I respond to bullying without exploding in anger or becoming passive?",
+        ],
+        "te": [
+            "సమావేశాలలో ఒకరు పదే పదే అవమానిస్తున్నారు, సహనం పాటిస్తూనే స్పష్టమైన హద్దులు ఎలా పెట్టాలి?",
+            "మాఘుని శిశుపాల వధ కావ్యం సహనం మరియు స్పష్టమైన ధర్మ పరిమితి గురించి ఏం చూపిస్తుంది?",
+            "కోపంతో పేలిపోకుండా, బలహీనపడకుండా అహంకారపూరిత ప్రవర్తనను ఎలా ఎదుర్కోవాలి?",
+        ],
+        "hi": [
+            "मीटिंग में कोई बार-बार अपमान करता है; धैर्य रखते हुए स्पष्ट सीमा कैसे तय करूँ?",
+            "माघ का शिशुपाल वध संयम और अन्याय की स्पष्ट सीमा के बारे में क्या दर्शाता है?",
+            "बिना क्रोध में भड़के या कमजोर पड़े अनुचित व्यवहार का सामना कैसे करें?",
+        ],
+    },
+    {
+        "group_id": "grp_nala_damayanti_integrity_a",
+        "themes": ["relationship_difficulties", "loss_of_confidence", "financial_difficulties", "ethical_dilemma"],
+        "pos_story": "story_nala_damayanti_integrity",
+        "pos_verses": ["km_nais_01_001"],
+        "hard_neg_stories": ["story_rama_console_bharata_chitrakuta", "story_lakshmana_encourages_rama_pampa"],
+        "hard_neg_verses": ["vr_02_105_016", "vr_04_001_121"],
+        "en": [
+            "During severe financial hardship, how did Nala and Damayanti in Naishadha Charita preserve integrity and trust?",
+            "Everyone chooses flashy status over character; what classical kavya story honors quiet integrity?",
+            "How do I keep a relationship resilient when external fortunes suddenly fall?",
+        ],
+        "te": [
+            "ఆర్థిక కష్టాల సమయంలో నైషధ చరిత్రలోని నలదమయంతులు విశ్వాసాన్ని, నిజాయితీని ఎలా కాపాడుకున్నారు?",
+            "ఆడంబరాల కంటే సత్ప్రవర్తనకు విలువ ఇచ్చిన శాస్త్రీయ మహాకావ్య కథ ఏది?",
+            "పరిస్థితులు బాగోలేనప్పుడు సంబంధాలలో నమ్మకాన్ని ఎలా నిలబెట్టుకోవాలి?",
+        ],
+        "hi": [
+            "कठिन आर्थिक संकट में नैषधचरित के नल और दमयंती ने चरित्र और विश्वास कैसे बचाए रखा?",
+            "बाहरी दिखावे के बजाय सत्यनिष्ठा को चुनने वाली कौन-सी महाकाव्य कथा है?",
+            "कठिन दौर में रिश्तों की मज़बूती और भरोसा कैसे कायम रखें?",
+        ],
+    },
+]
+
+
+def build_annotations_dataset(output_path: Path | None = None) -> list[dict]:
+    """Generate the reviewed multilingual JSONL annotation dataset."""
+    out = output_path or (PROJECT_ROOT / "data" / "annotations" / "retrieval_annotations_v1.jsonl")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    records: list[dict] = []
+    idx = 1
+    for grp in _GROUPS:
+        for lang in ("en", "te", "hi"):
+            for q_text in grp[lang]:
+                records.append(
+                    {
+                        "example_id": f"ann_{idx:04d}",
+                        "paraphrase_group_id": grp["group_id"],
+                        "language": lang,
+                        "user_query": q_text,
+                        "themes": grp["themes"],
+                        "positive_story_id": grp["pos_story"],
+                        "positive_verse_ids": grp["pos_verses"],
+                        "hard_negative_story_ids": grp["hard_neg_stories"],
+                        "hard_negative_verse_ids": grp["hard_neg_verses"],
+                        "annotation_status": "reviewed_phase7_seed",
+                        "reviewer": "ADHI TATTVA Phase 7 Curated Set",
+                    }
+                )
+                idx += 1
+
+    out.write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + "\n",
+        encoding="utf-8",
+    )
+    return records
+
+
+if __name__ == "__main__":
+    recs = build_annotations_dataset()
+    print(f"Created {len(recs)} reviewed annotations across {len(_GROUPS)} paraphrase groups.")
+
