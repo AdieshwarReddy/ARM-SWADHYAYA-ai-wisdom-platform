@@ -111,3 +111,19 @@ def test_all_nine_streamlit_screens_render_without_errors() -> None:
         at.sidebar.radio[1].set_value(screen).run(timeout=15)
         assert not at.exception, f"Exception on screen '{screen}': {at.exception}"
 
+
+def test_warm_ivory_light_mode_enforces_psychological_palette_and_contrast() -> None:
+    cfg = Path(".streamlit/config.toml").read_text(encoding="utf-8")
+    assert 'base = "light"' in cfg
+    assert 'backgroundColor = "#FAF6EE"' in cfg
+
+    at = AppTest.from_file("streamlit_app/app.py")
+    at.run(timeout=15)
+    assert not at.exception
+    rendered_html = "\n".join(md.value for md in at.markdown)
+    assert "#FAF6EE" in rendered_html
+    assert "#FFFDF9" in rendered_html
+    assert "#142B4D" in rendered_html
+    assert "#C8611A" in rendered_html
+    assert "#EDE6D8" in rendered_html
+

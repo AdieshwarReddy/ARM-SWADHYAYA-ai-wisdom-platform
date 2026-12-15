@@ -90,27 +90,54 @@ def _init_state() -> None:
 
 
 def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
+    """Inject brand palette grounded in color psychology (Trust Blue, Calm Ivory, Clarity Gold, Warm Saffron, Peaceful Sage)."""
     base_font = "19px" if large_text else "16px"
     shloka_font = "1.35rem" if large_text else "1.18rem"
 
     if theme_mode == "dark":
-        bg = "#0B1628"
-        card_bg = "#12233F"
-        shloka_bg = "#172C4E"
-        text_main = "#F5F1E6"
-        text_muted = "#C7D0DF"
-        border = "#28416B"
-        accent_gold = "#D9AE52"
-        accent_saffron = "#E07D3E"
+        bg = "#0B172A"
+        sidebar_bg = "#0F1F38"
+        card_bg = "#132642"
+        shloka_bg = "#183052"
+        input_bg = "#132642"
+        text_main = "#F5F0E6"
+        text_muted = "#C4D1E3"
+        border = "#2B4872"
+        input_border = "#375B8D"
+        accent_trust = "#4D88D6"
+        accent_gold = "#E0B450"
+        accent_saffron = "#E8833A"
+        accent_saffron_hover = "#D66F26"
+        accent_peace = "#56C296"
+        peace_bg = "#12342C"
+        accent_wise = "#B29FF0"
+        btn_sec_bg = "#183052"
+        btn_sec_hover_bg = "#213F6B"
+        btn_sec_text = "#F5F0E6"
+        btn_disabled_bg = "#11223B"
+        btn_disabled_text = "#8BA0BD"
     else:
         bg = "#FAF6EE"
+        sidebar_bg = "#F4EFE4"
         card_bg = "#FFFFFF"
-        shloka_bg = "#F3ECDD"
-        text_main = "#10203B"
-        text_muted = "#4A5872"
-        border = "#E2D7C1"
-        accent_gold = "#B5862A"
-        accent_saffron = "#C96A2B"
+        shloka_bg = "#F4EFE4"
+        input_bg = "#FFFFFF"
+        text_main = "#142B4D"
+        text_muted = "#475D7C"
+        border = "#DDD0B8"
+        input_border = "#C8B89A"
+        accent_trust = "#1D4B8F"
+        accent_gold = "#C28F2C"
+        accent_saffron = "#C8611A"
+        accent_saffron_hover = "#A94D0E"
+        accent_peace = "#21684B"
+        peace_bg = "#ECF7F1"
+        accent_wise = "#55428A"
+        btn_sec_bg = "#FFFDF9"
+        btn_sec_hover_bg = "#EEF3FA"
+        btn_sec_text = "#142B4D"
+        btn_disabled_bg = "#EDE6D8"
+        btn_disabled_text = "#5C6D84"
 
     st.markdown(
         f"""
@@ -118,39 +145,144 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
         html, body, [class*="css"] {{
             font-family: 'Segoe UI', 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif;
             font-size: {base_font};
-        }}
-        .stApp {{
-            background-color: {bg};
             color: {text_main};
+        }}
+        .stApp, [data-testid="stAppViewContainer"] {{
+            background-color: {bg} !important;
+            color: {text_main} !important;
             overflow-x: hidden;
         }}
-        .stButton > button, .stDownloadButton > button {{
+        [data-testid="stHeader"] {{
+            background-color: {bg} !important;
+            color: {text_main} !important;
+        }}
+        [data-testid="stSidebar"], [data-testid="stSidebar"] > div {{
+            background-color: {sidebar_bg} !important;
+            color: {text_main} !important;
+            border-right: 1px solid {border};
+        }}
+        /* Guarantee crisp readable headings, markdown, and widget labels across OS/browser color schemes */
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+        .stApp p, .stApp li, .stApp label,
+        [data-testid="stWidgetLabel"],
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stWidgetLabel"] label,
+        [data-testid="stCaptionContainer"] {{
+            color: {text_main};
+        }}
+        [data-testid="stCaptionContainer"] p {{
+            color: {text_muted};
+        }}
+        /* Secondary & download buttons: Calm Ivory / Deep Trust Navy (never leaked pure black) */
+        .stButton > button,
+        .stButton > button[kind="secondary"],
+        .stDownloadButton > button {{
             min-height: 44px;
+            border-radius: 10px;
+            background-color: {btn_sec_bg} !important;
+            color: {btn_sec_text} !important;
+            border: 1px solid {input_border} !important;
+            font-weight: 600;
+            transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }}
+        .stButton > button:hover:not(:disabled),
+        .stButton > button[kind="secondary"]:hover:not(:disabled),
+        .stDownloadButton > button:hover:not(:disabled) {{
+            background-color: {btn_sec_hover_bg} !important;
+            border-color: {accent_trust} !important;
+            color: {accent_trust} !important;
+            box-shadow: 0 2px 8px rgba(20, 43, 77, 0.10);
+        }}
+        .stButton > button p,
+        .stDownloadButton > button p {{
+            color: inherit !important;
+        }}
+        /* Primary CTA: Friendly Warm Saffron-Amber (Confidence & Approachability instead of Red alarm) */
+        .stButton > button[kind="primary"] {{
+            background: linear-gradient(135deg, {accent_saffron} 0%, #DF7A28 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid {accent_saffron} !important;
+            box-shadow: 0 3px 10px rgba(200, 97, 26, 0.22);
+        }}
+        .stButton > button[kind="primary"]:hover:not(:disabled) {{
+            background: linear-gradient(135deg, {accent_saffron_hover} 0%, {accent_saffron} 100%) !important;
+            color: #FFFFFF !important;
+            border-color: {accent_gold} !important;
+        }}
+        .stButton > button:disabled,
+        .stButton > button[disabled] {{
+            background-color: {btn_disabled_bg} !important;
+            color: {btn_disabled_text} !important;
+            border-color: {border} !important;
+            opacity: 1 !important;
+            cursor: not-allowed;
+        }}
+        /* Form inputs, textareas, and selectboxes match chosen Light/Dark theme cleanly */
+        .stTextArea textarea,
+        .stTextInput input,
+        .stNumberInput input,
+        [data-baseweb="textarea"],
+        [data-baseweb="input"],
+        [data-baseweb="select"] > div {{
+            background-color: {input_bg} !important;
+            color: {text_main} !important;
+            border-color: {input_border} !important;
+            border-radius: 10px !important;
+        }}
+        .stTextArea textarea::placeholder,
+        .stTextInput input::placeholder {{
+            color: {text_muted} !important;
+            opacity: 0.85;
+        }}
+        [data-baseweb="select"] span,
+        [data-baseweb="select"] svg {{
+            color: {text_main} !important;
+            fill: {text_main} !important;
+        }}
+        [data-baseweb="popover"],
+        [role="listbox"] {{
+            background-color: {card_bg} !important;
+            color: {text_main} !important;
+            border: 1px solid {border} !important;
+        }}
+        [role="option"] {{
+            background-color: {card_bg} !important;
+            color: {text_main} !important;
+        }}
+        [role="option"]:hover,
+        [role="option"][aria-selected="true"] {{
+            background-color: {btn_sec_hover_bg} !important;
+            color: {accent_trust} !important;
+        }}
+        [data-testid="stExpander"] {{
+            background-color: {card_bg};
+            border: 1px solid {border};
             border-radius: 10px;
         }}
         .adhi-hero {{
-            background: linear-gradient(135deg, #0F1E36 0%, #193156 100%);
-            color: #FAF6EE;
+            background: linear-gradient(135deg, #132C52 0%, #1F457E 100%);
+            color: #FAF6EE !important;
             padding: 1.35rem 1.5rem;
             border-radius: 14px;
             border-bottom: 3px solid {accent_gold};
             margin-bottom: 1rem;
             overflow-wrap: anywhere;
+            box-shadow: 0 4px 14px rgba(19, 44, 82, 0.14);
         }}
         .adhi-hero h1 {{
             margin: 0;
             font-size: 1.75rem;
             letter-spacing: 0.04em;
-            color: #FAF6EE;
+            color: #FAF6EE !important;
         }}
         .adhi-hero p {{
             margin: 0.3rem 0 0 0;
-            color: #E7DEC8;
+            color: #E7DEC8 !important;
         }}
         .adhi-card {{
             background-color: {card_bg};
             border: 1px solid {border};
-            border-left: 4px solid {accent_gold};
+            border-left: 4px solid {accent_trust};
             border-radius: 12px;
             padding: 1.1rem 1.25rem;
             margin-bottom: 0.95rem;
@@ -173,6 +305,7 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
             white-space: pre-line;
             overflow-wrap: anywhere;
             margin-bottom: 0.5rem;
+            color: {text_main};
         }}
         .adhi-iast {{
             font-style: italic;
@@ -184,7 +317,7 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
         .adhi-badge {{
             display: inline-block;
             background-color: {shloka_bg};
-            color: {accent_saffron};
+            color: {accent_wise};
             border: 1px solid {accent_gold};
             border-radius: 999px;
             padding: 0.18rem 0.65rem;
@@ -194,12 +327,13 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
             margin-bottom: 0.35rem;
         }}
         .adhi-boundary {{
-            background-color: {shloka_bg};
+            background-color: {peace_bg};
             border: 1px solid {border};
+            border-left: 4px solid {accent_peace};
             border-radius: 10px;
             padding: 0.65rem 0.9rem;
             font-size: 0.88rem;
-            color: {text_muted};
+            color: {text_main};
             margin-bottom: 1rem;
         }}
         </style>

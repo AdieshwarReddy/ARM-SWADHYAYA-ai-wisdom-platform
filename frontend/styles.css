@@ -1,24 +1,32 @@
 :root {
-  --bg: #faf7f0;
+  --bg: #faf6ee;
   --surface: #ffffff;
-  --navy: #0f2942;
-  --text: #102a43;
-  --muted: #486581;
-  --gold: #d4af37;
-  --saffron: #b45309;
-  --border: #e2d9c8;
+  --navy: #132c52;
+  --trust-blue: #1d4b8f;
+  --text: #142b4d;
+  --muted: #475d7c;
+  --gold: #c28f2c;
+  --saffron: #c8611a;
+  --peace-green: #21684b;
+  --peace-bg: #ecf7f1;
+  --wise-purple: #55428a;
+  --border: #ddd0b8;
   --font-size-base: 16px;
 }
 
 body[data-theme="dark"] {
-  --bg: #0b1623;
-  --surface: #13253a;
-  --navy: #162e49;
-  --text: #f3efe6;
-  --muted: #cbd5e1;
-  --gold: #e5c158;
-  --saffron: #f59e0b;
-  --border: #274463;
+  --bg: #0b172a;
+  --surface: #132642;
+  --navy: #183052;
+  --trust-blue: #4d88d6;
+  --text: #f5f0e6;
+  --muted: #c4d1e3;
+  --gold: #e0b450;
+  --saffron: #e8833a;
+  --peace-green: #56c296;
+  --peace-bg: #12342c;
+  --wise-purple: #b29ff0;
+  --border: #2b4872;
 }
 
 body.large-text {
@@ -52,7 +60,7 @@ body {
 }
 
 .adhi-header {
-  background: linear-gradient(135deg, #0f2942, #1d3f5e);
+  background: linear-gradient(135deg, #132c52, #1f457e);
   color: #f8f5ec;
   padding: 1rem;
   border-bottom: 3px solid var(--gold);
@@ -95,7 +103,7 @@ body {
   max-width: 980px;
   margin: 0.75rem auto 0;
   padding: 0.55rem 0.75rem;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(86, 194, 150, 0.14);
   border-left: 3px solid var(--gold);
   border-radius: 6px;
   font-size: 0.86rem;
@@ -121,11 +129,17 @@ body {
   color: var(--text);
 }
 
-.nav-btn.active,
-.btn-primary {
+.nav-btn.active {
   background: var(--navy);
-  color: #f8f5ec;
+  color: #faf6ee;
   border-color: var(--gold);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--saffron), #df7a28);
+  color: #ffffff;
+  border-color: var(--saffron);
+  font-weight: 600;
 }
 
 .adhi-main {

@@ -6,3 +6,11 @@ headless = true
 enableCORS = true
 enableXsrfProtection = true
 maxUploadSize = 5
+
+[theme]
+base = "light"
+primaryColor = "#C8611A"
+backgroundColor = "#FAF6EE"
+secondaryBackgroundColor = "#F4EFE4"
+textColor = "#142B4D"
+font = "sans serif"
