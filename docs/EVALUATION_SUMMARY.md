@@ -16,16 +16,16 @@ Source: `evaluation/phase2_benchmark_results.json` (`evaluation/evaluate_retriev
 
 ---
 
-## 2. Held-Out Test Evaluation with Custom Trained PyTorch Models (54 Unseen Queries: 18 EN / 18 TE / 18 HI)
+## 2. Held-Out Test Evaluation with Custom Trained PyTorch Models (63 Unseen Queries: 21 EN / 21 TE / 21 HI)
 Source: `ml/experiments/phase7_test_evaluation.json` (`evaluation/evaluate_phase7_models.py`, grouped by `paraphrase_group_id`)
 
 | Stage | Overall R@1 | Overall R@3 | Overall MRR | Overall nDCG@3 | Avg Latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `tfidf` | 0.9259 | 0.9815 | 0.9558 | 0.9610 | 20.61 ms |
-| `bm25` | 0.9259 | 0.9630 | 0.9509 | 0.9493 | 20.54 ms |
-| `hybrid_rrf` | 0.8333 | 0.9815 | 0.9080 | 0.9244 | 20.80 ms |
-| `contrastive_trained` (From-scratch proj.) | 0.0926 | 0.2037 | 0.2444 | 0.1578 | 3.26 ms |
-| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.9074** | **0.9815** | **0.9471** | **0.9541** | **21.35 ms** |
+| `tfidf` | 0.8730 | 0.9841 | 0.9250 | 0.9390 | 8.73 ms |
+| `bm25` | 0.8730 | 0.9683 | 0.9209 | 0.9289 | 8.69 ms |
+| `hybrid_rrf` | 0.8413 | 0.9841 | 0.9132 | 0.9293 | 8.85 ms |
+| `contrastive_trained` (From-scratch proj.) | 0.1905 | 0.3492 | 0.3346 | 0.2740 | 1.57 ms |
+| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.8571** | **0.9683** | **0.9163** | **0.9252** | **9.19 ms** |
 
 ---
 

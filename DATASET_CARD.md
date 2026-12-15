@@ -12,7 +12,7 @@
 | Mahabharata | `data/mahabharata/mahabharata_sample.jsonl` | 10 (Adi, Vana/Yaksha, Udyoga/Vidura & Karna, Shanti, Anushasana Parvas) | 18 Parvas with Gita de-duplication (`parvas_metadata.json`) | `itihasa` |
 | Sanskrit Pancha Mahakavyas | `data/pancha_mahakavyas/mahakavyas_sample.jsonl` | 7 (all 5 works + Raghuvamsha 1.7 & Kumarasambhava 5.86) | 5 Mahakavyas (`mahakavyas_metadata.json`) | `classical_mahakavya` |
 | Authentic Stories | `data/stories/stories_sample.jsonl` | 23 structured episodes (every work, all 12 core characters & all 23 Section 3 themes) | Linked to verified `supporting_verse_ids` across EN/TE/HI | Multi-work |
-| Retrieval Annotations | `data/annotations/retrieval_annotations_v1.jsonl` | 234 reviewed queries | 26 paraphrase groups (78 EN / 78 TE / 78 HI) + hard negatives | Evaluation & Training |
+| Retrieval Annotations | `data/annotations/retrieval_annotations_v1.jsonl` | 306 reviewed queries | 34 paraphrase groups (102 EN / 102 TE / 102 HI) + hard negatives | Evaluation & Training |
 
 ## 2. Structural & Ethical Safeguards
 
@@ -24,4 +24,4 @@
 
 ## 3. Honest Coverage Limitation
 
-- The verified JSONL corpus now holds **51 verified verses** (spanning **all 18 Bhagavad Gita chapters**, **all 7 Valmiki Ramayana Kandas**, **Mahabharata** across Adi/Vana/Udyoga/Shanti/Anushasana Parvas, and **all 5 Sanskrit Pancha Mahakavyas**), **23 verified stories** (every collection & Mahakavya represented with dedicated episodes, **all 12 featured Section 16 characters**, and **all 23 Section 3 life-situation themes**), and **234 reviewed multilingual annotations**. Complete verse-by-verse bulk import (all 700 Gita verses, ~24,000 Ramayana verses, ~100,000 Mahabharata verses) is supported structurally and procedurally via `ml/preprocessing/corpus_ingestor.py` once verified open-license bulk sources are downloaded and reviewed.
+- The verified JSONL corpus now holds **51 verified verses** (spanning **all 18 Bhagavad Gita chapters**, **all 7 Valmiki Ramayana Kandas**, **Mahabharata** across Adi/Vana/Udyoga/Shanti/Anushasana Parvas, and **all 5 Sanskrit Pancha Mahakavyas**), **23 verified stories** (every collection & Mahakavya represented with dedicated episodes, **all 12 featured Section 16 characters**, and **all 23 Section 3 life-situation themes**), and **306 reviewed multilingual annotations** (`102` EN / `102` TE / `102` HI). Complete verse-by-verse bulk import (all 700 Gita verses, ~24,000 Ramayana verses, ~100,000 Mahabharata verses) is supported structurally and procedurally via `ml/preprocessing/corpus_ingestor.py` once verified open-license bulk sources are downloaded and reviewed.

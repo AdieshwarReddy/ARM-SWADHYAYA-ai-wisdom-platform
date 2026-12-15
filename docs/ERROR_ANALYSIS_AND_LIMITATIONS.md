@@ -19,13 +19,13 @@ All failure modes and limitations documented below are directly observed from au
 
 ## 2. Custom PyTorch Training Error Analysis (Phase 7)
 
-### A. Negative Experimental Result: From-Scratch Contrastive Projection (`0.2444` Held-Out MRR)
-- **Observed Metric (`ml/experiments/phase7_test_evaluation.json`):** Training `DualMetricProjectionNet` (`3072 -> 128 -> 64`) from scratch with InfoNCE on 135 training queries achieved `0.3764` Validation MRR but dropped to `0.2444` Held-Out Test MRR (`0.4253` EN, `0.1165` TE, `0.1916` HI) across the 6 unseen test `paraphrase_group_id`s.
-- **Root Cause:** Randomly initialized linear projections from sparse TF-IDF cannot learn unseen Indic vocabulary synonyms across completely held-out story groups with only ~15 training story groups. Keeping random-split leakage would artificially inflate this score; strict `paraphrase_group_id` grouping exposed the failure honestly.
-- **Engineering Resolution:** Disabled `contrastive_trained` in production inference, retained it cleanly as an empirical negative baseline in `MODEL_CARD.md`, and shipped `PairwiseRerankerMLP` (`0.9471` held-out MRR) alongside `ml/training/train_e5_contrastive_hf.py` for GPU fine-tuning of a pretrained multilingual backbone.
+### A. Negative Experimental Result: From-Scratch Contrastive Projection (`0.3346` Held-Out MRR)
+- **Observed Metric (`ml/experiments/phase7_test_evaluation.json`):** Training `DualMetricProjectionNet` (`3072 -> 128 -> 64`) from scratch with InfoNCE on 189 training queries achieved `0.4742` Validation MRR but dropped to `0.3346` Held-Out Test MRR (`0.4430` EN, `0.2776` TE, `0.2832` HI) across the 7 unseen test `paraphrase_group_id`s.
+- **Root Cause:** Randomly initialized linear projections from sparse TF-IDF cannot learn unseen Indic vocabulary synonyms across completely held-out story groups with limited training groups. Keeping random-split leakage would artificially inflate this score; strict `paraphrase_group_id` grouping exposed the failure honestly.
+- **Engineering Resolution:** Disabled `contrastive_trained` in production inference, retained it cleanly as an empirical negative baseline in `MODEL_CARD.md`, and shipped `PairwiseRerankerMLP` (`0.9163` held-out MRR across 63 unseen queries) alongside `ml/training/train_e5_contrastive_hf.py` for GPU fine-tuning of a pretrained multilingual backbone.
 
-### B. Unreranked Hybrid RRF (`0.8333` R@1) vs. Reranked RRF (`0.9074` R@1)
-- Fixed unweighted Reciprocal Rank Fusion (`k=60`) diluted strong lexical TF-IDF signals with noisy dense/theme ranks on certain held-out English queries (`0.7778` EN R@1). The trained `PairwiseRerankerMLP` learned non-uniform margins over the 6 retrieval features (`13.21s` CPU training), lifting R@1 from `0.8333` -> `0.9074` and MRR from `0.9080` -> `0.9471`.
+### B. Unreranked Hybrid RRF (`0.8413` R@1) vs. Reranked RRF (`0.8571` R@1)
+- Fixed unweighted Reciprocal Rank Fusion (`k=60`) diluted strong lexical TF-IDF signals on held-out English queries (`0.8095` EN R@1). The trained `PairwiseRerankerMLP` lifted `hybrid_rrf` from `0.8413` -> `0.8571` Recall@1 (`0.9132` -> `0.9163` MRR in `9.19 ms`), while hybrid fusion strengthened unseen Hindi queries (`0.8095` R@1 vs `0.7619` R@1 lexical baselines).
 
 ---
 

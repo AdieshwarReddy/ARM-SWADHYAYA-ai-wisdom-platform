@@ -12,295 +12,295 @@
     "out_dim": 64
   },
   "splits": {
-    "train": 135,
-    "val": 45,
-    "test": 54
+    "train": 189,
+    "val": 54,
+    "test": 63
   },
   "hardware": "CPU (torch 2.14.1+cpu)",
-  "duration_sec": 14.03,
-  "best_epoch": 3,
-  "best_val_mrr": 0.3764,
+  "duration_sec": 4.87,
+  "best_epoch": 5,
+  "best_val_mrr": 0.4742,
   "checkpoint_path": "ml\\checkpoints\\contrastive_proj_v1.pt",
   "curves": [
     {
       "epoch": 1,
-      "train_loss": 2.3775,
-      "train_mrr": 0.8703,
-      "val_loss": 3.5704,
-      "val_recall_at_1": 0.2,
-      "val_mrr": 0.3605
+      "train_loss": 2.4541,
+      "train_mrr": 0.8764,
+      "val_loss": 2.8894,
+      "val_recall_at_1": 0.1296,
+      "val_mrr": 0.3251
     },
     {
       "epoch": 2,
-      "train_loss": 1.0262,
-      "train_mrr": 0.9735,
-      "val_loss": 3.709,
-      "val_recall_at_1": 0.1556,
-      "val_mrr": 0.3452
+      "train_loss": 0.9318,
+      "train_mrr": 0.9921,
+      "val_loss": 2.9204,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4646
     },
     {
       "epoch": 3,
-      "train_loss": 0.2409,
-      "train_mrr": 1.0,
-      "val_loss": 3.4764,
-      "val_recall_at_1": 0.2,
-      "val_mrr": 0.3764
+      "train_loss": 0.2521,
+      "train_mrr": 0.9974,
+      "val_loss": 3.0674,
+      "val_recall_at_1": 0.2593,
+      "val_mrr": 0.4427
     },
     {
       "epoch": 4,
-      "train_loss": 0.0761,
+      "train_loss": 0.0727,
       "train_mrr": 1.0,
-      "val_loss": 4.1873,
-      "val_recall_at_1": 0.2444,
-      "val_mrr": 0.3643
+      "val_loss": 3.3188,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.443
     },
     {
       "epoch": 5,
-      "train_loss": 0.0344,
+      "train_loss": 0.0455,
       "train_mrr": 1.0,
-      "val_loss": 4.4925,
-      "val_recall_at_1": 0.2,
-      "val_mrr": 0.3269
+      "val_loss": 3.1126,
+      "val_recall_at_1": 0.3333,
+      "val_mrr": 0.4742
     },
     {
       "epoch": 6,
-      "train_loss": 0.0203,
+      "train_loss": 0.0301,
       "train_mrr": 1.0,
-      "val_loss": 4.7152,
-      "val_recall_at_1": 0.1778,
-      "val_mrr": 0.3125
+      "val_loss": 3.0871,
+      "val_recall_at_1": 0.3333,
+      "val_mrr": 0.464
     },
     {
       "epoch": 7,
-      "train_loss": 0.019,
+      "train_loss": 0.0217,
       "train_mrr": 1.0,
-      "val_loss": 4.9277,
-      "val_recall_at_1": 0.1778,
-      "val_mrr": 0.3131
+      "val_loss": 3.246,
+      "val_recall_at_1": 0.3148,
+      "val_mrr": 0.4584
     },
     {
       "epoch": 8,
-      "train_loss": 0.0141,
+      "train_loss": 0.0164,
       "train_mrr": 1.0,
-      "val_loss": 4.8974,
-      "val_recall_at_1": 0.2,
-      "val_mrr": 0.338
+      "val_loss": 3.3793,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4512
     },
     {
       "epoch": 9,
-      "train_loss": 0.0125,
+      "train_loss": 0.0145,
       "train_mrr": 1.0,
-      "val_loss": 4.8531,
-      "val_recall_at_1": 0.2,
-      "val_mrr": 0.3406
+      "val_loss": 3.4063,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4459
     },
     {
       "epoch": 10,
-      "train_loss": 0.0113,
+      "train_loss": 0.0138,
       "train_mrr": 1.0,
-      "val_loss": 4.8692,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.346
+      "val_loss": 3.3632,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4324
     },
     {
       "epoch": 11,
-      "train_loss": 0.0103,
+      "train_loss": 0.0113,
       "train_mrr": 1.0,
-      "val_loss": 4.9182,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3405
+      "val_loss": 3.3286,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4463
     },
     {
       "epoch": 12,
-      "train_loss": 0.01,
+      "train_loss": 0.0102,
       "train_mrr": 1.0,
-      "val_loss": 4.9454,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3377
+      "val_loss": 3.3123,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4359
     },
     {
       "epoch": 13,
-      "train_loss": 0.0093,
+      "train_loss": 0.0107,
       "train_mrr": 1.0,
-      "val_loss": 4.9876,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3309
+      "val_loss": 3.3167,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.437
     },
     {
       "epoch": 14,
-      "train_loss": 0.0087,
+      "train_loss": 0.0097,
       "train_mrr": 1.0,
-      "val_loss": 5.0361,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3291
+      "val_loss": 3.3236,
+      "val_recall_at_1": 0.3148,
+      "val_mrr": 0.457
     },
     {
       "epoch": 15,
-      "train_loss": 0.0081,
+      "train_loss": 0.0096,
       "train_mrr": 1.0,
-      "val_loss": 5.0888,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.328
+      "val_loss": 3.2992,
+      "val_recall_at_1": 0.3148,
+      "val_mrr": 0.4603
     },
     {
       "epoch": 16,
-      "train_loss": 0.0083,
+      "train_loss": 0.0093,
       "train_mrr": 1.0,
-      "val_loss": 5.1076,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3257
+      "val_loss": 3.2638,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4515
     },
     {
       "epoch": 17,
-      "train_loss": 0.0082,
+      "train_loss": 0.0092,
       "train_mrr": 1.0,
-      "val_loss": 5.098,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3253
+      "val_loss": 3.2674,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4459
     },
     {
       "epoch": 18,
-      "train_loss": 0.0076,
+      "train_loss": 0.0088,
       "train_mrr": 1.0,
-      "val_loss": 5.0741,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3275
+      "val_loss": 3.2746,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4469
     },
     {
       "epoch": 19,
-      "train_loss": 0.0075,
+      "train_loss": 0.0088,
       "train_mrr": 1.0,
-      "val_loss": 5.0549,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3286
+      "val_loss": 3.2745,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4381
     },
     {
       "epoch": 20,
-      "train_loss": 0.0071,
+      "train_loss": 0.0085,
       "train_mrr": 1.0,
-      "val_loss": 5.0732,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.328
+      "val_loss": 3.266,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.44
     },
     {
       "epoch": 21,
-      "train_loss": 0.0079,
+      "train_loss": 0.0084,
       "train_mrr": 1.0,
-      "val_loss": 5.0857,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3274
+      "val_loss": 3.2667,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4349
     },
     {
       "epoch": 22,
-      "train_loss": 0.0071,
+      "train_loss": 0.0082,
       "train_mrr": 1.0,
-      "val_loss": 5.0991,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3254
+      "val_loss": 3.2785,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4381
     },
     {
       "epoch": 23,
-      "train_loss": 0.0075,
+      "train_loss": 0.0076,
       "train_mrr": 1.0,
-      "val_loss": 5.1022,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3245
+      "val_loss": 3.2784,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4395
     },
     {
       "epoch": 24,
-      "train_loss": 0.0072,
+      "train_loss": 0.0074,
       "train_mrr": 1.0,
-      "val_loss": 5.1055,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3209
+      "val_loss": 3.2777,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4501
     },
     {
       "epoch": 25,
-      "train_loss": 0.0067,
+      "train_loss": 0.0077,
       "train_mrr": 1.0,
-      "val_loss": 5.1111,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.321
+      "val_loss": 3.2766,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4383
     },
     {
       "epoch": 26,
-      "train_loss": 0.0066,
+      "train_loss": 0.0079,
       "train_mrr": 1.0,
-      "val_loss": 5.1198,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3209
+      "val_loss": 3.2803,
+      "val_recall_at_1": 0.2778,
+      "val_mrr": 0.4385
     },
     {
       "epoch": 27,
-      "train_loss": 0.0067,
+      "train_loss": 0.0077,
       "train_mrr": 1.0,
-      "val_loss": 5.1276,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3199
+      "val_loss": 3.2821,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4477
     },
     {
       "epoch": 28,
-      "train_loss": 0.0072,
+      "train_loss": 0.0071,
       "train_mrr": 1.0,
-      "val_loss": 5.1282,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3196
+      "val_loss": 3.2834,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4481
     },
     {
       "epoch": 29,
-      "train_loss": 0.007,
+      "train_loss": 0.0075,
       "train_mrr": 1.0,
-      "val_loss": 5.1294,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3207
+      "val_loss": 3.2832,
+      "val_recall_at_1": 0.3148,
+      "val_mrr": 0.4572
     },
     {
       "epoch": 30,
-      "train_loss": 0.0069,
+      "train_loss": 0.0071,
       "train_mrr": 1.0,
-      "val_loss": 5.1304,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3208
+      "val_loss": 3.2821,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4484
     },
     {
       "epoch": 31,
-      "train_loss": 0.007,
+      "train_loss": 0.0078,
       "train_mrr": 1.0,
-      "val_loss": 5.1316,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3208
+      "val_loss": 3.2809,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4487
     },
     {
       "epoch": 32,
-      "train_loss": 0.0067,
+      "train_loss": 0.0075,
       "train_mrr": 1.0,
-      "val_loss": 5.133,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3207
+      "val_loss": 3.2805,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4487
     },
     {
       "epoch": 33,
-      "train_loss": 0.007,
+      "train_loss": 0.0076,
       "train_mrr": 1.0,
-      "val_loss": 5.133,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3215
+      "val_loss": 3.2797,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4487
     },
     {
       "epoch": 34,
-      "train_loss": 0.0061,
+      "train_loss": 0.0074,
       "train_mrr": 1.0,
-      "val_loss": 5.1329,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3215
+      "val_loss": 3.2794,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4487
     },
     {
       "epoch": 35,
-      "train_loss": 0.0066,
+      "train_loss": 0.0075,
       "train_mrr": 1.0,
-      "val_loss": 5.133,
-      "val_recall_at_1": 0.2222,
-      "val_mrr": 0.3207
+      "val_loss": 3.2795,
+      "val_recall_at_1": 0.2963,
+      "val_mrr": 0.4487
     }
   ]
 }

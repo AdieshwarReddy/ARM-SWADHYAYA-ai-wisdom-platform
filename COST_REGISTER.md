@@ -8,7 +8,7 @@
 | Date | Item | Provider / Tool | Cost (INR) | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-15 | Local Python, Git, Streamlit, FastAPI, Uvicorn, PyTorch (CPU), scikit-learn, SQLite | Open-Source / Local Machine | ₹0 | All Phases 1–10 development, training, load testing, and pytest checks run locally |
-| 2026-12-15 | Public-domain Sanskrit & historical translation corpus (`51` verses, `23` stories, `234` EN/TE/HI annotations) | Wikisource / Internet Archive / Project-Authored CC-BY-4.0 Summaries | ₹0 | Zero paid datasets or paid LLM/OCR/Speech APIs used |
+| 2026-12-15 | Public-domain Sanskrit & historical translation corpus (`51` verses, `23` stories, `306` EN/TE/HI annotations) | Wikisource / Internet Archive / Project-Authored CC-BY-4.0 Summaries | ₹0 | Zero paid datasets or paid LLM/OCR/Speech APIs used |
 | 2026-12-15 | Zero-build decoupled PWA client (`frontend/`) & Docker/CI templates | Pure HTML/CSS/JS + GitHub Actions | ₹0 | Compatible with free GitHub Pages / Cloudflare Pages static tiers |
 | **Total Actual Spend** | | | **₹0** | **100% Zero-Budget Compliant** |
 
