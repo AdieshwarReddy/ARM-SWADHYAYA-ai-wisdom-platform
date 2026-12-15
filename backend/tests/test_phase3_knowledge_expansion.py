@@ -137,3 +137,46 @@ def test_cross_collection_filters_for_mahabharata_and_mahakavyas() -> None:
     assert kavya_resp.primary_story is not None
     assert kavya_resp.supporting_verses[0].work_category == "classical_mahakavya"
 
+
+def test_ingest_corpus_cli_enforces_licenses_and_deduplication(tmp_path: Path) -> None:
+    from scripts.ingest_corpus import ingest_tei_file
+
+    bg_247_line = "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।</l><l>मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥"
+    mb_tei = f"""<?xml version="1.0" encoding="UTF-8"?>
+    <TEI xmlns="http://www.tei-c.org/ns/1.0">
+      <teiHeader>
+        <fileDesc>
+          <titleStmt><title>Mahabharata Bhishma Parva</title><author>Vyasa</author></titleStmt>
+          <publicationStmt><availability><licence>CC-BY-4.0</licence></availability></publicationStmt>
+        </fileDesc>
+      </teiHeader>
+      <text><body>
+        <lg n="26"><l>{bg_247_line}</l></lg>
+        <lg n="58"><l>उत्थानेनामृतं लब्धमुत्थानेनासुरा हताः</l></lg>
+      </body></text>
+    </TEI>"""
+    xml_path = tmp_path / "mb_sample.xml"
+    xml_path.write_text(mb_tei, encoding="utf-8")
+    out_path = tmp_path / "draft.jsonl"
+
+    res = ingest_tei_file(
+        input_xml=xml_path,
+        work_name="Mahabharata",
+        prefix="mb_draft",
+        work_category="itihasa",
+        output_jsonl=out_path,
+        dry_run=False,
+    )
+    assert res["status"] == "ok"
+    assert res["verification_status"] == "unverified_draft"
+    assert res["accepted_count"] == 1
+    assert len(res["skipped_duplicates"]) == 1
+    assert out_path.exists()
+
+    # Non-open license must be rejected cleanly
+    bad_xml = tmp_path / "restricted.xml"
+    bad_xml.write_text(mb_tei.replace("CC-BY-4.0", "Proprietary Restricted"), encoding="utf-8")
+    rej = ingest_tei_file(bad_xml, "Mahabharata", "mb_bad", dry_run=True)
+    assert rej["status"] == "rejected_license"
+    assert rej["accepted_count"] == 0
+
