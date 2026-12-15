@@ -16,7 +16,7 @@ flowchart TD
 
     QU --> HR["Hybrid RRF Retriever (BM25 + TF-IDF + Dense + Theme/Char)"]
     HR --> RR["Trained PyTorch Pairwise Reranker (PairwiseRerankerMLP)"]
-    RR --> CV["Corpus & Citation Validator (27 Verses, 14 Stories, 4 Collections)"]
+    RR --> CV["Corpus & Citation Validator (40 Verses, 16 Stories, 4 Collections)"]
 
     CV --> RAG["Grounded Context Builder + Local Loopback LLM / Extractive Fallback"]
     RAG --> RV["Post-Generation Citation & Safety Output Validator"]

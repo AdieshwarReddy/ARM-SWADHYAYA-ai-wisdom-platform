@@ -19,13 +19,13 @@ def test_annotations_dataset_and_leakage_free_splits() -> None:
     ann_path = CONFIG.data_dir / "annotations" / "retrieval_annotations_v1.jsonl"
     assert ann_path.exists()
     recs = load_annotations(ann_path)
-    assert len(recs) == 153
+    assert len(recs) == 171
 
     langs = {r["language"] for r in recs}
     assert langs == {"en", "te", "hi"}
 
     splits = split_without_paraphrase_leakage(recs, seed=42)
-    assert len(splits.train) == 90
+    assert len(splits.train) == 108
     assert len(splits.val) == 27
     assert len(splits.test) == 36
     verify_no_leakage(splits.train, splits.val, splits.test)

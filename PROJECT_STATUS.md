@@ -12,11 +12,11 @@
 | --- | --- | --- |
 | Phase 1 — Foundation | Completed | Repo, schemas, licensing research, privacy session store, Streamlit MVP |
 | Phase 2 — Core Intelligence | Completed | Language detector, query understanding, Okapi BM25, dense LSA/E5, Hybrid RRF, 45-query eval |
-| Phase 3 — Knowledge Expansion | Completed | 4-collection corpus (27 verses, 14 stories), 18-ch/7-kanda/18-parva/5-kavya catalogs, SARIT TEI ingestor, deduplication |
+| Phase 3 — Knowledge Expansion | Completed | 4-collection corpus (40 verses covering all 18 Gita chapters + 7 Kandas + Mahabharata + 5 Mahakavyas; 16 stories), structural catalogs, SARIT TEI ingestor, deduplication |
 | Phase 4 — AI Answer Generation | Completed | Grounded RAG context builder, local LLM / extractive fallback, post-gen citation & safety guards, follow-ups, Research mode |
 | Phase 5 — Premium Application | Completed | 10-screen UI, Daily Wisdom, Character Explorer, 6-category Spiritual Journal, Flashcards & Quizzes, Offline Bundle |
 | Phase 6 — Multimodal Intelligence | Completed | Client Web Speech TTS, voice duration/size validation, Otsu image preprocessing, honest OCR scanner + CER/WER, TXT/DOCX/PDF sanitizer |
-| Phase 7 — Custom Training | Completed | 153-query EN/TE/HI annotation set, zero-leakage splits, PyTorch contrastive baseline + PyTorch Pairwise Reranker (`0.9361` MRR) |
+| Phase 7 — Custom Training | Completed | 171-query EN/TE/HI annotation set, zero-leakage splits, PyTorch contrastive baseline + PyTorch Pairwise Reranker (`0.9345` MRR) |
 | Phase 8 — Free Deployment | Completed | Non-root Dockerfile, GitHub Actions CI, rate limiter, XSRF/CORS hardening, security tests, cold/warm perf profiling |
 | Phase 9 — Scalability | Completed | Stateless FastAPI API (`run_api.py`), TTL public cache, circuit breaker, 10/100/500 local load tests, 99k architecture |
 | Phase 10 — Engineering & Portfolio | Completed | Architecture, User Manual, Maintenance Guide, Evaluation Summary, 65 Interview Q&As, Demo/Resume Guide |
@@ -27,7 +27,7 @@
 
 Items checked `[x]` are directly verified in code, automated tests, or execution logs; unchecked `[ ]` items clearly state what remains external, deferred, or pending user action.
 
-- [x] Verified scripture and literary seed corpus (27 verses across Gita, 7-Kanda Ramayana, Mahabharata, 5 Pancha Mahakavyas; 14 stories; structural catalogs for 700-verse Gita, 7 Kandas, 18 Parvas, 5 Mahakavyas)
+- [x] Verified scripture and literary seed corpus (40 verses across all 18 Bhagavad Gita chapters, 7-Kanda Ramayana, Mahabharata, 5 Pancha Mahakavyas; 16 stories; structural catalogs for 700-verse Gita, 7 Kandas, 18 Parvas, 5 Mahakavyas)
 - [ ] Full verse-by-verse bulk corpus ingestion (awaiting bulk public-domain/SARIT file download & human review via `ml/preprocessing/corpus_ingestor.py`)
 - [x] Source licenses documented (`data/sources.json`, `docs/LICENSING_RESEARCH.md`)
 - [x] Story-based problem understanding & relevant authentic story retrieval
@@ -42,8 +42,8 @@ Items checked `[x]` are directly verified in code, automated tests, or execution
 - [x] Responsive CSS & 10-screen UI verified via `AppTest` in Light/Dark & Large Text Telugu mode
 - [ ] Live human visual screenshots across 320px/360px/390px mobile viewports and demonstration video (to be captured by you when running `python run_app.py` locally)
 - [x] Privacy, consent controls, user data isolation, no mandatory signup, no required paid API (₹0)
-- [x] Actual model training experiments (`train_contrastive_retriever.py`, `train_reranker.py`) & independent leakage-free evaluation (`0.9361` MRR)
-- [x] Security testing (`test_phase8_security.py`) & performance profiling (`profile_performance.py`: `63.69 ms` warm full answer)
+- [x] Actual model training experiments (`train_contrastive_retriever.py`, `train_reranker.py`) & independent leakage-free evaluation (`0.9345` MRR)
+- [x] Security testing (`test_phase8_security.py`) & performance profiling (`profile_performance.py`: `131.51 ms` warm full answer on 40v/16s corpus)
 - [ ] Verified public free-tier deployment (Streamlit Community Cloud / HF Spaces configs ready; external publishing withheld awaiting explicit user approval per Section 27)
 - [x] Actual concurrent user capacity documented (`10` & `100` concurrent at `0%` error; `500` concurrent limits & recovery measured in `local_load_test_results.json`)
 - [x] 99,000-user scaling architecture documented (`docs/SCALABILITY_ARCHITECTURE_99K.md`)

@@ -1,17 +1,18 @@
-# ADHI TATTVA — Dataset Card (Phase 3 Multi-Collection Corpus)
+# ADHI TATTVA — Dataset Card (Multi-Collection Corpus, All 18 Gita Chapters Covered)
 
-**Dataset Version:** `0.2.0-phase3`  
+**Dataset Version:** `0.3.0-corpus-18ch`  
 **Last Verified:** 2026-12-15
 
 ## 1. Verified Corpus Composition
 
 | Collection | File | Verified Verses | Structural Catalog | Category |
 | --- | --- | ---: | --- | --- |
-| Bhagavad Gita | `data/bhagavad_gita/gita_sample.jsonl` | 11 | 18 Chapters / 700 traditional verses (`chapters_metadata.json`) | `scripture` |
+| Bhagavad Gita | `data/bhagavad_gita/gita_sample.jsonl` | 24 (all 18 Chapters: Ch. 1–18) | 18 Chapters / 700 traditional verses (`chapters_metadata.json`) | `scripture` |
 | Valmiki Ramayana | `data/ramayana/ramayana_sample.jsonl` | 7 (all 7 Kandas) | 7 Kandas with edition notes (`kandas_metadata.json`) | `itihasa` |
 | Mahabharata | `data/mahabharata/mahabharata_sample.jsonl` | 4 | 18 Parvas with Gita de-duplication (`parvas_metadata.json`) | `itihasa` |
 | Sanskrit Pancha Mahakavyas | `data/pancha_mahakavyas/mahakavyas_sample.jsonl` | 5 (all 5 works) | 5 Mahakavyas (`mahakavyas_metadata.json`) | `classical_mahakavya` |
-| Authentic Stories | `data/stories/stories_sample.jsonl` | 14 structured episodes | Linked to verified `supporting_verse_ids` across EN/TE/HI | Multi-work |
+| Authentic Stories | `data/stories/stories_sample.jsonl` | 16 structured episodes | Linked to verified `supporting_verse_ids` across EN/TE/HI | Multi-work |
+| Retrieval Annotations | `data/annotations/retrieval_annotations_v1.jsonl` | 171 reviewed queries | 19 paraphrase groups (57 EN / 57 TE / 57 HI) + hard negatives | Evaluation & Training |
 
 ## 2. Structural & Ethical Safeguards
 
@@ -23,4 +24,4 @@
 
 ## 3. Honest Coverage Limitation
 
-- The JSONL files currently hold **27 verified verses** and **14 verified stories** spanning all four major pillars and all 7 Ramayana Kandas / 5 Pancha Mahakavyas. Complete verse-by-verse bulk import (all 700 Gita verses, ~24,000 Ramayana verses, ~100,000 Mahabharata verses) is supported structurally and procedurally via `ml/preprocessing/corpus_ingestor.py` once verified open-license bulk sources are downloaded and reviewed.
+- The verified JSONL corpus now holds **40 verified verses** (spanning **all 18 Bhagavad Gita chapters**, **all 7 Valmiki Ramayana Kandas**, **Mahabharata**, and **all 5 Sanskrit Pancha Mahakavyas**), **16 verified stories**, and **171 reviewed multilingual annotations**. Complete verse-by-verse bulk import (all 700 Gita verses, ~24,000 Ramayana verses, ~100,000 Mahabharata verses) is supported structurally and procedurally via `ml/preprocessing/corpus_ingestor.py` once verified open-license bulk sources are downloaded and reviewed.

@@ -404,6 +404,52 @@ _GROUPS: list[dict] = [
             "कठिन दौर में रिश्तों की मज़बूती और भरोसा कैसे कायम रखें?",
         ],
     },
+    {
+        "group_id": "grp_gita_humble_inquiry_speech",
+        "themes": ["academic_pressure", "relationship_difficulties", "family_problems", "ego", "anger"],
+        "pos_story": "story_arjuna_humble_inquiry_speech",
+        "pos_verses": ["bg_04_034", "bg_17_015", "bg_15_015"],
+        "hard_neg_stories": ["story_krodha_chain_gita", "story_vidura_niti_dhritarashtra"],
+        "hard_neg_verses": ["bg_02_062", "mb_05_037_015"],
+        "en": [
+            "How can I overcome ego to ask genuine questions from teachers and speak calmly without hurting family?",
+            "What does Bhagavad Gita Chapter 17 teach about truthful, gentle, and non-agitating speech in tense talks?",
+            "I hesitate to ask doubts out of pride while my harsh words damage relationships—what Gita wisdom guides this?",
+        ],
+        "te": [
+            "అహంకారం వదిలి గురువులను వినయంగా ప్రశ్నించడం మరియు కుటుంబంతో కలతపెట్టకుండా సత్యంగా మాట్లాడటం ఎలా?",
+            "ఉద్రిక్త సంభాషణలలో కలతపెట్టని, సత్యమైన, హితకరమైన వాక్కు (వాక్ తపస్సు) గురించి గీత 17వ అధ్యాయం ఏమి చెబుతుంది?",
+            "గర్వం వల్ల సందేహాలు అడగలేకపోతున్నాను మరియు నా కఠిన మాటలు సంబంధాలను దెబ్బతీస్తున్నాయి.",
+        ],
+        "hi": [
+            "अहंकार छोड़कर गुरु से विनम्र प्रश्न पूछने और परिवार से बिना दुख पहुँचाए सत्य बोलने की गीता की शिक्षा क्या है?",
+            "कठिन बातचीत में उद्वेग-रहित, सत्य और हितकारी वाणी (वाङ्मय तप) के बारे में अध्याय 17 क्या सिखाता है?",
+            "संकोच और अहंकार के कारण मैं प्रश्न नहीं पूछता और मेरी कठोर बातें रिश्तों में तनाव बढ़ाती हैं।",
+        ],
+    },
+    {
+        "group_id": "grp_gita_fearlessness_humility",
+        "themes": ["fear_of_failure", "loss_of_confidence", "leadership_challenges", "ego", "ethical_dilemma"],
+        "pos_story": "story_fearlessness_humility_gita_13_16",
+        "pos_verses": ["bg_16_001", "bg_13_008", "bg_11_033"],
+        "hard_neg_stories": ["story_arjuna_despair_kurukshetra", "story_hanuman_anirveda_lanka"],
+        "hard_neg_verses": ["bg_02_047", "vr_05_012_010"],
+        "en": [
+            "How do I balance fearlessness (abhayam) and humility (amanitvam) when leading under intense pressure?",
+            "What does Bhagavad Gita 16.1 say about fearlessness as the foremost ethical virtue alongside humility in Chapter 13?",
+            "I freeze before public leadership out of fear of looking foolish, or else swing into defensive pride.",
+        ],
+        "te": [
+            "తీవ్రమైన ఒత్తిడిలో నాయకత్వం వహించేటప్పుడు నిర్భయత్వం (అభయం) మరియు వినయం (అమానిత్వం) మధ్య సమతుల్యత ఎలా పాటించాలి?",
+            "దైవీ సంపదలో మొదటి గుణమైన అభయం (16.1) మరియు జ్ఞాన గుణమైన అమానిత్వం (13.8) గురించి భగవద్గీత ఏమి చెబుతుంది?",
+            "తప్పు జరుగుతుందేమోననే భయంతో నాయకత్వం తీసుకోవడానికి వెనుకాడుతున్నాను, లేదా అహంకారంతో వాదిస్తున్నాను.",
+        ],
+        "hi": [
+            "भारी दबाव में नेतृत्व करते समय निडरता (अभय) और विनम्रता (अमानित्व) का संतुलन कैसे बनाए रखें?",
+            "भगवद्गीता 16.1 में प्रथम दैवी गुण अभय और अध्याय 13 में अमानित्व के बारे में क्या शिक्षा दी गई है?",
+            "गलत दिखने के डर से मैं नेतृत्व से पीछे हटता हूँ या फिर अहंकार में रक्षात्मक हो जाता हूँ।",
+        ],
+    },
 ]
 
 
