@@ -22,6 +22,8 @@
 | `GET` | `/v1/verses/{verse_id}` | — | `public, max-age=3600` | Single verified verse lookup (`404` if unknown) |
 | `GET` | `/v1/stories` | `theme`, `work` | `public, max-age=3600` | Authentic story records filtered by theme or work |
 | `GET` | `/v1/daily` | — | `public, max-age=1800` | Deterministic Daily Shloka + accompanying story |
+| `GET` | `/v1/graph` | `node_type`, `limit` | `public, max-age=3600` | Wisdom Knowledge Graph summary, typed nodes, and edges (`134` nodes, `625` edges) |
+| `GET` | `/v1/graph/neighborhood/{node_id}` | `max_edges` | `public, max-age=3600` | Interactive 1-hop neighborhood subgraph centered on a character, theme, concept, story, or verse |
 
 ## 3. Personalized Reflective Guidance Endpoint (Never Publicly Cached)
 

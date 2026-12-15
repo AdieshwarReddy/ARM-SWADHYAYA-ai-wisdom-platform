@@ -14,6 +14,7 @@ from backend.app.api.resilience import CircuitBreaker, PublicTTLCache
 from backend.app.core.config import CONFIG
 from backend.app.database.schemas import GuidanceResponse
 from backend.app.personalization.daily_wisdom import get_daily_wisdom
+from backend.app.personalization.knowledge_graph import build_knowledge_graph
 from backend.app.retrieval.hybrid_retriever import _matches_work_filter
 from backend.app.security.rate_limiter import SlidingWindowRateLimiter
 from backend.app.stories.story_engine import StoryGuidanceEngine
@@ -38,6 +39,7 @@ class AppRuntimeState:
     def __init__(self, max_concurrent_inference: int = 32) -> None:
         self.corpus: VerifiedCorpus = load_and_validate_corpus()
         self.engine: StoryGuidanceEngine = StoryGuidanceEngine(self.corpus)
+        self.knowledge_graph = build_knowledge_graph(self.corpus)
         self.public_cache = PublicTTLCache(max_items=512, ttl_seconds=3600.0)
         self.circuit_breaker = CircuitBreaker(failure_threshold=3, recovery_timeout_seconds=30.0)
         self.rate_limiter = SlidingWindowRateLimiter(max_requests=60, window_seconds=60.0)
@@ -200,6 +202,54 @@ def create_app() -> FastAPI:
             "verse": bundle.verse.model_dump(),
             "story": bundle.story.model_dump() if bundle.story else None,
         }
+
+    @app.get("/v1/graph")
+    def graph_overview(
+        response: Response,
+        node_type: str = Query(default="all"),
+        limit: int = Query(default=60, ge=1, le=250),
+    ) -> dict:
+        rt = get_runtime()
+        cache_key = f"graph:{node_type}:{limit}"
+        cached = rt.public_cache.get(cache_key)
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        if cached is not None:
+            return cached
+
+        kg = rt.knowledge_graph
+        nodes = [
+            n.to_dict()
+            for n in kg.nodes.values()
+            if node_type == "all" or n.node_type == node_type
+        ][:limit]
+        node_ids = {n["node_id"] for n in nodes}
+        edges = [
+            e.to_dict()
+            for e in kg.edges
+            if e.source in node_ids or e.target in node_ids
+        ][:limit]
+        payload = {"summary": kg.summary(), "nodes": nodes, "edges": edges}
+        rt.public_cache.set(cache_key, payload)
+        return payload
+
+    @app.get("/v1/graph/neighborhood/{node_id}")
+    def graph_neighborhood(
+        node_id: str,
+        response: Response,
+        max_edges: int = Query(default=30, ge=1, le=100),
+    ) -> dict:
+        rt = get_runtime()
+        cache_key = f"graph_nb:{node_id}:{max_edges}"
+        cached = rt.public_cache.get(cache_key)
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        if cached is not None:
+            return cached
+
+        sub = rt.knowledge_graph.neighborhood(node_id, max_edges=max_edges)
+        if sub["center"] is None:
+            raise HTTPException(status_code=404, detail="Graph node not found")
+        rt.public_cache.set(cache_key, sub)
+        return sub
 
     @app.post("/v1/guidance", response_model=GuidanceResponse)
     async def guidance(

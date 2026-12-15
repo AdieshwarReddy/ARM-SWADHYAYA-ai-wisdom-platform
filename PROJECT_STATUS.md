@@ -14,7 +14,7 @@
 | Phase 2 — Core Intelligence | Completed | Language detector, query understanding, Okapi BM25, dense LSA/E5, Hybrid RRF, 45-query eval |
 | Phase 3 — Knowledge Expansion | Completed | 4-collection corpus (49 verses covering all 18 Gita chapters + 7 Kandas + Adi/Vana/Udyoga/Shanti/Anushasana Mahabharata Parvas + 5 Mahakavyas; 21 stories; all 12 characters & all 23 Section 3 life themes), structural catalogs, SARIT TEI ingestor |
 | Phase 4 — AI Answer Generation | Completed | Grounded RAG context builder, local LLM / extractive fallback, post-gen citation & safety guards, follow-ups, Research mode |
-| Phase 5 — Premium Application | Completed | 10-screen UI, Daily Wisdom, Character Explorer, 6-category Spiritual Journal, Flashcards & Quizzes, Offline Bundle |
+| Phase 5 — Premium Application | Completed | 10-screen UI, Daily Wisdom, Character Explorer, Wisdom Knowledge Graph (`134` nodes, `625` edges), 6-category Spiritual Journal, Flashcards & Quizzes, Offline Bundle |
 | Phase 6 — Multimodal Intelligence | Completed | Client Web Speech TTS, voice duration/size validation, Otsu image preprocessing, honest OCR scanner + CER/WER, TXT/DOCX/PDF sanitizer |
 | Phase 7 — Custom Training | Completed | 216-query EN/TE/HI annotation set, zero-leakage splits, PyTorch contrastive baseline + PyTorch Pairwise Reranker (`0.9476` MRR) |
 | Phase 8 — Free Deployment | Completed | Non-root Dockerfile, GitHub Actions CI, rate limiter, XSRF/CORS hardening, security tests, cold/warm perf profiling |

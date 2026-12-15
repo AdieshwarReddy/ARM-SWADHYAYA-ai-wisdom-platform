@@ -36,6 +36,10 @@ from backend.app.database.session_store import PrivacySessionStore
 from backend.app.ocr.document_processor import extract_from_uploaded_bytes
 from backend.app.ocr.handwriting_ocr import get_ocr_capabilities, scan_handwritten_image
 from backend.app.personalization.character_explorer import build_character_profiles
+from backend.app.personalization.knowledge_graph import (
+    build_knowledge_graph,
+    render_knowledge_graph_svg,
+)
 from backend.app.personalization.daily_wisdom import (
     build_offline_corpus_bundle,
     format_shareable_wisdom_card,
@@ -579,38 +583,77 @@ def _render_library_page(corpus: VerifiedCorpus, lang: str) -> None:
                 st.json(json.loads(path.read_text(encoding="utf-8")), expanded=False)
 
 
-def _render_story_explorer_page(corpus: VerifiedCorpus, lang: str) -> None:
-    st.subheader(get_text(lang, "story_explorer_heading"))
-    available_themes = sorted({t for s in corpus.stories for t in s.themes})
-    available_chars = sorted({c for s in corpus.stories for c in s.characters})
-    col_t, col_c = st.columns(2)
-    with col_t:
-        theme_choice = st.selectbox(
-            get_text(lang, "filter_theme"),
-            options=["all", *available_themes],
-            format_func=lambda t: get_text(lang, "all_themes")
-            if t == "all"
-            else get_theme_label(t, lang),
-        )
-    with col_c:
-        char_choice = st.selectbox(
-            get_text(lang, "filter_character"),
-            options=["all", *available_chars],
-            format_func=lambda c: get_text(lang, "all_characters") if c == "all" else c,
-        )
-    stories: list[StoryRecord] = [
-        s
-        for s in corpus.stories
-        if (theme_choice == "all" or theme_choice in s.themes)
-        and (char_choice == "all" or char_choice in s.characters)
-    ]
-    for story in stories:
-        with st.expander(f"{_localized(story.title, lang)} ({story.source_work})"):
-            st.write(_localized(story.summary, lang))
-            st.markdown(f"**{get_text(lang, 'sec_connection')}:** {_localized(story.modern_applications, lang)}")
-            st.caption(
-                f"Section: {story.section} | Supporting verses: {', '.join(story.supporting_verse_ids)}"
+def _render_story_explorer_page(
+    corpus: VerifiedCorpus, lang: str, theme_mode: str = "light"
+) -> None:
+    tab_stories, tab_graph = st.tabs(
+        [get_text(lang, "story_explorer_heading"), get_text(lang, "kg_tab_label")]
+    )
+    with tab_stories:
+        st.subheader(get_text(lang, "story_explorer_heading"))
+        available_themes = sorted({t for s in corpus.stories for t in s.themes})
+        available_chars = sorted({c for s in corpus.stories for c in s.characters})
+        col_t, col_c = st.columns(2)
+        with col_t:
+            theme_choice = st.selectbox(
+                get_text(lang, "filter_theme"),
+                options=["all", *available_themes],
+                format_func=lambda t: get_text(lang, "all_themes")
+                if t == "all"
+                else get_theme_label(t, lang),
             )
+        with col_c:
+            char_choice = st.selectbox(
+                get_text(lang, "filter_character"),
+                options=["all", *available_chars],
+                format_func=lambda c: get_text(lang, "all_characters") if c == "all" else c,
+            )
+        stories: list[StoryRecord] = [
+            s
+            for s in corpus.stories
+            if (theme_choice == "all" or theme_choice in s.themes)
+            and (char_choice == "all" or char_choice in s.characters)
+        ]
+        for story in stories:
+            with st.expander(f"{_localized(story.title, lang)} ({story.source_work})"):
+                st.write(_localized(story.summary, lang))
+                st.markdown(
+                    f"**{get_text(lang, 'sec_connection')}:** {_localized(story.modern_applications, lang)}"
+                )
+                st.caption(
+                    f"Section: {story.section} | Supporting verses: {', '.join(story.supporting_verse_ids)}"
+                )
+
+    with tab_graph:
+        st.subheader(get_text(lang, "kg_heading"))
+        kg = build_knowledge_graph(corpus)
+        summary = kg.summary()
+        st.caption(
+            f"Nodes: {summary['total_nodes']} | Edges: {summary['total_edges']} | "
+            + ", ".join(f"{k}: {v}" for k, v in sorted(summary["node_counts"].items()))
+        )
+        type_options = ["character", "theme", "concept", "scripture", "story", "verse"]
+        col_nt, col_nd = st.columns(2)
+        with col_nt:
+            chosen_type = st.selectbox(get_text(lang, "kg_node_type_label"), options=type_options)
+        matching_nodes = sorted(
+            [n for n in kg.nodes.values() if n.node_type == chosen_type],
+            key=lambda n: n.label,
+        )
+        with col_nd:
+            chosen_node_id = st.selectbox(
+                get_text(lang, "kg_select_node_label"),
+                options=[n.node_id for n in matching_nodes],
+                format_func=lambda nid: kg.nodes[nid].label if nid in kg.nodes else nid,
+            )
+        subgraph = kg.neighborhood(chosen_node_id, max_edges=18)
+        svg_html = render_knowledge_graph_svg(subgraph, dark_mode=(theme_mode == "dark"))
+        components.html(svg_html, height=440, scrolling=False)
+        st.markdown(f"**{get_text(lang, 'kg_connections_label')} ({len(subgraph['edges'])})**")
+        for edge in subgraph["edges"]:
+            src_lbl = kg.nodes[edge["source"]].label
+            tgt_lbl = kg.nodes[edge["target"]].label
+            st.markdown(f"- **{src_lbl}** —`{edge['relation']}`→ **{tgt_lbl}**")
 
 
 def _render_daily_page(corpus: VerifiedCorpus, lang: str) -> None:
@@ -1002,7 +1045,7 @@ def main() -> None:
     elif page == "library":
         _render_library_page(corpus, lang)
     elif page == "stories":
-        _render_story_explorer_page(corpus, lang)
+        _render_story_explorer_page(corpus, lang, theme_mode=theme_mode)
     elif page == "characters":
         _render_characters_page(corpus, lang)
     elif page == "journal":

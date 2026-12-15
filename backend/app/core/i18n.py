@@ -300,6 +300,11 @@ UI_STRINGS: dict[str, dict[str, Any]] = {
         "sec_explainability": "Retrieval & Ranking Transparency (Phase 2 Hybrid RRF)",
         "filter_character": "Filter by Character",
         "all_characters": "All Characters",
+        "kg_tab_label": "Wisdom Knowledge Graph",
+        "kg_heading": "Interactive Scripture, Story, Character & Concept Graph",
+        "kg_node_type_label": "Explore Entity Type",
+        "kg_select_node_label": "Select Center Node",
+        "kg_connections_label": "Verified Graph Relationships",
     },
     "te": {
         "brand_title": "ADHI TATTVA • ఆది తత్త్వం",
@@ -415,6 +420,11 @@ UI_STRINGS: dict[str, dict[str, Any]] = {
         "sec_explainability": "శోధన మరియు ర్యాంకింగ్ పారదర్శకత (Hybrid RRF)",
         "filter_character": "పాత్ర ద్వారా వడపోత",
         "all_characters": "అన్ని పాత్రలు",
+        "kg_tab_label": "విజ్ఞాన సంబంధాల గ్రాఫ్ (Knowledge Graph)",
+        "kg_heading": "గ్రంథాలు, కథలు, పాత్రలు, అంశాలు మరియు తత్వాల సంబంధాల పటం",
+        "kg_node_type_label": "విభాగాన్ని ఎంచుకోండి",
+        "kg_select_node_label": "కేంద్ర అంశాన్ని ఎంచుకోండి",
+        "kg_connections_label": "ధృవీకరించిన సంబంధాలు",
     },
     "hi": {
         "brand_title": "ADHI TATTVA • अधि तत्त्व",
@@ -530,6 +540,11 @@ UI_STRINGS: dict[str, dict[str, Any]] = {
         "sec_explainability": "खोज और रैंकिंग पारदर्शिता (Hybrid RRF)",
         "filter_character": "पात्र द्वारा चुनें",
         "all_characters": "सभी पात्र",
+        "kg_tab_label": "ज्ञान संबंध ग्राफ (Knowledge Graph)",
+        "kg_heading": "शास्त्र, कथा, पात्र, विषय और दार्शनिक सिद्धांतों का अंतर्संबंध",
+        "kg_node_type_label": "इकाई प्रकार चुनें",
+        "kg_select_node_label": "केंद्र बिंदु चुनें",
+        "kg_connections_label": "सत्यापित ग्राफ संबंध",
     },
 }
 
