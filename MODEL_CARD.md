@@ -19,29 +19,29 @@ ADHI TATTVA uses a **multi-stage retrieval + optional reranking + grounded synth
 
 ## 2. Training Data & Leakage Prevention
 
-- **Dataset:** `data/annotations/retrieval_annotations_v1.jsonl` (**180 reviewed queries**: 60 English, 60 Telugu, 60 Hindi across **20 paraphrase groups**).
-- **Partitioning (`ml/training/dataset_splitter.py`):** Grouped strictly by `paraphrase_group_id` via deterministic hash into **Train = 108**, **Validation = 36**, **Held-Out Test = 36** (4 complete unseen problem groups: `grp_gita_fearlessness_humility`, `grp_kiratarjuniya_prudence_a`, `grp_shishupala_boundaries_a`, `grp_yaksha_worry_a`). Zero paraphrase or query overlap across splits.
-- **Hardware & Cost:** Trained locally on CPU (`torch 2.14.1+cpu`), `seed=42`. Contrastive projection: `13.06s`; Pairwise reranker: `11.99s` (`207` pairs). Total cost: **₹0**.
+- **Dataset:** `data/annotations/retrieval_annotations_v1.jsonl` (**198 reviewed queries**: 66 English, 66 Telugu, 66 Hindi across **22 paraphrase groups**).
+- **Partitioning (`ml/training/dataset_splitter.py`):** Grouped strictly by `paraphrase_group_id` via deterministic hash into **Train = 117**, **Validation = 36**, **Held-Out Test = 45** (5 complete unseen problem groups: `grp_gita_fearlessness_humility`, `grp_karna_loyalty_dilemma`, `grp_kiratarjuniya_prudence_a`, `grp_shishupala_boundaries_a`, `grp_sita_integrity_ashoka`). Zero paraphrase or query overlap across splits.
+- **Hardware & Cost:** Trained locally on CPU (`torch 2.14.1+cpu`), `seed=42`. Contrastive projection: `11.9s`; Pairwise reranker: `13.27s` (`216` pairs). Total cost: **₹0**.
 
 ---
 
-## 3. Held-Out Test Evaluation Results (36 Unseen Queries: 12 EN / 12 TE / 12 HI)
+## 3. Held-Out Test Evaluation Results (45 Unseen Queries: 15 EN / 15 TE / 15 HI)
 
 Measured via `evaluation/evaluate_phase7_models.py` (saved in `ml/experiments/phase7_test_evaluation.json`):
 
 | Stage | Overall R@1 | Overall R@3 | Overall MRR | Overall nDCG@3 | EN MRR | TE MRR | HI MRR | Avg Latency |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `tfidf` (Baseline) | 0.8889 | 0.9722 | 0.9340 | 0.9415 | 0.9167 | 0.9583 | 0.9271 | 16.31 ms |
-| `bm25` | 0.8889 | 0.9722 | 0.9290 | 0.9378 | 0.9167 | 0.9444 | 0.9259 | 16.15 ms |
-| `hybrid_rrf` (Unreranked) | 0.7778 | 0.9722 | 0.8773 | 0.8968 | 0.7917 | 0.9583 | 0.8819 | 16.46 ms |
-| `contrastive_trained` (From-scratch proj.) | 0.3056 | 0.5000 | 0.4566 | 0.4137 | 0.6494 | 0.4993 | 0.2211 | 3.39 ms |
-| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.8889** | **0.9722** | **0.9336** | **0.9415** | **0.9167** | **0.9583** | **0.9259** | **16.94 ms** |
+| `tfidf` (Baseline) | 0.9333 | 0.9778 | 0.9576 | 0.9614 | 0.9667 | 0.9667 | 0.9394 | 18.62 ms |
+| `bm25` | 0.9333 | 0.9778 | 0.9543 | 0.9585 | 0.9667 | 0.9556 | 0.9407 | 18.51 ms |
+| `hybrid_rrf` (Unreranked) | 0.8222 | 0.9778 | 0.9007 | 0.9175 | 0.8667 | 0.9333 | 0.9022 | 18.47 ms |
+| `contrastive_trained` (From-scratch proj.) | 0.2000 | 0.4222 | 0.3629 | 0.3257 | 0.5898 | 0.2408 | 0.2581 | 5.98 ms |
+| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.9111** | **0.9778** | **0.9469** | **0.9532** | **0.9333** | **0.9667** | **0.9407** | **19.61 ms** |
 
 ---
 
 ## 4. Honest Error Analysis & Limitations
 
-1. **Why `contrastive_trained` Scored Lower (`0.4566` MRR) on Held-Out Test:** Training a randomly initialized 3,072-to-64 projection network from scratch on 108 queries cannot generalize robustly across 4 completely unseen story groups (particularly Hindi unseen paraphrases at `0.2211` MRR). This confirms empirically that dense neural retrieval requires fine-tuning a **pretrained multilingual backbone** (`intfloat/multilingual-e5-small` via `train_e5_contrastive_hf.py`) rather than training sparse-to-dense projections from scratch.
-2. **Why `hybrid_rrf_reranked` Performed Best Among Fusion Approaches (`0.9336` MRR):** The PyTorch `PairwiseRerankerMLP` learned how to weight BM25, TF-IDF, Dense SVD-LSA, and Theme signals together, recovering from `0.7778` -> `0.8889` Recall@1 (+11.11 pts over unreranked `hybrid_rrf`) and surpassing BM25 (`0.9290` MRR) while tying TF-IDF on R@1 (`0.8889`) and R@3 (`0.9722`) in `16.94 ms`.
+1. **Why `contrastive_trained` Scored Lower (`0.3629` MRR) on Held-Out Test:** Training a randomly initialized 3,072-to-64 projection network from scratch on 117 queries still underfits unseen Hindi/Telugu paraphrase groups (`0.2408` TE / `0.2581` HI MRR). This confirms empirically that dense neural retrieval requires fine-tuning a **pretrained multilingual backbone** (`intfloat/multilingual-e5-small` via `train_e5_contrastive_hf.py`) rather than training sparse-to-dense projections from scratch.
+2. **Why `hybrid_rrf_reranked` Improved Substantially Over `hybrid_rrf` (`0.9469` MRR):** The PyTorch `PairwiseRerankerMLP` recovered from `0.8222` -> `0.9111` Recall@1 (+8.89 pts) and boosted held-out MRR from `0.9007` to `0.9469` (+4.62 pts) in `19.61 ms`, cleanly ranking first-stage RRF candidates across English (`0.9333`), Telugu (`0.9667`), and Hindi (`0.9407`).
 3. **Ethical Boundaries:** Canonical verses are never generated by any trained model; citations are always verified against `VerifiedCorpus`.
 

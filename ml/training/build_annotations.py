@@ -473,6 +473,52 @@ _GROUPS: list[dict] = [
             "असफलता के बाद मैं भाग्य को कोसते हुए टालमटोल कर रहा हूँ—भीष्म का कौन-सा उपदेश मुझे फिर से ईमानदार पहल करने में मदद करेगा?",
         ],
     },
+    {
+        "group_id": "grp_sita_integrity_ashoka",
+        "themes": ["ethical_dilemma", "loneliness", "relationship_difficulties", "fear_of_failure", "decision_making"],
+        "pos_story": "story_sita_integrity_ashoka_vatika",
+        "pos_verses": ["vr_05_021_003", "vr_05_012_010"],
+        "hard_neg_stories": ["story_hanuman_anirveda_lanka", "story_shishupala_patience_boundaries"],
+        "hard_neg_verses": ["vr_05_012_010", "km_shis_01_001"],
+        "en": [
+            "How did Sita maintain calm boundaries and moral dignity when isolated and pressured in Ashoka Vatika?",
+            "Everyone pressures me to compromise my values—how can Sita's blade of grass symbol inspire quiet strength?",
+            "What Valmiki Ramayana Sundara Kanda verse captures Sita drawing an ethical boundary before Ravana?",
+        ],
+        "te": [
+            "అశోకవనంలో ఒంటరిగా బందీగా ఉన్నప్పుడు సీతమ్మ తన ఆత్మగౌరవాన్ని మరియు నైతిక సరిహద్దులను ఎలా నిలబెట్టుకుంది?",
+            "ఇతరుల ఒత్తిడిలో విలువలు వదులుకోకుండా సీతమ్మ గడ్డిపోచను ఉంచిన ఘట్టం నుండి మనం ఏమి నేర్చుకోవాలి?",
+            "రావణుని ముందు సీతమ్మ ప్రశాంతంగా సరిహద్దు గీసిన సుందరకాండ శ్లోకం ఏమిటి?",
+        ],
+        "hi": [
+            "अशोक वाटिका में अकेली रहते हुए भी माता सीता ने रावण के दबाव के सामने अपनी मर्यादा और आत्मबल कैसे बनाए रखा?",
+            "जब लोग गलत समझौता करने का दबाव डालें, तो सीता का तिनके की ओट वाला प्रसंग क्या सिखाता है?",
+            "वाल्मीकि रामायण सुंदरकांड में रावण के सामने सीता की मर्यादा दर्शाने वाला श्लोक कौन-सा है?",
+        ],
+    },
+    {
+        "group_id": "grp_karna_loyalty_dilemma",
+        "themes": ["ethical_dilemma", "decision_making", "relationship_difficulties", "greed", "karma_dharma"],
+        "pos_story": "story_karna_loyalty_dilemma_krishna",
+        "pos_verses": ["mb_05_139_012", "mb_05_037_015"],
+        "hard_neg_stories": ["story_vidura_niti_dhritarashtra", "story_yaksha_prashna_yudhishthira"],
+        "hard_neg_verses": ["mb_05_037_015", "mb_03_313_117"],
+        "en": [
+            "Why did Karna refuse Krishna's offer of kingship in Udyoga Parva, and what does his dilemma teach about loyalty?",
+            "I feel gratitude toward a close friend who helped me, yet their current choices are wrong—what Mahabharata story explores this?",
+            "What Mahabharata verse shows Karna refusing to speak falsely for the entire earth or gold?",
+        ],
+        "te": [
+            "ఉద్యోగపర్వంలో కృష్ణుడు రాజ్యం ఇస్తానని చెప్పినా కర్ణుడు ఎందుకు నిరాకరించాడు, ఆ స్నేహధర్మ సంకటం ఏమి బోధిస్తుంది?",
+            "నాకు సహాయం చేసిన మిత్రుడు ఇప్పుడు తప్పు చేస్తున్నాడు—కృతజ్ఞత మరియు నైతికత మధ్య ఉన్న సంఘర్షణను వివరించే మహాభారత కథ ఏది?",
+            "భూమండలం లేదా బంగారం కోసం కూడా అబద్ధం చెప్పనని కర్ణుడు పలికిన మహాభారత శ్లోకం ఏమిటి?",
+        ],
+        "hi": [
+            "उद्योग पर्व में श्रीकृष्ण के राज्य-प्रस्ताव को कर्ण ने क्यों ठुकराया और उनका यह नैतिक द्वंद्व हमें क्या सिखाता है?",
+            "जिस मित्र ने संकट में साथ दिया वह अब गलत रास्ते पर है—कृतज्ञता और सही-गलत के बीच फंसे होने पर महाभारत की कौन-सी कथा मार्गदर्शन देती है?",
+            "कर्ण ने पूरी पृथ्वी या स्वर्ण के लिए भी असत्य न बोलने की बात महाभारत के किस श्लोक में कही है?",
+        ],
+    },
 ]
 
 

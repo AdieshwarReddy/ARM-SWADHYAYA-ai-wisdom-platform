@@ -11,8 +11,8 @@ from backend.app.validation.corpus_validator import load_and_validate_corpus
 def test_real_phase1_corpus_validates_cleanly() -> None:
     corpus = load_and_validate_corpus()
     assert corpus.report.is_valid, f"Unexpected errors: {corpus.report.errors}"
-    assert corpus.report.verse_count == 45
-    assert corpus.report.story_count == 17
+    assert corpus.report.verse_count == 47
+    assert corpus.report.story_count == 19
     gita_chapters = {int(v.section_number) for v in corpus.verses if v.work == "Bhagavad Gita"}
     assert gita_chapters == set(range(1, 19))
     assert corpus.get_verse("bg_02_047") is not None

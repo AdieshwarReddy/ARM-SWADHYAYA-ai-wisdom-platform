@@ -4,28 +4,28 @@ All metrics below are directly observed from committed JSON artifacts generated 
 
 ---
 
-## 1. Retrieval Benchmark on 4-Collection Corpus (45 Verses, 17 Stories, 45 EN/TE/HI Queries)
+## 1. Retrieval Benchmark on 4-Collection Corpus (47 Verses, 19 Stories, 45 EN/TE/HI Queries)
 Source: `evaluation/phase2_benchmark_results.json` (`evaluation/evaluate_retrieval.py`)
 
 | Strategy | Story R@1 | Story R@3 | Story MRR | Story nDCG@3 | Verse R@1 | Verse MRR | Latency |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `tfidf` | 0.8667 | 0.9333 | 0.8981 | 0.8263 | 0.5111 | 0.6170 | 28.61 ms |
-| `bm25` | 0.8444 | 0.9333 | 0.8859 | 0.8156 | 0.4667 | 0.5785 | 30.73 ms |
-| `dense` (`tfidf_svd_lsa`) | 0.8667 | 0.9333 | 0.9056 | 0.8224 | 0.5111 | 0.6322 | 29.38 ms |
-| **`hybrid_rrf`** | **0.8889** | **0.9556** | **0.9222** | **0.8650** | **0.6000** | **0.7037** | **29.64 ms** |
+| `tfidf` | 0.8667 | 0.9333 | 0.8981 | 0.8245 | 0.4889 | 0.5952 | 31.09 ms |
+| `bm25` | 0.8444 | 0.9111 | 0.8796 | 0.8087 | 0.4889 | 0.5933 | 32.53 ms |
+| `dense` (`tfidf_svd_lsa`) | 0.8667 | 0.9333 | 0.9044 | 0.8224 | 0.5111 | 0.6304 | 32.32 ms |
+| **`hybrid_rrf`** | **0.8889** | **0.9556** | **0.9185** | **0.8552** | **0.6000** | **0.7000** | **30.55 ms** |
 
 ---
 
-## 2. Held-Out Test Evaluation with Custom Trained PyTorch Models (36 Unseen Queries: 12 EN / 12 TE / 12 HI)
+## 2. Held-Out Test Evaluation with Custom Trained PyTorch Models (45 Unseen Queries: 15 EN / 15 TE / 15 HI)
 Source: `ml/experiments/phase7_test_evaluation.json` (`evaluation/evaluate_phase7_models.py`, grouped by `paraphrase_group_id`)
 
 | Stage | Overall R@1 | Overall R@3 | Overall MRR | Overall nDCG@3 | Avg Latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `tfidf` | 0.8889 | 0.9722 | 0.9340 | 0.9415 | 16.31 ms |
-| `bm25` | 0.8889 | 0.9722 | 0.9290 | 0.9378 | 16.15 ms |
-| `hybrid_rrf` | 0.7778 | 0.9722 | 0.8773 | 0.8968 | 16.46 ms |
-| `contrastive_trained` (From-scratch proj.) | 0.3056 | 0.5000 | 0.4566 | 0.4137 | 3.39 ms |
-| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.8889** | **0.9722** | **0.9336** | **0.9415** | **16.94 ms** |
+| `tfidf` | 0.9333 | 0.9778 | 0.9576 | 0.9614 | 18.62 ms |
+| `bm25` | 0.9333 | 0.9778 | 0.9543 | 0.9585 | 18.51 ms |
+| `hybrid_rrf` | 0.8222 | 0.9778 | 0.9007 | 0.9175 | 18.47 ms |
+| `contrastive_trained` (From-scratch proj.) | 0.2000 | 0.4222 | 0.3629 | 0.3257 | 5.98 ms |
+| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.9111** | **0.9778** | **0.9469** | **0.9532** | **19.61 ms** |
 
 ---
 
