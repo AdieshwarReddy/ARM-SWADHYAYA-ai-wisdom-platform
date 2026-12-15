@@ -26,7 +26,7 @@
   - Engineered a **zero-budget (₹0)** multilingual (**English, Telugu, Hindi**) retrieval and grounded-RAG platform spanning **Bhagavad Gita, Valmiki Ramayana (7 Kandas), Mahabharata, and Sanskrit Pancha Mahakavyas** with strict provenance and license separation.
   - Designed a **Hybrid Reciprocal Rank Fusion** retriever (Okapi BM25 + Indic subwords + dense semantic vectors) paired with a custom **PyTorch Pairwise MLP Reranker** (`MarginRankingLoss`), improving held-out test **MRR from 0.9080 to 0.9471** (`21.35 ms` latency) on a **234-query leakage-free dataset** grouped by paraphrase ID.
   - Built dual-layer **citation and safety validators** (`1.0` citation validity, `0.0` unsupported claim rate across automated evals) with deterministic extractive fallback, crisis-support routing, and injection-resistant `.txt`/`.docx`/`.pdf`/image preprocessing.
-  - Architected a stateless **FastAPI** service with public TTL caching (`498 RPS` cached reads / `47 RPS` guidance at `0%` error up to 100 concurrent users on 1 worker), sliding-window rate limiting, circuit breaker, ephemeral-default privacy sessions, a **141-node / 665-edge Wisdom Knowledge Graph**, and **44 automated Pytest checks**.
+  - Architected a stateless **FastAPI** service with public TTL caching (`479 RPS` cached reads / `31 RPS` guidance at `0%` error up to 100 concurrent users on 1 worker; `528 RPS` at 10 concurrent), sliding-window rate limiting, circuit breaker, ephemeral-default privacy sessions, a **141-node / 665-edge Wisdom Knowledge Graph**, a decoupled PWA frontend, and **46 automated Pytest checks**.
 
 ---
 

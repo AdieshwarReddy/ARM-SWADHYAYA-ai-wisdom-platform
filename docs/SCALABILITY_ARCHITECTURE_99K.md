@@ -7,19 +7,19 @@
 
 ## 1. Actual Measured Local Load-Test Results (`load_testing/local_load_test_results.json`)
 
-**Test Setup:** `python load_testing/run_load_test.py` (`1` Uvicorn worker, `32`-slot inference semaphore, cold-start boot `4,989.22 ms`).
+**Test Setup:** `python load_testing/run_load_test.py` (`1` Uvicorn worker, `32`-slot inference semaphore, cold-start boot `10,863.16 ms` loading 51 verses / 23 stories / 141-node Knowledge Graph).
 
 | Concurrency | Endpoint | Throughput (RPS) | Avg Latency | P50 | P95 | P99 | Error Rate |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **10** | `GET /v1/verses` (cached) | 471.26 RPS | 17.43 ms | 19.67 ms | 20.20 ms | 20.20 ms | **0.0%** |
-| **10** | `POST /v1/guidance` | 46.49 RPS | 200.02 ms | 212.31 ms | 213.79 ms | 213.79 ms | **0.0%** |
-| **100** | `GET /v1/verses` (cached) | 498.13 RPS | 101.60 ms | 99.79 ms | 176.74 ms | 186.54 ms | **0.0%** |
-| **100** | `POST /v1/guidance` | 47.20 RPS | 1,224.87 ms | 1,258.23 ms | 2,040.67 ms | 2,077.17 ms | **0.0%** |
-| **500** | `GET /v1/verses` (cached) | 102.10 RPS | 3,052.89 ms | 3,339.32 ms | 4,512.50 ms | 4,698.36 ms | **0.2%** (499/500 ok) |
-| **500** | `POST /v1/guidance` | 25.20 RPS | 11,539.58 ms | 19,549.01 ms | 19,664.98 ms | 19,760.00 ms | **52.6%** (237 ok, 263 client timeouts) |
+| **10** | `GET /v1/verses` (cached) | 528.35 RPS | 16.15 ms | 17.28 ms | 18.00 ms | 18.00 ms | **0.0%** |
+| **10** | `POST /v1/guidance` | 31.43 RPS | 286.16 ms | 296.11 ms | 316.37 ms | 316.37 ms | **0.0%** |
+| **100** | `GET /v1/verses` (cached) | 479.01 RPS | 99.44 ms | 97.08 ms | 183.59 ms | 193.50 ms | **0.0%** |
+| **100** | `POST /v1/guidance` | 31.04 RPS | 1,999.14 ms | 1,915.62 ms | 3,125.35 ms | 3,172.21 ms | **0.0%** |
+| **500** | `GET /v1/verses` (cached) | 101.23 RPS | 2,954.38 ms | 3,411.90 ms | 4,589.84 ms | 4,749.93 ms | **0.0%** (500/500 ok) |
+| **500** | `POST /v1/guidance` | 29.96 RPS | 10,796.96 ms | 16,247.08 ms | 16,473.25 ms | 16,631.83 ms | **54.2%** (229 ok, 271 client exceptions) |
 
 - **Post-Burst Recovery:** `post_burst_recovery_ok: true` (`GET /health` returned `200` immediately after the 500-request burst).
-- **Bottleneck Analysis:** At 100 concurrent users, a single Python worker handles both public reads and guidance inference with **0.0% errors**. At 500 simultaneous burst requests, a single Windows Uvicorn process saturates its TCP socket accept queue and Python GIL, causing client timeouts on `POST /v1/guidance` while cached `GET /v1/verses` still succeeds at `99.8%` (`499/500`). This empirically proves why horizontal multi-pod scaling + Nginx/CDN offloading is essential beyond ~100–200 concurrent burst users per worker.
+- **Bottleneck Analysis:** At 100 concurrent users, a single Python worker handles both public reads and guidance inference with **0.0% errors**. At 500 simultaneous burst requests, a single Windows Uvicorn process saturates its TCP socket accept queue and Python GIL on uncached inference, causing client timeouts on `POST /v1/guidance` (`54.2%`) while cached `GET /v1/verses` still succeeds at **`100.0%` (`500/500`)**. This empirically proves why horizontal multi-pod scaling + Nginx/CDN offloading is essential beyond ~100–200 concurrent burst users per worker.
 
 ---
 
@@ -51,7 +51,7 @@ flowchart TD
 ```
 
 ### Capacity Estimation & Graceful Degradation Strategy
-1. **API Tier (Retrieval + Reranking):** Observed single-worker throughput is ~`47 RPS` for `POST /v1/guidance`. Reaching `750 RPS` dynamic guidance throughput with 2x headroom (`~1,500 RPS`) requires **~32–40 stateless FastAPI worker processes** (e.g., 16–20 pods x 2 workers each on Kubernetes HPA).
+1. **API Tier (Retrieval + Reranking):** Observed single-worker throughput is ~`31 RPS` for `POST /v1/guidance` across the expanded 51-verse / 23-story corpus. Reaching `750 RPS` dynamic guidance throughput with 2x headroom (`~1,500 RPS`) requires **~48 stateless FastAPI worker processes** (e.g., 24 pods x 2 workers each on Kubernetes HPA).
 2. **CDN & Redis Offloading:** Serving static assets and public scripture libraries (`Cache-Control: public, max-age=3600`) from CDN/Nginx absorbs ~75–80% of total reads before touching Python workers.
 3. **Database Layer:** Public corpus read-only data cached in memory per pod + PostgreSQL read replicas; consented user sessions/bookmarks partitioned by `session_id` behind **PgBouncer** connection pooling.
 4. **Overload & Failure Behavior:**

@@ -44,7 +44,7 @@ Source: `evaluation/phase4_generation_results.json` (`evaluation/evaluate_phase4
 ## 4. Performance & Local Load-Test Summary
 Sources: `evaluation/phase8_performance_results.json`, `load_testing/local_load_test_results.json`
 
-- **Cold Start:** `8.16 s` (in-process engine), `4.99 s` (Uvicorn HTTP readiness)
+- **Cold Start:** `8.16 s` (in-process engine), `10.86 s` (Uvicorn HTTP readiness with 51v/23s/141-node KG)
 - **Warm Full Extractive Answer:** `170.67 ms` mean (`204.84 ms` P95), `86.75 MB` peak `tracemalloc` (expanded 51-verse/23-story corpus)
-- **Single-Worker Local Load Test:** `0.0%` error at `10` and `100` concurrent requests (`498.13 RPS` cached reads / `47.20 RPS` guidance); `0.2%` error on cached reads and `52.6%` client timeout rate on `500` simultaneous guidance bursts with clean recovery (`post_burst_recovery_ok: true`).
+- **Single-Worker Local Load Test:** `0.0%` error at `10` (`528.35 RPS` cached / `31.43 RPS` guidance) and `100` concurrent requests (`479.01 RPS` cached / `31.04 RPS` guidance); `0.0%` error on `500` cached reads (`101.23 RPS`) and `54.2%` client exception rate on `500` simultaneous guidance bursts with clean recovery (`post_burst_recovery_ok: true`).
 

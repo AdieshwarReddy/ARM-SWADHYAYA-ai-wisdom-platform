@@ -1,17 +1,17 @@
 {
   "target_host": "http://127.0.0.1:8019",
   "workers": 1,
-  "cold_start_ms": 4989.22,
+  "cold_start_ms": 10863.16,
   "tiers": [
     {
       "concurrency": 10,
       "endpoint": "public_verses",
-      "wall_seconds": 0.021,
-      "throughput_rps": 471.26,
-      "avg_ms": 17.43,
-      "p50_ms": 19.67,
-      "p95_ms": 20.2,
-      "p99_ms": 20.2,
+      "wall_seconds": 0.019,
+      "throughput_rps": 528.35,
+      "avg_ms": 16.15,
+      "p50_ms": 17.28,
+      "p95_ms": 18.0,
+      "p99_ms": 18.0,
       "status_counts": {
         "200": 10
       },
@@ -20,12 +20,12 @@
     {
       "concurrency": 10,
       "endpoint": "guidance_post",
-      "wall_seconds": 0.215,
-      "throughput_rps": 46.49,
-      "avg_ms": 200.02,
-      "p50_ms": 212.31,
-      "p95_ms": 213.79,
-      "p99_ms": 213.79,
+      "wall_seconds": 0.318,
+      "throughput_rps": 31.43,
+      "avg_ms": 286.16,
+      "p50_ms": 296.11,
+      "p95_ms": 316.37,
+      "p99_ms": 316.37,
       "status_counts": {
         "200": 10
       },
@@ -34,12 +34,12 @@
     {
       "concurrency": 100,
       "endpoint": "public_verses",
-      "wall_seconds": 0.201,
-      "throughput_rps": 498.13,
-      "avg_ms": 101.6,
-      "p50_ms": 99.79,
-      "p95_ms": 176.74,
-      "p99_ms": 186.54,
+      "wall_seconds": 0.209,
+      "throughput_rps": 479.01,
+      "avg_ms": 99.44,
+      "p50_ms": 97.08,
+      "p95_ms": 183.59,
+      "p99_ms": 193.5,
       "status_counts": {
         "200": 100
       },
@@ -48,12 +48,12 @@
     {
       "concurrency": 100,
       "endpoint": "guidance_post",
-      "wall_seconds": 2.119,
-      "throughput_rps": 47.2,
-      "avg_ms": 1224.87,
-      "p50_ms": 1258.23,
-      "p95_ms": 2040.67,
-      "p99_ms": 2077.17,
+      "wall_seconds": 3.222,
+      "throughput_rps": 31.04,
+      "avg_ms": 1999.14,
+      "p50_ms": 1915.62,
+      "p95_ms": 3125.35,
+      "p99_ms": 3172.21,
       "status_counts": {
         "200": 100
       },
@@ -62,39 +62,38 @@
     {
       "concurrency": 500,
       "endpoint": "public_verses",
-      "wall_seconds": 4.897,
-      "throughput_rps": 102.1,
-      "avg_ms": 3052.89,
-      "p50_ms": 3339.32,
-      "p95_ms": 4512.5,
-      "p99_ms": 4698.36,
+      "wall_seconds": 4.939,
+      "throughput_rps": 101.23,
+      "avg_ms": 2954.38,
+      "p50_ms": 3411.9,
+      "p95_ms": 4589.84,
+      "p99_ms": 4749.93,
       "status_counts": {
-        "200": 499,
-        "exception": 1
+        "200": 500
       },
-      "error_rate_pct": 0.2
+      "error_rate_pct": 0.0
     },
     {
       "concurrency": 500,
       "endpoint": "guidance_post",
-      "wall_seconds": 19.841,
-      "throughput_rps": 25.2,
-      "avg_ms": 11539.58,
-      "p50_ms": 19549.01,
-      "p95_ms": 19664.98,
-      "p99_ms": 19760.0,
+      "wall_seconds": 16.69,
+      "throughput_rps": 29.96,
+      "avg_ms": 10796.96,
+      "p50_ms": 16247.08,
+      "p95_ms": 16473.25,
+      "p99_ms": 16631.83,
       "status_counts": {
-        "200": 237,
-        "exception": 263
+        "200": 229,
+        "exception": 271
       },
-      "error_rate_pct": 52.6
+      "error_rate_pct": 54.2
     }
   ],
   "post_burst_recovery_ok": true,
   "server_metrics": {
-    "total_guidance_requests": 347,
+    "total_guidance_requests": 339,
     "shed_requests": 0,
-    "public_cache_hits": 608,
+    "public_cache_hits": 609,
     "public_cache_misses": 1,
     "circuit_breaker_state": "closed"
   }
