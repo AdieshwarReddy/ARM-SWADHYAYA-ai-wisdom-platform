@@ -1,33 +1,33 @@
 {
-  "cold_start_ms": 6011.69,
+  "cold_start_ms": 8161.52,
   "public_scripture_lookup": {
     "runs": 20,
     "mean_ms": 0.0,
     "p50_ms": 0.0,
-    "p95_ms": 0.0,
+    "p95_ms": 0.01,
     "max_ms": 0.01
   },
   "hybrid_retrieval": {
     "runs": 20,
-    "mean_ms": 23.6,
-    "p50_ms": 22.68,
-    "p95_ms": 28.75,
-    "max_ms": 44.37
+    "mean_ms": 28.95,
+    "p50_ms": 29.87,
+    "p95_ms": 32.56,
+    "max_ms": 34.68
   },
   "full_extractive_answer": {
     "runs": 20,
-    "mean_ms": 131.51,
-    "p50_ms": 125.0,
-    "p95_ms": 160.52,
-    "max_ms": 179.37
+    "mean_ms": 170.67,
+    "p50_ms": 167.34,
+    "p95_ms": 204.84,
+    "max_ms": 214.75
   },
   "image_preprocessing_800x600": {
     "runs": 5,
-    "mean_ms": 66.36,
-    "p50_ms": 66.25,
-    "p95_ms": 69.39,
-    "max_ms": 69.39
+    "mean_ms": 83.83,
+    "p50_ms": 82.32,
+    "p95_ms": 97.46,
+    "max_ms": 97.46
   },
-  "tracemalloc_current_mb": 34.54,
-  "tracemalloc_peak_mb": 61.71
+  "tracemalloc_current_mb": 47.22,
+  "tracemalloc_peak_mb": 86.75
 }

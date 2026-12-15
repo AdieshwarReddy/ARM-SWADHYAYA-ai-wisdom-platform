@@ -565,6 +565,52 @@ _GROUPS: list[dict] = [
             "पद और धन की अतृप्त इच्छा तथा तुलना की जलन से बाहर निकलने का क्या उपाय है?",
         ],
     },
+    {
+        "group_id": "grp_raghuvamsha_stewardship",
+        "themes": ["greed", "financial_difficulties", "leadership_challenges", "lack_of_purpose"],
+        "pos_story": "story_raghuvamsha_dilipa_purposeful_wealth",
+        "pos_verses": ["km_ragh_01_007", "km_ragh_01_001"],
+        "hard_neg_stories": ["story_kama_krodha_lobha_restraint", "story_vidura_niti_dhritarashtra"],
+        "hard_neg_verses": ["bg_16_021", "mb_05_037_015"],
+        "en": [
+            "What ideal of purposeful wealth and measured truthful speech (mita-bhashana) does Kalidasa describe in Raghuvamsha 1.7?",
+            "How does Kalidasa's Raghuvamsha show leaders earning responsibly for generosity rather than hoarding?",
+            "Which classical Pancha Mahakavya stanza connects restraint in speech directly with upholding truth?",
+        ],
+        "te": [
+            "కాళిదాసు రఘువంశం 1.7లో దానం కోసం సంపద మరియు సత్యం కోసం మితభాషణ అనే ఆదర్శాన్ని ఎలా వర్ణించాడు?",
+            "ధనాన్ని స్వార్థానికి కాకుండా దానధర్మాలకు ఉపయోగించాలని బోధించే రఘువంశ మహాకావ్య ఘట్టం ఏది?",
+            "తక్కువగా కానీ సత్యంగా మాట్లాడటం (మితభాషణం) గురించి చెప్పే సంస్కృత మహాకావ్య శ్లోకం ఏది?",
+        ],
+        "hi": [
+            "कालिदास ने रघुवंशम् 1.7 में त्याग के लिए धन अर्जन और सत्य के लिए मितभाषण (संयमित वाणी) का क्या आदर्श बताया है?",
+            "संस्कृत महाकाव्य रघुवंशम् में लोभ के बिना परोपकार के लिए समृद्धि कमाने की कौन-सी शिक्षा मिलती है?",
+            "अतिशयोक्ति छोड़कर सत्य की रक्षा के लिए कम बोलने की प्रेरणा किस पंचमहाकाव्य श्लोक में है?",
+        ],
+    },
+    {
+        "group_id": "grp_kumarasambhava_tapas",
+        "themes": ["academic_pressure", "lack_of_discipline", "fear_of_failure", "loss_of_confidence"],
+        "pos_story": "story_kumarasambhava_parvati_tapas",
+        "pos_verses": ["km_kuma_05_086", "km_kuma_01_001"],
+        "hard_neg_stories": ["story_hanuman_anirveda_lanka", "story_lakshmana_encourages_rama_pampa"],
+        "hard_neg_verses": ["vr_05_012_010", "vr_04_001_121"],
+        "en": [
+            "What does Kalidasa's Kumarasambhava 5.86 mean by 'kleshah phalena hi punar navatam vidhatte'?",
+            "I feel drained halfway through demanding study—what Kumarasambhava episode shows effort renewed through its fruit?",
+            "How did Parvati's perseverance in Kumarasambhava Sarga 5 turn grueling discipline into lasting confidence?",
+        ],
+        "te": [
+            "కాళిదాసు కుమారసంభవం 5.86లోని 'క్లేశః ఫలేన హి పునర్నవతాం విధత్తే' అనే సూక్తి అర్థం ఏమిటి?",
+            "సుదీర్ఘ చదువులో అలసిపోయినప్పుడు పార్వతి తపస్సు నుండి మనకు ఎలాంటి ధైర్యం లభిస్తుంది?",
+            "కఠినమైన సాధన ఫలితంతో కొత్త ఉత్సాహంగా మారుతుందని చెప్పే సంస్కృత మహాకావ్య ప్రసంగం ఏది?",
+        ],
+        "hi": [
+            "कालिदास के कुमारसम्भवम् 5.86 की पंक्ति 'क्लेशः फलेन हि पुनर्नवतां विधत्ते' का क्या अर्थ है?",
+            "लंबी पढ़ाई और तैयारी की थकान के बीच पार्वती की तपस्या का प्रसंग हमें क्या धैर्य सिखाता है?",
+            "कठिन परिश्रम किस प्रकार सार्थक फल पाकर सारी थकान को नए उत्साह में बदल देता है?",
+        ],
+    },
 ]
 
 

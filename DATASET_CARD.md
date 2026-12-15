@@ -1,6 +1,6 @@
-# ADHI TATTVA — Dataset Card (Multi-Collection Corpus: All 18 Gita Chapters, Core Parvas, 12 Characters & 23 Life Themes)
+# ADHI TATTVA — Dataset Card (Multi-Collection Corpus: All 18 Gita Chapters, 7 Kandas, Core Parvas, All 5 Mahakavyas)
 
-**Dataset Version:** `0.3.3-corpus-23themes`  
+**Dataset Version:** `0.3.4-corpus-mahakavya`  
 **Last Verified:** 2026-12-15
 
 ## 1. Verified Corpus Composition
@@ -10,9 +10,9 @@
 | Bhagavad Gita | `data/bhagavad_gita/gita_sample.jsonl` | 26 (all 18 Chapters: Ch. 1–18 + BG 9.26, 16.21) | 18 Chapters / 700 traditional verses (`chapters_metadata.json`) | `scripture` |
 | Valmiki Ramayana | `data/ramayana/ramayana_sample.jsonl` | 8 (all 7 Kandas + Sita Sundara Kanda 5.21.3) | 7 Kandas with edition notes (`kandas_metadata.json`) | `itihasa` |
 | Mahabharata | `data/mahabharata/mahabharata_sample.jsonl` | 10 (Adi, Vana/Yaksha, Udyoga/Vidura & Karna, Shanti, Anushasana Parvas) | 18 Parvas with Gita de-duplication (`parvas_metadata.json`) | `itihasa` |
-| Sanskrit Pancha Mahakavyas | `data/pancha_mahakavyas/mahakavyas_sample.jsonl` | 5 (all 5 works) | 5 Mahakavyas (`mahakavyas_metadata.json`) | `classical_mahakavya` |
-| Authentic Stories | `data/stories/stories_sample.jsonl` | 21 structured episodes (all 12 core characters & all 23 Section 3 themes) | Linked to verified `supporting_verse_ids` across EN/TE/HI | Multi-work |
-| Retrieval Annotations | `data/annotations/retrieval_annotations_v1.jsonl` | 216 reviewed queries | 24 paraphrase groups (72 EN / 72 TE / 72 HI) + hard negatives | Evaluation & Training |
+| Sanskrit Pancha Mahakavyas | `data/pancha_mahakavyas/mahakavyas_sample.jsonl` | 7 (all 5 works + Raghuvamsha 1.7 & Kumarasambhava 5.86) | 5 Mahakavyas (`mahakavyas_metadata.json`) | `classical_mahakavya` |
+| Authentic Stories | `data/stories/stories_sample.jsonl` | 23 structured episodes (every work, all 12 core characters & all 23 Section 3 themes) | Linked to verified `supporting_verse_ids` across EN/TE/HI | Multi-work |
+| Retrieval Annotations | `data/annotations/retrieval_annotations_v1.jsonl` | 234 reviewed queries | 26 paraphrase groups (78 EN / 78 TE / 78 HI) + hard negatives | Evaluation & Training |
 
 ## 2. Structural & Ethical Safeguards
 
@@ -24,4 +24,4 @@
 
 ## 3. Honest Coverage Limitation
 
-- The verified JSONL corpus now holds **49 verified verses** (spanning **all 18 Bhagavad Gita chapters**, **all 7 Valmiki Ramayana Kandas**, **Mahabharata** across Adi/Vana/Udyoga/Shanti/Anushasana Parvas, and **all 5 Sanskrit Pancha Mahakavyas**), **21 verified stories** (covering **all 12 featured Section 16 characters** and **all 23 Section 3 life-situation themes**, with at least 2 stories per theme), and **216 reviewed multilingual annotations**. Complete verse-by-verse bulk import (all 700 Gita verses, ~24,000 Ramayana verses, ~100,000 Mahabharata verses) is supported structurally and procedurally via `ml/preprocessing/corpus_ingestor.py` once verified open-license bulk sources are downloaded and reviewed.
+- The verified JSONL corpus now holds **51 verified verses** (spanning **all 18 Bhagavad Gita chapters**, **all 7 Valmiki Ramayana Kandas**, **Mahabharata** across Adi/Vana/Udyoga/Shanti/Anushasana Parvas, and **all 5 Sanskrit Pancha Mahakavyas**), **23 verified stories** (every collection & Mahakavya represented with dedicated episodes, **all 12 featured Section 16 characters**, and **all 23 Section 3 life-situation themes**), and **234 reviewed multilingual annotations**. Complete verse-by-verse bulk import (all 700 Gita verses, ~24,000 Ramayana verses, ~100,000 Mahabharata verses) is supported structurally and procedurally via `ml/preprocessing/corpus_ingestor.py` once verified open-license bulk sources are downloaded and reviewed.

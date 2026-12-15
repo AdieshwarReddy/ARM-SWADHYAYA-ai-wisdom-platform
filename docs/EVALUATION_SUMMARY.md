@@ -4,28 +4,28 @@ All metrics below are directly observed from committed JSON artifacts generated 
 
 ---
 
-## 1. Retrieval Benchmark on 4-Collection Corpus (49 Verses, 21 Stories, 45 EN/TE/HI Queries)
+## 1. Retrieval Benchmark on 4-Collection Corpus (51 Verses, 23 Stories, 45 EN/TE/HI Queries)
 Source: `evaluation/phase2_benchmark_results.json` (`evaluation/evaluate_retrieval.py`)
 
 | Strategy | Story R@1 | Story R@3 | Story MRR | Story nDCG@3 | Verse R@1 | Verse MRR | Latency |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `tfidf` | 0.8000 | 0.9111 | 0.8556 | 0.7743 | 0.4889 | 0.5870 | 33.93 ms |
-| `bm25` | 0.7778 | 0.8667 | 0.8304 | 0.7527 | 0.4667 | 0.5804 | 35.51 ms |
-| `dense` (`tfidf_svd_lsa`) | 0.8222 | 0.9111 | 0.8656 | 0.7893 | 0.5111 | 0.6222 | 34.98 ms |
-| **`hybrid_rrf`** | **0.9111** | **0.9333** | **0.9241** | **0.8585** | **0.6000** | **0.7000** | **35.56 ms** |
+| `tfidf` | 0.8000 | 0.8889 | 0.8552 | 0.7693 | 0.4667 | 0.5759 | 36.49 ms |
+| `bm25` | 0.7778 | 0.8222 | 0.8278 | 0.7330 | 0.4444 | 0.5656 | 36.71 ms |
+| `dense` (`tfidf_svd_lsa`) | 0.8000 | 0.9111 | 0.8496 | 0.7757 | 0.4889 | 0.6111 | 39.63 ms |
+| **`hybrid_rrf`** | **0.8889** | **0.9333** | **0.9093** | **0.8380** | **0.6000** | **0.6981** | **35.05 ms** |
 
 ---
 
-## 2. Held-Out Test Evaluation with Custom Trained PyTorch Models (45 Unseen Queries: 15 EN / 15 TE / 15 HI)
+## 2. Held-Out Test Evaluation with Custom Trained PyTorch Models (54 Unseen Queries: 18 EN / 18 TE / 18 HI)
 Source: `ml/experiments/phase7_test_evaluation.json` (`evaluation/evaluate_phase7_models.py`, grouped by `paraphrase_group_id`)
 
 | Stage | Overall R@1 | Overall R@3 | Overall MRR | Overall nDCG@3 | Avg Latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `tfidf` | 0.9333 | 0.9778 | 0.9576 | 0.9614 | 17.52 ms |
-| `bm25` | 0.9333 | 0.9778 | 0.9543 | 0.9585 | 17.36 ms |
-| `hybrid_rrf` | 0.8444 | 0.9778 | 0.9111 | 0.9257 | 17.23 ms |
-| `contrastive_trained` (From-scratch proj.) | 0.1333 | 0.3556 | 0.3292 | 0.2619 | 3.98 ms |
-| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.9111** | **0.9778** | **0.9476** | **0.9532** | **18.08 ms** |
+| `tfidf` | 0.9259 | 0.9815 | 0.9558 | 0.9610 | 20.61 ms |
+| `bm25` | 0.9259 | 0.9630 | 0.9509 | 0.9493 | 20.54 ms |
+| `hybrid_rrf` | 0.8333 | 0.9815 | 0.9080 | 0.9244 | 20.80 ms |
+| `contrastive_trained` (From-scratch proj.) | 0.0926 | 0.2037 | 0.2444 | 0.1578 | 3.26 ms |
+| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.9074** | **0.9815** | **0.9471** | **0.9541** | **21.35 ms** |
 
 ---
 
@@ -44,7 +44,7 @@ Source: `evaluation/phase4_generation_results.json` (`evaluation/evaluate_phase4
 ## 4. Performance & Local Load-Test Summary
 Sources: `evaluation/phase8_performance_results.json`, `load_testing/local_load_test_results.json`
 
-- **Cold Start:** `6.01 s` (in-process engine), `4.99 s` (Uvicorn HTTP readiness)
-- **Warm Full Extractive Answer:** `131.51 ms` mean (`160.52 ms` P95), `61.71 MB` peak `tracemalloc` (expanded 40-verse/16-story corpus)
+- **Cold Start:** `8.16 s` (in-process engine), `4.99 s` (Uvicorn HTTP readiness)
+- **Warm Full Extractive Answer:** `170.67 ms` mean (`204.84 ms` P95), `86.75 MB` peak `tracemalloc` (expanded 51-verse/23-story corpus)
 - **Single-Worker Local Load Test:** `0.0%` error at `10` and `100` concurrent requests (`498.13 RPS` cached reads / `47.20 RPS` guidance); `0.2%` error on cached reads and `52.6%` client timeout rate on `500` simultaneous guidance bursts with clean recovery (`post_burst_recovery_ok: true`).
 

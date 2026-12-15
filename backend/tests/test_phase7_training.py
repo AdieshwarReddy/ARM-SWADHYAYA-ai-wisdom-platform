@@ -19,15 +19,15 @@ def test_annotations_dataset_and_leakage_free_splits() -> None:
     ann_path = CONFIG.data_dir / "annotations" / "retrieval_annotations_v1.jsonl"
     assert ann_path.exists()
     recs = load_annotations(ann_path)
-    assert len(recs) == 216
+    assert len(recs) == 234
 
     langs = {r["language"] for r in recs}
     assert langs == {"en", "te", "hi"}
 
     splits = split_without_paraphrase_leakage(recs, seed=42)
     assert len(splits.train) == 135
-    assert len(splits.val) == 36
-    assert len(splits.test) == 45
+    assert len(splits.val) == 45
+    assert len(splits.test) == 54
     verify_no_leakage(splits.train, splits.val, splits.test)
 
 
@@ -46,7 +46,7 @@ def test_phase7_training_artifacts_and_held_out_evaluation() -> None:
     assert reranker.available is True
 
     eval_summary = evaluate_held_out_test(seed=42)
-    assert eval_summary["test_queries"] == 45
+    assert eval_summary["test_queries"] == 54
     rrf_mrr = eval_summary["stages"]["hybrid_rrf"]["all"]["mrr"]
     reranked_mrr = eval_summary["stages"]["hybrid_rrf_reranked"]["all"]["mrr"]
     assert reranked_mrr >= rrf_mrr
