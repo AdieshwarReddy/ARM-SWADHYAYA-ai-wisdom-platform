@@ -6,7 +6,11 @@ import json
 from pathlib import Path
 
 from backend.app.core.config import CONFIG
+from backend.app.retrieval.hybrid_retriever import HybridRetriever
+from backend.app.retrieval.query_understanding import analyze_query
 from backend.app.retrieval.reranker import TrainedPairwiseReranker
+from backend.app.stories.story_engine import StoryGuidanceEngine
+from backend.app.validation.corpus_validator import load_and_validate_corpus
 from evaluation.evaluate_phase7_models import evaluate_held_out_test
 from ml.training.dataset_splitter import (
     load_annotations,
@@ -51,4 +55,37 @@ def test_phase7_training_artifacts_and_held_out_evaluation() -> None:
     reranked_mrr = eval_summary["stages"]["hybrid_rrf_reranked"]["all"]["mrr"]
     assert reranked_mrr >= rrf_mrr
     assert reranked_mrr >= 0.90
+
+
+def test_runtime_story_engine_uses_trained_reranker_and_graceful_fallback() -> None:
+    corpus = load_and_validate_corpus()
+    engine = StoryGuidanceEngine(corpus)
+    resp = engine.answer_problem(
+        "I am preparing for interviews and afraid I will fail",
+        language="en",
+        mode="concise",
+    )
+    assert resp.status == "ok"
+    assert resp.explanation is not None
+    assert resp.explanation.retrieval_strategy == "hybrid_rrf_reranked"
+
+    fallback_engine = StoryGuidanceEngine(corpus, use_reranker=False)
+    fb_resp = fallback_engine.answer_problem(
+        "I am preparing for interviews and afraid I will fail",
+        language="en",
+        mode="concise",
+    )
+    assert fb_resp.explanation is not None
+    assert fb_resp.explanation.retrieval_strategy == "hybrid_rrf"
+
+    missing_ckpt_retriever = HybridRetriever(
+        corpus, reranker_ckpt_path=Path("nonexistent_reranker.pt")
+    )
+    assert missing_ckpt_retriever.reranker_available is False
+    hits = missing_ckpt_retriever.retrieve_stories_with_signals(
+        analyze_query("fear of failure"),
+        strategy="hybrid_rrf_reranked",
+        top_k=3,
+    )
+    assert len(hits) == 3
 

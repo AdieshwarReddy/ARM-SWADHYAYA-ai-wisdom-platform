@@ -114,3 +114,24 @@ class TrainedPairwiseReranker:
             scores = self._model(x).tolist()
         return [float(s) for s in scores]
 
+
+def build_reranker_feature_row(
+    bm25_rank: int,
+    tfidf_rank: int,
+    semantic_rank: int,
+    theme_overlap_count: int,
+    character_matched: bool,
+    rrf_score: float,
+    total_docs: int,
+) -> list[float]:
+    """Build normalized 6-D cross-retriever feature vector matching PairwiseRerankerMLP."""
+    n = max(total_docs, 1)
+    return [
+        1.0 - ((bm25_rank - 1) / n),
+        1.0 - ((tfidf_rank - 1) / n),
+        1.0 - ((semantic_rank - 1) / n),
+        min(theme_overlap_count / 3.0, 1.0),
+        1.0 if character_matched else 0.0,
+        rrf_score * 10.0,
+    ]
+

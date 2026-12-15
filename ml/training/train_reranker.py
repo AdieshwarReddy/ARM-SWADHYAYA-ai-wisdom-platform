@@ -23,7 +23,10 @@ import torch.nn as nn
 
 from backend.app.retrieval.hybrid_retriever import HybridRetriever
 from backend.app.retrieval.query_understanding import analyze_query
-from backend.app.retrieval.reranker import PairwiseRerankerMLP
+from backend.app.retrieval.reranker import (
+    PairwiseRerankerMLP,
+    build_reranker_feature_row,
+)
 from backend.app.validation.corpus_validator import load_and_validate_corpus
 from ml.training.dataset_splitter import (
     load_annotations,
@@ -44,14 +47,15 @@ def _extract_pair_features(
     feats: dict[str, list[float]] = {}
     for sig in sigs:
         sid = sig.retrieved.story.story_id
-        feats[sid] = [
-            1.0 - ((sig.bm25_rank - 1) / n),
-            1.0 - ((sig.tfidf_rank - 1) / n),
-            1.0 - ((sig.semantic_rank - 1) / n),
-            min(sig.theme_overlap_count / 3.0, 1.0),
-            1.0 if sig.character_matched else 0.0,
-            sig.retrieved.score * 10.0,
-        ]
+        feats[sid] = build_reranker_feature_row(
+            bm25_rank=sig.bm25_rank,
+            tfidf_rank=sig.tfidf_rank,
+            semantic_rank=sig.semantic_rank,
+            theme_overlap_count=sig.theme_overlap_count,
+            character_matched=sig.character_matched,
+            rrf_score=sig.retrieved.score,
+            total_docs=n,
+        )
     return feats
 
 

@@ -30,10 +30,12 @@ class StoryGuidanceEngine:
         corpus: VerifiedCorpus,
         prefer_transformer: bool = False,
         generator: Optional[GroundedRAGGenerator] = None,
+        use_reranker: bool = True,
     ) -> None:
         self.corpus = corpus
         self.retriever = HybridRetriever(corpus, prefer_transformer=prefer_transformer)
         self.generator = generator or GroundedRAGGenerator()
+        self.use_reranker = use_reranker
 
     def answer_problem(
         self,
@@ -68,11 +70,16 @@ class StoryGuidanceEngine:
 
         history = conversation_history or []
         analysis, is_followup = enrich_followup_analysis(safety.sanitized_query, history)
+        effective_strategy = (
+            "hybrid_rrf_reranked"
+            if (self.use_reranker and self.retriever.reranker_available)
+            else "hybrid_rrf"
+        )
 
         story_signals = self.retriever.retrieve_stories_with_signals(
             analysis=analysis,
             work_filter=work_filter,
-            strategy="hybrid_rrf",
+            strategy=effective_strategy,
             top_k=3,
         )
         top_signal = story_signals[0] if story_signals else None
@@ -208,7 +215,7 @@ class StoryGuidanceEngine:
             detected_language=analysis.detected_language,
             intent=analysis.intent,
             mentioned_characters=analysis.mentioned_characters,
-            retrieval_strategy="hybrid_rrf",
+            retrieval_strategy=effective_strategy,
             semantic_backend=self.retriever.semantic_backend_name,
             bm25_rank=top_signal.bm25_rank,
             semantic_rank=top_signal.semantic_rank,

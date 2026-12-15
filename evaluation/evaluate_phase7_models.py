@@ -23,6 +23,7 @@ from backend.app.retrieval.query_understanding import analyze_query
 from backend.app.retrieval.reranker import (
     TrainedContrastiveScorer,
     TrainedPairwiseReranker,
+    build_reranker_feature_row,
 )
 from backend.app.validation.corpus_validator import load_and_validate_corpus
 from ml.training.dataset_splitter import (
@@ -106,14 +107,15 @@ def evaluate_held_out_test(seed: int = 42) -> dict[str, Any]:
         )
         n = max(len(sigs), 1)
         feat_rows = [
-            [
-                1.0 - ((sig.bm25_rank - 1) / n),
-                1.0 - ((sig.tfidf_rank - 1) / n),
-                1.0 - ((sig.semantic_rank - 1) / n),
-                min(sig.theme_overlap_count / 3.0, 1.0),
-                1.0 if sig.character_matched else 0.0,
-                sig.retrieved.score * 10.0,
-            ]
+            build_reranker_feature_row(
+                bm25_rank=sig.bm25_rank,
+                tfidf_rank=sig.tfidf_rank,
+                semantic_rank=sig.semantic_rank,
+                theme_overlap_count=sig.theme_overlap_count,
+                character_matched=sig.character_matched,
+                rrf_score=sig.retrieved.score,
+                total_docs=n,
+            )
             for sig in sigs
         ]
         rr_scores = reranker.score_features(feat_rows) if reranker.available else [s.retrieved.score for s in sigs]

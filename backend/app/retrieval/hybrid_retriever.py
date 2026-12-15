@@ -22,10 +22,14 @@ from backend.app.retrieval.phase1_retriever import (
     _verse_to_search_text,
 )
 from backend.app.retrieval.query_understanding import QueryAnalysis
+from backend.app.retrieval.reranker import (
+    TrainedPairwiseReranker,
+    build_reranker_feature_row,
+)
 from backend.app.retrieval.semantic_retriever import DenseSemanticIndex
 from backend.app.validation.corpus_validator import VerifiedCorpus
 
-RetrievalStrategy = Literal["tfidf", "bm25", "dense", "hybrid_rrf"]
+RetrievalStrategy = Literal["tfidf", "bm25", "dense", "hybrid_rrf", "hybrid_rrf_reranked"]
 
 
 @dataclass(frozen=True)
@@ -89,9 +93,11 @@ class HybridRetriever:
         corpus: VerifiedCorpus,
         prefer_transformer: bool = False,
         embeddings_dir: Optional[Path] = None,
+        reranker_ckpt_path: Optional[Path] = None,
     ) -> None:
         self.corpus = corpus
         emb_dir = embeddings_dir or (CONFIG.data_dir.parent / "ml" / "embeddings")
+        self._reranker = TrainedPairwiseReranker(ckpt_path=reranker_ckpt_path)
 
         self._story_docs = [_story_to_search_text(s) for s in corpus.stories]
         self._verse_docs = [_verse_to_search_text(v) for v in corpus.verses]
@@ -127,6 +133,10 @@ class HybridRetriever:
     @property
     def semantic_backend_name(self) -> str:
         return self._story_dense.backend_name
+
+    @property
+    def reranker_available(self) -> bool:
+        return self._reranker.available
 
     def retrieve_stories_with_signals(
         self,
@@ -208,6 +218,29 @@ class HybridRetriever:
             )
 
         signals.sort(key=lambda sig: sig.retrieved.score, reverse=True)
+        if strategy == "hybrid_rrf_reranked" and self._reranker.available and signals:
+            total_docs = len(self.corpus.stories)
+            feat_rows = [
+                build_reranker_feature_row(
+                    bm25_rank=sig.bm25_rank,
+                    tfidf_rank=sig.tfidf_rank,
+                    semantic_rank=sig.semantic_rank,
+                    theme_overlap_count=sig.theme_overlap_count,
+                    character_matched=sig.character_matched,
+                    rrf_score=sig.retrieved.score,
+                    total_docs=total_docs,
+                )
+                for sig in signals
+            ]
+            rr_scores = self._reranker.score_features(feat_rows)
+            signals = [
+                sig
+                for sig, _ in sorted(
+                    zip(signals, rr_scores),
+                    key=lambda item: (item[1], item[0].retrieved.score),
+                    reverse=True,
+                )
+            ]
         return signals[:top_k]
 
     def retrieve_verses(

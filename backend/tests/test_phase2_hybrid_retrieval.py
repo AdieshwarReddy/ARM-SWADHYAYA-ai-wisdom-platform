@@ -56,7 +56,7 @@ def test_story_engine_provides_explanation_and_cross_scripture() -> None:
     )
     assert resp.status == "ok"
     assert resp.explanation is not None
-    assert resp.explanation.retrieval_strategy == "hybrid_rrf"
+    assert resp.explanation.retrieval_strategy in {"hybrid_rrf", "hybrid_rrf_reranked"}
     assert resp.citations_verified is True
     assert len(resp.cross_scripture_verses) >= 1
 
