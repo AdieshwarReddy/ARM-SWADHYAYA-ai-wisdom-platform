@@ -1,0 +1,28 @@
+{
+  "work": "Bhagavad Gita",
+  "work_category": "scripture",
+  "total_chapters": 18,
+  "traditional_verse_count": 700,
+  "mahabharata_embedding": "Mahabharata, Bhishma Parva (Adhyayas 25-42 in Vulgate / BORI CE)",
+  "chapters": [
+    {"chapter": 1, "sanskrit_name": "Arjuna Vishada Yoga", "verse_count": 47, "focus": "Arjuna's grief, moral crisis, and emotional paralysis"},
+    {"chapter": 2, "sanskrit_name": "Sankhya Yoga", "verse_count": 72, "focus": "Impermanence, steadiness, Nishkama Karma, and anger chain"},
+    {"chapter": 3, "sanskrit_name": "Karma Yoga", "verse_count": 43, "focus": "Selfless action, duty, and overcoming inertia"},
+    {"chapter": 4, "sanskrit_name": "Jnana Karma Sannyasa Yoga", "verse_count": 42, "focus": "Wisdom in action, humility, and learning from teachers"},
+    {"chapter": 5, "sanskrit_name": "Karma Sannyasa Yoga", "verse_count": 29, "focus": "Harmony of renunciation and dedicated action"},
+    {"chapter": 6, "sanskrit_name": "Atma Samyama / Dhyana Yoga", "verse_count": 47, "focus": "Self-upliftment, mental discipline, abhyasa, and vairagya"},
+    {"chapter": 7, "sanskrit_name": "Jnana Vijnana Yoga", "verse_count": 30, "focus": "Knowledge and realization of the divine in nature"},
+    {"chapter": 8, "sanskrit_name": "Akshara Brahma Yoga", "verse_count": 28, "focus": "Remembrance, steadiness of mind, and life's transitions"},
+    {"chapter": 9, "sanskrit_name": "Raja Vidya Raja Guhya Yoga", "verse_count": 34, "focus": "Simplicity of sincere devotion and universal grace"},
+    {"chapter": 10, "sanskrit_name": "Vibhuti Yoga", "verse_count": 42, "focus": "Recognizing excellence and wonder in the world"},
+    {"chapter": 11, "sanskrit_name": "Vishvarupa Darshana Yoga", "verse_count": 55, "focus": "Cosmic perspective and humility before reality"},
+    {"chapter": 12, "sanskrit_name": "Bhakti Yoga", "verse_count": 20, "focus": "Compassion, non-enmity, and emotional balance"},
+    {"chapter": 13, "sanskrit_name": "Kshetra Kshetrajna Vibhaga Yoga", "verse_count": 34, "focus": "Observer awareness and virtues of humility and steadiness (35 in some recensions)"},
+    {"chapter": 14, "sanskrit_name": "Gunatraya Vibhaga Yoga", "verse_count": 27, "focus": "Understanding sattva, rajas, and tamas tendencies"},
+    {"chapter": 15, "sanskrit_name": "Purushottama Yoga", "verse_count": 20, "focus": "Detachment from illusory ego and clarity of purpose"},
+    {"chapter": 16, "sanskrit_name": "Daivasura Sampad Vibhaga Yoga", "verse_count": 24, "focus": "Ethical virtues (fearlessness, truthfulness) vs destructive traits"},
+    {"chapter": 17, "sanskrit_name": "Shraddhatraya Vibhaga Yoga", "verse_count": 28, "focus": "Disciplined speech, habits, and sattvic charity"},
+    {"chapter": 18, "sanskrit_name": "Moksha Sannyasa Yoga", "verse_count": 78, "focus": "Synthesizing Karma, Bhakti, Jnana, and free moral reflection (18.63)"}
+  ]
+}
+

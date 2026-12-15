@@ -43,3 +43,4 @@
 {"query_id": "hi_13", "language": "hi", "query": "चापलूस लोगों और सच्चे सलाहकार के बीच फर्क पर मारीच ने रावण से क्या कहा?", "relevant_story_ids": ["story_maricha_counsel_ravana"], "relevant_verse_ids": ["vr_03_037_002"]}
 {"query_id": "hi_14", "language": "hi", "query": "करियर और कर्तव्य को लेकर मैं बड़ी दुविधा में हूँ कि कौन-सा निर्णय लूँ।", "relevant_story_ids": ["story_arjuna_despair_kurukshetra"], "relevant_verse_ids": ["bg_02_007", "bg_18_063"]}
 {"query_id": "hi_15", "language": "hi", "query": "गीता के अंत में श्रीकृष्ण ने अर्जुन को स्वतंत्र चिंतन के बारे में क्या कहा?", "relevant_story_ids": ["story_arjuna_despair_kurukshetra"], "relevant_verse_ids": ["bg_18_063"]}
+

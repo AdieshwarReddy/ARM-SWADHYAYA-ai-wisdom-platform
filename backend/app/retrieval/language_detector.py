@@ -32,3 +32,4 @@ def detect_query_language(text: str) -> DetectedLang:
     if len(non_zero) > 1 and counts[top_lang] / max(total, 1) < 0.75:
         return "mixed"
     return top_lang  # type: ignore[return-value]
+

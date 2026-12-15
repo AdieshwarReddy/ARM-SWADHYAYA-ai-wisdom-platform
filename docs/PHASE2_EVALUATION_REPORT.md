@@ -31,3 +31,4 @@
 2. **Fix Applied:** Removed ambiguous `"lost"` / `"losing"` tokens from `fear_of_failure` and `grief` in `phase1_retriever.py`, replacing them with explicit multi-word phrases (`"lost my temper"` -> `anger`; `"loved one"`, `"losing a loved one"`, `"passed away"` -> `grief`).
 3. **Measured Impact:** Verse R@1 rose from `0.6667` to **`0.6889`**, Verse MRR rose from `0.7741` to **`0.7907`**, and English Verse R@3 reached **`1.0000`**.
 4. **Remaining Ambiguities:** On the small 7-story seed corpus, themes like exam anxiety (`en_02`) overlap legitimately between Arjuna's Nishkama Karma and Hanuman's perseverance; these fine distinctions will sharpen as the corpus expands in Phase 3 and transformer embeddings (`intfloat/multilingual-e5-small`) are precomputed in Phase 7.
+

@@ -129,3 +129,4 @@ def run_benchmark(prefer_transformer: bool = False) -> dict[str, Any]:
 if __name__ == "__main__":
     report = run_benchmark(prefer_transformer=False)
     print(json.dumps(report, indent=2))
+

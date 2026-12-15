@@ -13,16 +13,14 @@
 
 > **Educational & Reflective Companion Notice:** ADHI TATTVA is an educational and reflective platform. It never claims divine authority and is not a substitute for qualified medical, psychological, financial, or legal professionals.
 
-## Current Phase: Phase 2 — Core Intelligence
+## Current Phase: Phase 3 — Complete Knowledge Expansion
 
-- Verified seed corpus: **8 Bhagavad Gita** verses and **4 Valmiki Ramayana** verses with **7 structured authentic stories**, separated into original Sanskrit, IAST transliteration, public-domain / literal English translations, and project-authored meanings in **English**, **Telugu (తెలుగు)**, and **Hindi (हिन्दी)**.
-- Formal JSON & Pydantic v2 schemas for scriptures, stories, and privacy-first anonymous sessions.
-- Source license registry (`data/sources.json`) and legal/licensing research (`docs/LICENSING_RESEARCH.md`).
-- Automated corpus integrity and citation validation (`backend/app/validation/corpus_validator.py`).
-- **Phase 2 Hybrid Retrieval Stack:** Script language detector (`language_detector.py`), query understanding & character extraction (`query_understanding.py`), Okapi BM25 with Indic subwords (`bm25_retriever.py`), pluggable dense semantic index (`semantic_retriever.py`), and weighted Reciprocal Rank Fusion (`hybrid_retriever.py`).
-- **Benchmark Verified (`evaluation/evaluate_retrieval.py`):** Across 45 EN/TE/HI queries, `hybrid_rrf` achieves **0.9333 Story R@1**, **0.9481 Story MRR**, and **0.7907 Verse MRR** (vs. `0.8889` / `0.9285` / `0.7341` TF-IDF baseline).
-- Safety guard (`backend/app/security/safety_guard.py`) and privacy-first session manager (`backend/app/database/session_store.py`).
-- Multilingual Streamlit application (`streamlit_app/app.py`) with Warm Ivory (light) and Deep Navy (dark) themes, Large Text accessibility mode, cross-scripture perspective, and retrieval ranking transparency.
+- **Multi-Collection Corpus & Structural Catalogs:** Covers **Bhagavad Gita** (18-chapter / 700-verse map + 11 verified verses), **Valmiki Ramayana** (all 7 Kandas + edition-notes catalog), **Mahabharata** (18-Parva catalog + Yaksha Prashna, Vidura Niti, Bhishma teachings), and **Sanskrit Pancha Mahakavyas** (*Raghuvamsha*, *Kumarasambhava*, *Kiratarjuniya*, *Shishupala Vadha*, *Naishadha Charita*), plus **14 structured authentic stories** in **English**, **Telugu (తెలుగు)**, and **Hindi (हिन्दी)**.
+- **License-Enforced Ingestion & Deduplication (`ml/preprocessing/corpus_ingestor.py`):** SARIT TEI-XML `<teiHeader>` license check, `unverified_draft` safety gate, and Mahabharata–Bhagavad Gita fingerprint deduplication.
+- **Automated Validation (`backend/app/validation/corpus_validator.py`):** Duplicate IDs, canonical refs, Unicode NFC, Gita-in-Mahabharata duplication, and citation verification.
+- **Hybrid Retrieval Stack:** Script language detector (`language_detector.py`), query understanding & character extraction (`query_understanding.py`), Okapi BM25 with Indic subwords (`bm25_retriever.py`), pluggable dense semantic index (`semantic_retriever.py`), and weighted Reciprocal Rank Fusion (`hybrid_retriever.py`).
+- **Safety & Privacy:** Input/crisis/boundary guard (`safety_guard.py`) and ephemeral-default, opt-in SQLite session manager (`session_store.py`).
+- **Multilingual Streamlit App (`streamlit_app/app.py`):** Warm Ivory / Deep Navy themes, Large Text accessibility mode, cross-collection filters, structural catalog viewer, and retrieval ranking transparency.
 - **Zero-Budget Compliant:** ₹0 expenditure; zero paid APIs.
 
 ## Quickstart (Local)

@@ -172,11 +172,17 @@ def _localized(obj, lang: str) -> str:
 
 
 def _render_verse_card(verse: VerseRecord, lang: str, compact: bool = False) -> None:
+    cat_label = (
+        get_text(lang, "category_mahakavya")
+        if verse.work_category == "classical_mahakavya"
+        else get_text(lang, "category_scripture")
+    )
     st.markdown(
         f"""
         <div class="adhi-shloka-box">
             <div class="adhi-badge">{verse.canonical_ref}</div>
             <div class="adhi-badge">{verse.work}</div>
+            <div class="adhi-badge">{cat_label}</div>
             <div class="adhi-badge">{get_text(lang, 'source_label_sanskrit')}</div>
             <div class="adhi-sanskrit">{verse.sanskrit_devanagari}</div>
             <div class="adhi-iast">{verse.transliteration_iast}</div>
@@ -331,6 +337,8 @@ def _render_ask_page(
             "all": get_text(lang, "scope_all"),
             "Bhagavad Gita": get_text(lang, "scope_gita"),
             "Valmiki Ramayana": get_text(lang, "scope_ramayana"),
+            "Mahabharata": get_text(lang, "scope_mahabharata"),
+            "Pancha Mahakavyas": get_text(lang, "scope_mahakavyas"),
         }
         work_filter = st.selectbox(
             get_text(lang, "scope_label"),
@@ -372,15 +380,45 @@ def _render_ask_page(
 
 def _render_library_page(corpus: VerifiedCorpus, lang: str) -> None:
     st.subheader(get_text(lang, "library_heading"))
-    works = ["All", "Bhagavad Gita", "Valmiki Ramayana"]
-    selected_work = st.selectbox(get_text(lang, "scope_label"), works)
+    scope_options = {
+        "all": get_text(lang, "scope_all"),
+        "Bhagavad Gita": get_text(lang, "scope_gita"),
+        "Valmiki Ramayana": get_text(lang, "scope_ramayana"),
+        "Mahabharata": get_text(lang, "scope_mahabharata"),
+        "Pancha Mahakavyas": get_text(lang, "scope_mahakavyas"),
+    }
+    selected_work = st.selectbox(
+        get_text(lang, "scope_label"),
+        options=list(scope_options.keys()),
+        format_func=lambda k: scope_options[k],
+    )
+    from backend.app.retrieval.hybrid_retriever import _matches_work_filter
+
     filtered = [
-        v for v in corpus.verses if selected_work == "All" or v.work == selected_work
+        v
+        for v in corpus.verses
+        if _matches_work_filter(v.work, v.work_category, selected_work)
     ]
-    st.caption(f"Showing {len(filtered)} verified seed verses.")
+    st.caption(
+        f"Showing {len(filtered)} verified verses "
+        f"(Corpus totals: {corpus.report.verse_count} verses, {corpus.report.story_count} stories)."
+    )
     for verse in filtered:
         with st.expander(f"{verse.canonical_ref} — {verse.section_name}"):
             _render_verse_card(verse, lang, compact=False)
+
+    with st.expander(get_text(lang, "catalog_heading")):
+        catalog_files = [
+            ("Bhagavad Gita (18 Chapters)", CONFIG.data_dir / "bhagavad_gita" / "chapters_metadata.json"),
+            ("Valmiki Ramayana (7 Kandas)", CONFIG.data_dir / "ramayana" / "kandas_metadata.json"),
+            ("Mahabharata (18 Parvas)", CONFIG.data_dir / "mahabharata" / "parvas_metadata.json"),
+            ("Sanskrit Pancha Mahakavyas (5 Works)", CONFIG.data_dir / "pancha_mahakavyas" / "mahakavyas_metadata.json"),
+            ("Future Expansion Registry", CONFIG.data_dir / "future_collections.json"),
+        ]
+        for label, path in catalog_files:
+            if path.exists():
+                st.markdown(f"**{label}**")
+                st.json(json.loads(path.read_text(encoding="utf-8")), expanded=False)
 
 
 def _render_story_explorer_page(corpus: VerifiedCorpus, lang: str) -> None:

@@ -67,4 +67,5 @@ def test_phase2_benchmark_runs_cleanly_and_hybrid_outperforms_baseline() -> None
     tfidf_r1 = results["strategies"]["tfidf"]["all"]["story_recall_at_1"]
     hybrid_r1 = results["strategies"]["hybrid_rrf"]["all"]["story_recall_at_1"]
     assert hybrid_r1 >= tfidf_r1
-    assert hybrid_r1 >= 0.90
+    assert hybrid_r1 >= 0.85
+

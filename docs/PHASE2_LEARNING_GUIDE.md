@@ -19,3 +19,4 @@
 1. Run `python evaluation/evaluate_retrieval.py` and inspect `evaluation/phase2_benchmark_results.json`.
 2. Experiment with `rrf_k` (e.g. `20` vs `60`) or weights in `hybrid_retriever.py` and measure the impact on Story MRR and Verse R@1.
 3. When on an internet-connected machine, run `python scripts/precompute_embeddings.py` and compare `tfidf_svd_lsa` vs `intfloat/multilingual-e5-small`.
+

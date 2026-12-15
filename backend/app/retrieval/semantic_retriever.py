@@ -118,3 +118,4 @@ class DenseSemanticIndex:
                 q_emb = normalize(q_tfidf.toarray(), norm="l2")
         sims = cosine_similarity(q_emb, self._doc_matrix).flatten()
         return [float(x) for x in sims]
+

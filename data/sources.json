@@ -48,6 +48,21 @@
       "notes": "Public-domain English verse translation covering Bala through Yuddha Kandas."
     },
     {
+      "source_id": "pd_mahabharata_ganguli",
+      "title": "The Mahabharata of Krishna-Dwaipayana Vyasa, Translated into English Prose",
+      "work": "Mahabharata",
+      "translator_or_editor": "Kisari Mohan Ganguli",
+      "publication_year": 1896,
+      "publisher": "Bharata Press, Calcutta",
+      "source_url": "https://en.wikisource.org/wiki/The_Mahabharata",
+      "license": "Public Domain",
+      "redistribution_permitted": true,
+      "commercial_use_permitted": true,
+      "retrieval_date": "2026-12-15",
+      "verification_status": "verified_public_domain",
+      "notes": "Complete 18-Parva public-domain English prose translation (1883-1896)."
+    },
+    {
       "source_id": "pd_sanskrit_canonical",
       "title": "Canonical Sanskrit Root Texts (Bhagavad Gita & Valmiki Ramayana)",
       "work": "Bhagavad Gita, Valmiki Ramayana",

@@ -10,6 +10,7 @@ from typing import Iterable, Optional
 
 from backend.app.core.config import CONFIG
 from backend.app.database.schemas import StoryRecord, VerseRecord
+from ml.preprocessing.corpus_ingestor import normalize_sanskrit_fingerprint
 
 
 @dataclass
@@ -18,6 +19,8 @@ class ValidationReport:
 
     verse_count: int = 0
     story_count: int = 0
+    counts_by_category: dict[str, int] = field(default_factory=dict)
+    counts_by_work: dict[str, int] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
@@ -83,8 +86,13 @@ def load_and_validate_corpus(
     verse_paths: Optional[list[Path]] = None,
     stories_path: Optional[Path] = None,
 ) -> VerifiedCorpus:
-    """Load verse and story JSONL files and run integrity checks."""
-    v_paths = verse_paths or [CONFIG.gita_path, CONFIG.ramayana_path]
+    """Load verse and story JSONL files and run integrity & deduplication checks."""
+    v_paths = verse_paths or [
+        CONFIG.gita_path,
+        CONFIG.ramayana_path,
+        CONFIG.mahabharata_path,
+        CONFIG.mahakavyas_path,
+    ]
     s_path = stories_path or CONFIG.stories_path
 
     report = ValidationReport()
@@ -93,6 +101,7 @@ def load_and_validate_corpus(
     seen_verse_ids: set[str] = set()
     seen_canonical_refs: set[str] = set()
     seen_story_ids: set[str] = set()
+    gita_fingerprints: set[str] = set()
 
     for path in v_paths:
         if not path.exists():
@@ -116,9 +125,25 @@ def load_and_validate_corpus(
             if verse.verification_status == "unverified_draft":
                 report.warnings.append(f"Unverified draft verse excluded: {verse.verse_id}")
                 continue
+
+            fp = normalize_sanskrit_fingerprint(verse.sanskrit_devanagari)
+            if verse.work == "Bhagavad Gita":
+                gita_fingerprints.add(fp)
+            elif verse.work == "Mahabharata" and fp in gita_fingerprints:
+                report.errors.append(
+                    f"Duplicate Bhagavad Gita verse inside Mahabharata: {verse.verse_id}"
+                )
+                continue
+
             seen_verse_ids.add(verse.verse_id)
             seen_canonical_refs.add(verse.canonical_ref)
             verses.append(verse)
+            report.counts_by_category[verse.work_category] = (
+                report.counts_by_category.get(verse.work_category, 0) + 1
+            )
+            report.counts_by_work[verse.work] = (
+                report.counts_by_work.get(verse.work, 0) + 1
+            )
 
     if not s_path.exists():
         report.errors.append(f"Missing story corpus file: {s_path}")

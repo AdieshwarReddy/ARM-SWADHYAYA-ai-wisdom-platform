@@ -67,3 +67,4 @@ class OkapiBM25Index:
                 denom = tf + self.k1 * (1.0 - self.b + self.b * (dl / max(self.avg_dl, 1e-6)))
                 scores[idx] += idf_val * ((tf * (self.k1 + 1.0)) / denom)
         return scores
+

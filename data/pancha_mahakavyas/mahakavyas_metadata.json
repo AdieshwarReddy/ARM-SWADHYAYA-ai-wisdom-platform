@@ -1,0 +1,53 @@
+{
+  "collection": "Sanskrit Pancha Mahakavyas",
+  "work_category": "classical_mahakavya",
+  "distinction_note": "The Pancha Mahakavyas are classical Sanskrit court epics (kavya) celebrated for poetic beauty, rasa, alankara, and ethical reflection. ADHI TATTVA clearly distinguishes them from scriptural and philosophical authorities (Sruti/Smriti/Itihasa).",
+  "works": [
+    {
+      "work_id": "raghuvamsha",
+      "title": "Raghuvamsha",
+      "author": "Kalidasa",
+      "sargas": 19,
+      "primary_rasa": "Vira & Shanta",
+      "themes": ["ideal_governance", "seva", "self_restraint", "duty"],
+      "sarit_candidate": true
+    },
+    {
+      "work_id": "kumarasambhava",
+      "title": "Kumarasambhava",
+      "author": "Kalidasa",
+      "sargas": 17,
+      "primary_rasa": "Shringara & Shanta",
+      "themes": ["perseverance", "tapas", "nature_harmony", "dedication"],
+      "sarit_candidate": true
+    },
+    {
+      "work_id": "kiratarjuniya",
+      "title": "Kiratarjuniya",
+      "author": "Bharavi",
+      "sargas": 18,
+      "primary_rasa": "Vira",
+      "themes": ["deliberate_action", "perseverance", "humility", "prudence"],
+      "sarit_candidate": true
+    },
+    {
+      "work_id": "shishupala_vadha",
+      "title": "Shishupala Vadha",
+      "author": "Magha",
+      "sargas": 20,
+      "primary_rasa": "Vira",
+      "themes": ["leadership_challenges", "patience", "ethical_dilemma", "consequences_of_ego"],
+      "sarit_candidate": true
+    },
+    {
+      "work_id": "naishadha_charita",
+      "title": "Naishadha Charita",
+      "author": "Sriharsha",
+      "sargas": 22,
+      "primary_rasa": "Shringara & Karuna",
+      "themes": ["integrity", "devotion", "decision_making", "fidelity"],
+      "sarit_candidate": true
+    }
+  ]
+}
+

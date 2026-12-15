@@ -1,0 +1,23 @@
+{
+  "work": "Valmiki Ramayana",
+  "work_category": "itihasa",
+  "total_kandas": 7,
+  "edition_differences": {
+    "primary_editions": [
+      "Baroda Critical Edition (Oriental Institute, Vadodara)",
+      "Southern / Bombay Vulgate Recension",
+      "Northern / Gaudiya Recension"
+    ],
+    "textual_notes": "Sarga and verse numbering frequently differ between the Baroda Critical Edition and Southern/Northern print recensions (for example, Vibhishana Sharanagati appears at Yuddha Kanda 6.18 in Vulgate vs 6.12 in the Critical Edition). Modern critical scholarship also discusses later strata in parts of Bala Kanda and Uttara Kanda while preserving all seven Kandas in traditional transmission."
+  },
+  "kandas": [
+    {"kanda_number": 1, "name": "Bala Kanda", "focus": "Origins, Valmiki's inquiry to Narada, Rama's youth, Vishvamitra's guidance, and marriage to Sita"},
+    {"kanda_number": 2, "name": "Ayodhya Kanda", "focus": "Dharma over power, exile, Dasharatha's passing, Bharata's devotion, and Rama's counsel on impermanence"},
+    {"kanda_number": 3, "name": "Aranya Kanda", "focus": "Forest life, ethical boundaries, Maricha's honest warning to Ravana, and Sita's abduction"},
+    {"kanda_number": 4, "name": "Kishkindha Kanda", "focus": "Friendship with Sugriva, Lakshmana restoring Rama's courage, and Jambavan awakening Hanuman"},
+    {"kanda_number": 5, "name": "Sundara Kanda", "focus": "Hanuman's leap, self-overcoming of despair (anirveda), finding Sita, and compassionate courage"},
+    {"kanda_number": 6, "name": "Yuddha Kanda", "focus": "Accepting Vibhishana as a friend, alliance, battle, Dharma triumphing over arrogance"},
+    {"kanda_number": 7, "name": "Uttara Kanda", "focus": "Post-coronation governance, moral tensions, Lava-Kusha, and textual transmission controversies"}
+  ]
+}
+

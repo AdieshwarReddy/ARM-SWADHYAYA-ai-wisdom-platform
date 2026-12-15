@@ -18,6 +18,14 @@ CHARACTER_ALIASES: dict[str, tuple[str, ...]] = {
     "Bharata": ("bharata", "bharat", "भरत", "భరతుడు", "భరత"),
     "Ravana": ("ravana", "ravan", "रावण", "రావణుడు", "రావణ"),
     "Maricha": ("maricha", "मारीच", "మారీచుడు", "మారీచ"),
+    "Yudhishthira": ("yudhishthira", "yudhishthir", "युधिष्ठिर", "యుధిష్ఠిరుడు", "ధర్మరాజు"),
+    "Vidura": ("vidura", "vidur", "विदुर", "విదురుడు"),
+    "Bhishma": ("bhishma", "भीष्म", "భీష్ముడు"),
+    "Dhritarashtra": ("dhritarashtra", "धृतराष्ट्र", "ధృతరాష్ట్రుడు"),
+    "Vibhishana": ("vibhishana", "vibhishan", "विभीषण", "విభీషణుడు"),
+    "Draupadi": ("draupadi", "द्रौपदी", "ద్రౌపది"),
+    "Nala": ("nala", "नल", "నలుడు"),
+    "Damayanti": ("damayanti", "दमयंती", "దమయంతి"),
 }
 
 _SCRIPTURE_LOOKUP_RE = re.compile(
@@ -77,3 +85,4 @@ def analyze_query(raw_query: str) -> QueryAnalysis:
         detected_themes=themes,
         mentioned_characters=characters,
     )
+

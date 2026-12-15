@@ -1,0 +1,15 @@
+{
+  "architecture_note": "Plugin-style future collection manifest. New corpora can be dropped into data/<collection_id>/ with a valid sources.json entry and ingested via ml/preprocessing/corpus_ingestor.py without rebuilding the app.",
+  "planned_collections": [
+    {"collection_id": "vedas", "name": "Vedas (Rig, Yajur, Sama, Atharva)", "category": "scripture", "status": "planned_future"},
+    {"collection_id": "upanishads", "name": "Principal Upanishads", "category": "philosophy", "status": "planned_future"},
+    {"collection_id": "brahma_sutras", "name": "Brahma Sutras", "category": "philosophy", "status": "planned_future"},
+    {"collection_id": "srimad_bhagavatam", "name": "Srimad Bhagavatam & Puranas", "category": "itihasa", "status": "planned_future"},
+    {"collection_id": "yoga_sutras", "name": "Patanjali Yoga Sutras", "category": "philosophy", "status": "planned_future"},
+    {"collection_id": "ashtavakra_gita", "name": "Ashtavakra Gita & Vivekachudamani", "category": "philosophy", "status": "planned_future"},
+    {"collection_id": "acharya_commentaries", "name": "Recognized Acharya Commentaries (Advaita, Vishishtadvaita, Dvaita)", "category": "philosophy", "status": "planned_future"},
+    {"collection_id": "telugu_classics", "name": "Telugu Classical Literature (Nannaya, Tikkana, Potana, Vemana)", "category": "classical_mahakavya", "status": "planned_future"},
+    {"collection_id": "swadhyay_licensed", "name": "Teachings of Pandurang Shastri Athavale & Swadhyay", "category": "philosophy", "status": "blocked_requires_explicit_license"}
+  ]
+}
+

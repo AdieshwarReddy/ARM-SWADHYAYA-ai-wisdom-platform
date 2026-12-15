@@ -86,27 +86,36 @@ class StoryGuidanceEngine:
         )
         additional_verses = [item.verse for item in additional_candidates]
 
-        # Cross-scripture enrichment when searching across all works.
+        # Cross-scripture enrichment across Gita, Ramayana, Mahabharata, and Mahakavyas.
         cross_verses = []
         if work_filter == "all":
-            other_work = (
-                "Valmiki Ramayana"
-                if top_story.story.source_work == "Bhagavad Gita"
-                else "Bhagavad Gita"
-            )
-            cross_candidates = self.retriever.retrieve_verses(
-                analysis=analysis,
-                work_filter=other_work,
-                exclude_ids=supporting_ids | {v.verse_id for v in additional_verses},
-                strategy="hybrid_rrf",
-                top_k=1,
-            )
-            theme_set = set(analysis.detected_themes or top_story.story.themes)
-            cross_verses = [
-                c.verse
-                for c in cross_candidates
-                if theme_set.intersection(c.verse.themes)
+            candidate_works = [
+                w
+                for w in (
+                    "Bhagavad Gita",
+                    "Valmiki Ramayana",
+                    "Mahabharata",
+                    "Pancha Mahakavyas",
+                )
+                if w != top_story.story.source_work
             ]
+            theme_set = set(analysis.detected_themes or top_story.story.themes)
+            used_ids = supporting_ids | {v.verse_id for v in additional_verses}
+            for other_work in candidate_works:
+                cross_candidates = self.retriever.retrieve_verses(
+                    analysis=analysis,
+                    work_filter=other_work,
+                    exclude_ids=used_ids,
+                    strategy="hybrid_rrf",
+                    top_k=1,
+                )
+                for cand in cross_candidates:
+                    if theme_set.intersection(cand.verse.themes):
+                        cross_verses.append(cand.verse)
+                        used_ids.add(cand.verse.verse_id)
+                        break
+                if len(cross_verses) >= 2:
+                    break
 
         all_cited_ids = [
             v.verse_id

@@ -64,6 +64,23 @@ def _rrf_fuse(
     return fused
 
 
+_MAHAKAVYA_WORKS = {
+    "Raghuvamsha",
+    "Kumarasambhava",
+    "Kiratarjuniya",
+    "Shishupala Vadha",
+    "Naishadha Charita",
+}
+
+
+def _matches_work_filter(work_name: str, work_category: str | None, work_filter: str) -> bool:
+    if work_filter == "all":
+        return True
+    if work_filter == "Pancha Mahakavyas":
+        return work_category == "classical_mahakavya" or work_name in _MAHAKAVYA_WORKS
+    return work_name == work_filter
+
+
 class HybridRetriever:
     """Phase 2 retrieval engine supporting TF-IDF, BM25, Dense, and Hybrid RRF."""
 
@@ -173,7 +190,7 @@ class HybridRetriever:
 
         signals: list[RankedStorySignal] = []
         for idx, story in enumerate(self.corpus.stories):
-            if work_filter != "all" and story.source_work != work_filter:
+            if not _matches_work_filter(story.source_work, None, work_filter):
                 continue
             signals.append(
                 RankedStorySignal(
@@ -260,7 +277,7 @@ class HybridRetriever:
         for idx, verse in enumerate(self.corpus.verses):
             if verse.verse_id in excluded:
                 continue
-            if work_filter != "all" and verse.work != work_filter:
+            if not _matches_work_filter(verse.work, verse.work_category, work_filter):
                 continue
             ranked.append(RetrievedVerse(verse=verse, score=round(final_scores[idx], 5)))
 
@@ -289,3 +306,4 @@ class HybridRetriever:
             )
         )
         return bm25_max >= 1.2 or tfidf_max >= 0.05
+

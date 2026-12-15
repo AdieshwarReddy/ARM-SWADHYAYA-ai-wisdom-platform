@@ -1,36 +1,26 @@
-# ADHI TATTVA — Dataset Card (Phase 1 Seed Corpus)
+# ADHI TATTVA — Dataset Card (Phase 3 Multi-Collection Corpus)
 
-**Dataset Version:** `0.1.0-phase1`  
+**Dataset Version:** `0.2.0-phase3`  
 **Last Verified:** 2026-12-15
 
-## 1. Composition
+## 1. Verified Corpus Composition
 
-| Collection | File | Record Count | Status |
-| --- | --- | --- | --- |
-| Bhagavad Gita (Seed) | `data/bhagavad_gita/gita_sample.jsonl` | 8 verses (Chapters 2, 6, 18) | `verified_public_domain` / `reviewed_phase1_seed` |
-| Valmiki Ramayana (Seed) | `data/ramayana/ramayana_sample.jsonl` | 4 verses (Ayodhya, Aranya, Kishkindha, Sundara Kandas) | `reviewed_phase1_seed` |
-| Authentic Story Episodes | `data/stories/stories_sample.jsonl` | 7 structured stories | `reviewed_phase1_seed` |
+| Collection | File | Verified Verses | Structural Catalog | Category |
+| --- | --- | ---: | --- | --- |
+| Bhagavad Gita | `data/bhagavad_gita/gita_sample.jsonl` | 11 | 18 Chapters / 700 traditional verses (`chapters_metadata.json`) | `scripture` |
+| Valmiki Ramayana | `data/ramayana/ramayana_sample.jsonl` | 7 (all 7 Kandas) | 7 Kandas with edition notes (`kandas_metadata.json`) | `itihasa` |
+| Mahabharata | `data/mahabharata/mahabharata_sample.jsonl` | 4 | 18 Parvas with Gita de-duplication (`parvas_metadata.json`) | `itihasa` |
+| Sanskrit Pancha Mahakavyas | `data/pancha_mahakavyas/mahakavyas_sample.jsonl` | 5 (all 5 works) | 5 Mahakavyas (`mahakavyas_metadata.json`) | `classical_mahakavya` |
+| Authentic Stories | `data/stories/stories_sample.jsonl` | 14 structured episodes | Linked to verified `supporting_verse_ids` across EN/TE/HI | Multi-work |
 
-## 2. Provenance & Separation of Layers
+## 2. Structural & Ethical Safeguards
 
-1. **Original Sanskrit (`sanskrit_devanagari`) & IAST (`transliteration_iast`):** Public Domain ancient root text. Preserved separately and never modified at inference time.
-2. **Public-Domain Historical Translations (`translations.en_public_domain`):**
-   - K. T. Telang (1882, *Sacred Books of the East*, Vol. 8) for Bhagavad Gita 2.47, 2.48, 2.62, 2.63, 6.5, 6.35.
-   - ADHI TATTVA literal English renderings from Public Domain Sanskrit for Bhagavad Gita 2.7, 18.63, and the 4 Ramayana verses.
-3. **Multilingual Meanings, Practical Guidance, and Story Narratives (`meanings`, `summary`, `practical_actions`, `reflection_question`):** Authored for ADHI TATTVA in English, Telugu (`తెలుగు`), and Hindi (`हिन्दी`) under `CC-BY-4.0`.
-4. **Cross-Reference Handling:** Bhagavad Gita records carry `parent_work_ref` pointing to `Mahabharata, Bhishma Parva` so future Phase 3 Mahabharata ingestion will link rather than duplicate verses.
+1. **Clear Distinction of Authority:** `work_category` strictly separates `scripture` and `itihasa` from `classical_mahakavya` (literary epics evaluated for *rasa*, *alankara*, and ethical reflection).
+2. **Bhagavad Gita–Mahabharata De-Duplication:** Bhagavad Gita records carry `parent_work_ref: "Mahabharata, Bhishma Parva"`. Both `ml/preprocessing/corpus_ingestor.py` and `corpus_validator.py` reject duplicate Gita verses during Mahabharata ingestion using normalized Sanskrit fingerprints.
+3. **Edition Transparency:** `kandas_metadata.json` and verse `edition_notes` explicitly document Baroda Critical Edition vs. Vulgate numbering variations and scholarly discussion around Bala/Uttara Kanda strata.
+4. **License-Enforced Ingestion (`parse_sarit_tei_xml`):** Rejects TEI-XML files lacking an explicit open license (`CC-BY`, `CC-BY-SA`, `Public Domain`, `CC0`) and labels unreviewed bulk extracts as `unverified_draft` so they cannot surface as verified citations until reviewed.
+5. **Future Expansion (`data/future_collections.json`):** Prepared manifest for Vedas, Upanishads, Brahma Sutras, Yoga Sutras, Ashtavakra Gita, Vivekachudamani, Telugu classics, and permission-gated Swadhyay teachings (`blocked_requires_explicit_license`).
 
-## 3. Automated Validation Rules (`corpus_validator.py`)
+## 3. Honest Coverage Limitation
 
-- JSON Schema & Pydantic v2 validation for every verse and story record.
-- Rejection of duplicate `verse_id`, `canonical_ref`, and `story_id`.
-- Detection of corrupt Unicode replacement characters (`\ufffd`).
-- Verification that every `supporting_verse_ids` entry in `stories_sample.jsonl` resolves to an existing verified verse.
-- Exclusion of any record marked `unverified_draft`.
-
-## 4. Known Phase 1 Limitations
-
-- This is a **seed corpus** (12 verses, 7 stories) designed to prove end-to-end schema integrity, retrieval, citation validation, and multilingual UI before Phase 3 full-corpus ingestion.
-- It does not yet cover all 700 Gita verses, full Valmiki Ramayana Kandas, Mahabharata Parvas, or Pancha Mahakavyas.
-- Telugu and Hindi explanations are project-authored seed texts and should undergo native scholarly review as the corpus scales.
-
+- The JSONL files currently hold **27 verified verses** and **14 verified stories** spanning all four major pillars and all 7 Ramayana Kandas / 5 Pancha Mahakavyas. Complete verse-by-verse bulk import (all 700 Gita verses, ~24,000 Ramayana verses, ~100,000 Mahabharata verses) is supported structurally and procedurally via `ml/preprocessing/corpus_ingestor.py` once verified open-license bulk sources are downloaded and reviewed.

@@ -1,0 +1,30 @@
+{
+  "work": "Mahabharata",
+  "work_category": "itihasa",
+  "total_parvas": 18,
+  "deduplication_policy": {
+    "bhagavad_gita_location": "Parva 6 (Bhishma Parva), Adhyayas 25-42",
+    "rule": "Bhagavad Gita verses are stored canonically in data/bhagavad_gita/ with parent_work_ref pointing to Mahabharata Bhishma Parva. Mahabharata ingestion skips duplicate BG verse IDs to avoid misleading duplicate records."
+  },
+  "parvas": [
+    {"parva_number": 1, "name": "Adi Parva", "focus": "Origins of the Kuru lineage, Pandavas and Kauravas, early rivalries"},
+    {"parva_number": 2, "name": "Sabha Parva", "focus": "Rajasuya, dice game, Draupadi's questioning of Dharma"},
+    {"parva_number": 3, "name": "Vana (Aranyaka) Parva", "focus": "Exile lessons, Yaksha Prashna, Nala-Damayanti, Draupadi-Yudhishthira dialogue"},
+    {"parva_number": 4, "name": "Virata Parva", "focus": "Final year incognito, humility and patience under disguise"},
+    {"parva_number": 5, "name": "Udyoga Parva", "focus": "Peace diplomacy, Vidura Niti, Krishna's peace mission"},
+    {"parva_number": 6, "name": "Bhishma Parva", "focus": "Includes Bhagavad Gita (linked, not duplicated); Bhishma's command"},
+    {"parva_number": 7, "name": "Drona Parva", "focus": "Escalation of war, Abhimanyu, grief and ethical strain"},
+    {"parva_number": 8, "name": "Karna Parva", "focus": "Karna's loyalty, pride, and tragic consequences"},
+    {"parva_number": 9, "name": "Shalya Parva", "focus": "Final phase of battle and fall of Duryodhana"},
+    {"parva_number": 10, "name": "Sauptika Parva", "focus": "Consequences of vengeful rage at night"},
+    {"parva_number": 11, "name": "Stri Parva", "focus": "Gandhari and women's grief over the cost of war"},
+    {"parva_number": 12, "name": "Shanti Parva", "focus": "Bhishma's discourse on Rajadharma, Apaddharma, and Mokshadharma"},
+    {"parva_number": 13, "name": "Anushasana Parva", "focus": "Bhishma's final ethical teachings on truth, ahimsa, charity, and duty"},
+    {"parva_number": 14, "name": "Ashvamedhika Parva", "focus": "Renewal of governance and Anugita"},
+    {"parva_number": 15, "name": "Ashramavasika Parva", "focus": "Elder generation's withdrawal and reconciliation"},
+    {"parva_number": 16, "name": "Mausala Parva", "focus": "Inevitable impermanence and end of Yadavas"},
+    {"parva_number": 17, "name": "Mahaprasthanika Parva", "focus": "The final journey and detachment"},
+    {"parva_number": 18, "name": "Svargarohana Parva", "focus": "Moral reckoning, endurance, and final perspective"}
+  ]
+}
+

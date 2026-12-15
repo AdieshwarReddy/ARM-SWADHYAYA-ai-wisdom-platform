@@ -11,10 +11,12 @@ from backend.app.validation.corpus_validator import load_and_validate_corpus
 def test_real_phase1_corpus_validates_cleanly() -> None:
     corpus = load_and_validate_corpus()
     assert corpus.report.is_valid, f"Unexpected errors: {corpus.report.errors}"
-    assert corpus.report.verse_count == 12
-    assert corpus.report.story_count == 7
+    assert corpus.report.verse_count == 27
+    assert corpus.report.story_count == 14
     assert corpus.get_verse("bg_02_047") is not None
     assert corpus.get_verse("vr_05_012_010") is not None
+    assert corpus.get_verse("mb_03_297_001") is not None
+    assert corpus.get_verse("km_kira_02_030") is not None
     assert corpus.validate_response_citations(
         "story_arjuna_despair_kurukshetra", ["bg_02_007", "bg_02_047"]
     )
