@@ -1,32 +1,49 @@
-"""Story-based grounded guidance orchestration engine (Phase 2 Hybrid RRF)."""
+"""Story-based grounded RAG guidance orchestration engine (Phase 4)."""
 
 from __future__ import annotations
 
 import time
-from typing import Literal
+from typing import Literal, Optional
 
-from backend.app.database.schemas import GuidanceResponse, RetrievalExplanation
+from backend.app.database.schemas import (
+    ConversationTurn,
+    GuidanceResponse,
+    RetrievalExplanation,
+)
+from backend.app.generation.context_builder import build_grounded_context
+from backend.app.generation.rag_generator import (
+    GroundedRAGGenerator,
+    build_extractive_narrative,
+)
 from backend.app.retrieval.hybrid_retriever import HybridRetriever
-from backend.app.retrieval.query_understanding import analyze_query
 from backend.app.security.safety_guard import screen_user_input
+from backend.app.stories.conversation_manager import enrich_followup_analysis
 from backend.app.validation.corpus_validator import VerifiedCorpus
+from backend.app.validation.response_validator import validate_generated_output
 
 
 class StoryGuidanceEngine:
-    """Executes safety screening, query understanding, hybrid RRF retrieval, and citation validation."""
+    """Executes safety screening, follow-up analysis, hybrid retrieval, RAG synthesis, and validation."""
 
-    def __init__(self, corpus: VerifiedCorpus, prefer_transformer: bool = False) -> None:
+    def __init__(
+        self,
+        corpus: VerifiedCorpus,
+        prefer_transformer: bool = False,
+        generator: Optional[GroundedRAGGenerator] = None,
+    ) -> None:
         self.corpus = corpus
         self.retriever = HybridRetriever(corpus, prefer_transformer=prefer_transformer)
+        self.generator = generator or GroundedRAGGenerator()
 
     def answer_problem(
         self,
         raw_query: str,
         language: Literal["en", "te", "hi"] = "en",
-        mode: Literal["detailed", "concise", "story_only"] = "detailed",
+        mode: Literal["detailed", "concise", "story_only", "research"] = "detailed",
         work_filter: str = "all",
+        conversation_history: Optional[list[ConversationTurn]] = None,
     ) -> GuidanceResponse:
-        """Run safety guard, query analysis, hybrid retrieval, cross-scripture check, and citation verification."""
+        """Run full RAG pipeline with strict post-generation citation & safety validation."""
         started = time.perf_counter()
         safety = screen_user_input(raw_query)
 
@@ -49,7 +66,9 @@ class StoryGuidanceEngine:
                 response_latency_ms=_elapsed_ms(started),
             )
 
-        analysis = analyze_query(safety.sanitized_query)
+        history = conversation_history or []
+        analysis, is_followup = enrich_followup_analysis(safety.sanitized_query, history)
+
         story_signals = self.retriever.retrieve_stories_with_signals(
             analysis=analysis,
             work_filter=work_filter,
@@ -64,6 +83,7 @@ class StoryGuidanceEngine:
                 language=language,
                 mode=mode,
                 detected_themes=analysis.detected_themes,
+                is_followup=is_followup,
                 requires_professional_note=safety.requires_professional_note,
                 response_latency_ms=_elapsed_ms(started),
             )
@@ -86,7 +106,6 @@ class StoryGuidanceEngine:
         )
         additional_verses = [item.verse for item in additional_candidates]
 
-        # Cross-scripture enrichment across Gita, Ramayana, Mahabharata, and Mahakavyas.
         cross_verses = []
         if work_filter == "all":
             candidate_works = [
@@ -121,11 +140,10 @@ class StoryGuidanceEngine:
             v.verse_id
             for v in [*supporting_verses, *additional_verses, *cross_verses]
         ]
-        citations_ok = self.corpus.validate_response_citations(
+        if not self.corpus.validate_response_citations(
             story_id=top_story.story.story_id,
             verse_ids=all_cited_ids,
-        )
-        if not citations_ok:
+        ):
             return GuidanceResponse(
                 status="no_match",
                 language=language,
@@ -133,6 +151,57 @@ class StoryGuidanceEngine:
                 detected_themes=analysis.detected_themes,
                 citations_verified=False,
                 response_latency_ms=_elapsed_ms(started),
+            )
+
+        effective_themes = analysis.detected_themes or top_story.story.themes[:2]
+        history_dicts = [
+            {"role": t.role, "content": t.content} for t in history[-4:]
+        ]
+        grounded_ctx = build_grounded_context(
+            user_query=safety.sanitized_query,
+            language=language,
+            mode=mode,
+            primary_story=top_story,
+            supporting_verses=supporting_verses,
+            additional_verses=additional_verses,
+            cross_scripture_verses=cross_verses,
+            conversation_history=history_dicts,
+        )
+        draft = self.generator.generate(
+            context=grounded_ctx,
+            language=language,
+            mode=mode,
+            detected_themes=effective_themes,
+            primary_story=top_story,
+            supporting_verses=supporting_verses,
+            is_followup=is_followup,
+        )
+
+        # Post-generation citation and safety validation; fall back safely if violated.
+        out_check = validate_generated_output(
+            generated_text=draft.narrative_text,
+            allowed_canonical_refs=grounded_ctx.allowed_refs,
+        )
+        final_text = draft.narrative_text
+        gen_mode = draft.generation_mode
+        used_fallback = draft.used_fallback
+        fallback_reason = draft.fallback_reason
+
+        if not out_check.passed:
+            final_text = build_extractive_narrative(
+                language=language,
+                mode=mode,
+                detected_themes=effective_themes,
+                primary_story=top_story,
+                supporting_verses=supporting_verses,
+                is_followup=is_followup,
+            )
+            gen_mode = "extractive_grounded"
+            used_fallback = True
+            fallback_reason = (
+                "post_gen_citation_guard"
+                if not out_check.citations_valid
+                else "post_gen_safety_guard"
             )
 
         explanation = RetrievalExplanation(
@@ -153,12 +222,18 @@ class StoryGuidanceEngine:
             status="ok",
             language=language,
             mode=mode,
-            detected_themes=analysis.detected_themes or top_story.story.themes[:2],
+            detected_themes=effective_themes,
             primary_story=top_story,
             supporting_verses=supporting_verses,
             additional_verses=additional_verses,
             cross_scripture_verses=cross_verses,
             explanation=explanation,
+            generated_synthesis=final_text,
+            generation_mode=gen_mode,  # type: ignore[arg-type]
+            used_fallback=used_fallback,
+            fallback_reason=fallback_reason,
+            safety_output_passed=out_check.passed,
+            is_followup=is_followup,
             requires_professional_note=safety.requires_professional_note,
             citations_verified=True,
             response_latency_ms=_elapsed_ms(started),

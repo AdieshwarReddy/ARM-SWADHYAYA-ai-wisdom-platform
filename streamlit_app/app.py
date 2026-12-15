@@ -25,7 +25,12 @@ from backend.app.core.i18n import (
     get_text,
     get_theme_label,
 )
-from backend.app.database.schemas import GuidanceResponse, StoryRecord, VerseRecord
+from backend.app.database.schemas import (
+    ConversationTurn,
+    GuidanceResponse,
+    StoryRecord,
+    VerseRecord,
+)
 from backend.app.database.session_store import PrivacySessionStore
 from backend.app.stories.story_engine import StoryGuidanceEngine
 from backend.app.validation.corpus_validator import (
@@ -210,6 +215,41 @@ def _render_verse_card(verse: VerseRecord, lang: str, compact: bool = False) -> 
     )
 
 
+def _format_markdown_export(response: GuidanceResponse, lang: str) -> str:
+    """Create a clean, citation-grounded Markdown export without private user queries."""
+    if not response.primary_story:
+        return ""
+    story = response.primary_story.story
+    lines = [
+        f"# ADHI TATTVA — {_localized(story.title, lang)}",
+        f"**Source:** {story.source_work} ({story.section})",
+        f"**Generation Mode:** {response.generation_mode}",
+        "",
+        "## Grounded Reflection",
+        response.generated_synthesis,
+        "",
+        "## Story Summary",
+        _localized(story.summary, lang),
+        "",
+    ]
+    for v in response.supporting_verses:
+        lines.extend(
+            [
+                f"### {v.canonical_ref}",
+                v.sanskrit_devanagari,
+                f"*{v.transliteration_iast}*",
+                f"- **Translation ({v.translator}):** {v.translations.en_public_domain}",
+                f"- **Meaning ({lang}):** {_localized(v.meanings, lang)}",
+                "",
+            ]
+        )
+    lines.append("## Practical Actions")
+    for act in getattr(story.practical_actions, lang, story.practical_actions.en):
+        lines.append(f"- {act}")
+    lines.extend(["", f"**Reflection Question:** {_localized(story.reflection_question, lang)}"])
+    return "\n".join(lines)
+
+
 def _render_guidance_response(
     response: GuidanceResponse, lang: str, store: PrivacySessionStore
 ) -> None:
@@ -231,6 +271,11 @@ def _render_guidance_response(
         st.warning(get_text(lang, "medical_note"))
 
     story = response.primary_story.story
+    gen_badge = (
+        get_text(lang, "gen_badge_extractive")
+        if response.generation_mode == "extractive_grounded"
+        else get_text(lang, "gen_badge_rag")
+    )
     theme_badges = " ".join(
         f"<span class='adhi-badge'>{get_theme_label(t, lang)}</span>"
         for t in response.detected_themes
@@ -239,7 +284,9 @@ def _render_guidance_response(
     if response.mode != "story_only":
         st.markdown(f"### {get_text(lang, 'sec_understanding')}")
         st.markdown(
-            f"<div class='adhi-card'>{theme_badges}<p style='margin-top:0.5rem;'>{_localized(story.situation, lang)}</p></div>",
+            f"<div class='adhi-card'>{theme_badges}"
+            f"<span class='adhi-badge'>{gen_badge}</span>"
+            f"<p style='margin-top:0.5rem;'>{response.generated_synthesis}</p></div>",
             unsafe_allow_html=True,
         )
 
@@ -257,14 +304,16 @@ def _render_guidance_response(
             _render_verse_card(
                 verse,
                 lang,
-                compact=(response.mode != "detailed" or idx > 0),
+                compact=(response.mode not in ("detailed", "research") or idx > 0),
             )
+            if response.mode == "research" and verse.edition_notes:
+                st.caption(f"Edition Notes: {verse.edition_notes}")
 
-    if response.mode == "detailed":
+    if response.mode in ("detailed", "research"):
         st.markdown(f"### {get_text(lang, 'sec_connection')}")
         st.write(_localized(story.modern_applications, lang))
 
-    if response.mode in ("detailed", "concise"):
+    if response.mode in ("detailed", "concise", "research"):
         st.markdown(f"### {get_text(lang, 'sec_actions')}")
         for action in getattr(story.practical_actions, lang, story.practical_actions.en):
             st.markdown(f"- {action}")
@@ -272,29 +321,30 @@ def _render_guidance_response(
         st.markdown(f"### {get_text(lang, 'sec_reflection')}")
         st.info(_localized(story.reflection_question, lang))
 
-    if response.mode == "detailed" and response.additional_verses:
+    if response.mode in ("detailed", "research") and response.additional_verses:
         with st.expander(get_text(lang, "sec_additional")):
             for extra_v in response.additional_verses:
                 _render_verse_card(extra_v, lang, compact=True)
 
-    if response.mode == "detailed" and response.cross_scripture_verses:
+    if response.mode in ("detailed", "research") and response.cross_scripture_verses:
         with st.expander(get_text(lang, "sec_cross_scripture")):
             for cross_v in response.cross_scripture_verses:
                 _render_verse_card(cross_v, lang, compact=True)
 
     if response.explanation is not None:
-        with st.expander(get_text(lang, "sec_explainability")):
+        with st.expander(get_text(lang, "sec_explainability"), expanded=(response.mode == "research")):
             exp = response.explanation
             st.markdown(
-                f"- **Detected Query Script/Language:** `{exp.detected_language}` | **Intent:** `{exp.intent}`\n"
+                f"- **Detected Query Script/Language:** `{exp.detected_language}` | **Intent:** `{exp.intent}` | **Follow-up:** `{response.is_followup}`\n"
                 f"- **Mentioned Characters:** `{', '.join(exp.mentioned_characters) if exp.mentioned_characters else 'None'}`\n"
                 f"- **Retrieval Strategy:** `{exp.retrieval_strategy}` | **Semantic Backend:** `{exp.semantic_backend}`\n"
                 f"- **Top Story Ranks:** BM25 `#{exp.bm25_rank}`, Semantic `#{exp.semantic_rank}`, TF-IDF `#{exp.tfidf_rank}`\n"
-                f"- **Theme Overlap:** `{exp.theme_overlap_count}` | **Character Matched:** `{exp.character_matched}` | **RRF Score:** `{exp.rrf_score}`"
+                f"- **Theme Overlap:** `{exp.theme_overlap_count}` | **Character Matched:** `{exp.character_matched}` | **RRF Score:** `{exp.rrf_score}`\n"
+                f"- **Generation Mode:** `{response.generation_mode}` (`used_fallback={response.used_fallback}`, `safety_passed={response.safety_output_passed}`)"
             )
 
-    # Save controls (privacy-aware)
-    col_save_story, col_save_verse = st.columns(2)
+    # Save & Export controls (privacy-aware)
+    col_save_story, col_save_verse, col_dl = st.columns(3)
     session = st.session_state["user_session"]
     with col_save_story:
         if st.button(get_text(lang, "save_story_btn"), key=f"save_st_{story.story_id}"):
@@ -308,6 +358,14 @@ def _render_guidance_response(
                     st.session_state["user_session"], primary_v.verse_id
                 )
                 st.success(get_text(lang, "saved_feedback"))
+    with col_dl:
+        st.download_button(
+            label=get_text(lang, "download_answer_btn"),
+            data=_format_markdown_export(response, lang),
+            file_name=f"adhi_tattva_{story.story_id}.md",
+            mime="text/markdown",
+            key=f"dl_{story.story_id}_{response.mode}",
+        )
 
     if not st.session_state["user_session"].consent_granted:
         st.caption(get_text(lang, "consent_needed_notice"))
@@ -350,12 +408,19 @@ def _render_ask_page(
             "detailed": get_text(lang, "mode_detailed"),
             "concise": get_text(lang, "mode_concise"),
             "story_only": get_text(lang, "mode_story_only"),
+            "research": get_text(lang, "mode_research"),
         }
         response_mode = st.selectbox(
             get_text(lang, "mode_label"),
             options=list(mode_options.keys()),
             format_func=lambda k: mode_options[k],
         )
+
+    session = st.session_state["user_session"]
+    if session.conversation_history:
+        with st.expander(f"{get_text(lang, 'followup_heading')} ({len(session.conversation_history)} turns)"):
+            for turn in session.conversation_history[-4:]:
+                st.markdown(f"**{turn.role.title()}:** {turn.content}")
 
     user_problem = st.text_area(
         get_text(lang, "problem_input_label"),
@@ -364,14 +429,48 @@ def _render_ask_page(
         height=120,
     )
 
-    if st.button(get_text(lang, "submit_btn"), type="primary"):
+    col_sub, col_clr = st.columns([3, 1])
+    with col_sub:
+        submitted = st.button(get_text(lang, "submit_btn"), type="primary", use_container_width=True)
+    with col_clr:
+        cleared = st.button(get_text(lang, "clear_chat_btn"), use_container_width=True)
+
+    if cleared:
+        st.session_state["user_session"] = store.clear_conversation(session)
+        st.session_state["last_response"] = None
+        st.rerun()
+
+    if submitted:
         resp = engine.answer_problem(
             raw_query=user_problem,
             language=lang,  # type: ignore[arg-type]
             mode=response_mode,  # type: ignore[arg-type]
             work_filter=work_filter,
+            conversation_history=session.conversation_history,
         )
         st.session_state["last_response"] = resp
+        if resp.status == "ok" and resp.primary_story is not None:
+            updated_sess = store.append_conversation_turn(
+                session,
+                ConversationTurn(
+                    role="user",
+                    content=user_problem.strip(),
+                    story_id=resp.primary_story.story.story_id,
+                    verse_ids=[v.verse_id for v in resp.supporting_verses],
+                    themes=resp.detected_themes,
+                ),
+            )
+            updated_sess = store.append_conversation_turn(
+                updated_sess,
+                ConversationTurn(
+                    role="assistant",
+                    content=resp.generated_synthesis,
+                    story_id=resp.primary_story.story.story_id,
+                    verse_ids=[v.verse_id for v in resp.supporting_verses],
+                    themes=resp.detected_themes,
+                ),
+            )
+            st.session_state["user_session"] = updated_sess
 
     if st.session_state.get("last_response") is not None:
         st.divider()

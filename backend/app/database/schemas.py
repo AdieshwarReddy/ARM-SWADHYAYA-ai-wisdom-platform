@@ -103,6 +103,16 @@ class ReflectionNote(BaseModel):
     note: str = Field(min_length=1, max_length=2000)
 
 
+class ConversationTurn(BaseModel):
+    """Single conversational turn held in volatile session state (or consented SQLite)."""
+
+    role: Literal["user", "assistant"]
+    content: str
+    story_id: Optional[str] = None
+    verse_ids: list[str] = Field(default_factory=list)
+    themes: list[str] = Field(default_factory=list)
+
+
 class UserSessionRecord(BaseModel):
     """Privacy-first anonymous session state."""
 
@@ -116,6 +126,7 @@ class UserSessionRecord(BaseModel):
     saved_verse_ids: list[str] = Field(default_factory=list)
     saved_story_ids: list[str] = Field(default_factory=list)
     reflections: list[ReflectionNote] = Field(default_factory=list)
+    conversation_history: list[ConversationTurn] = Field(default_factory=list)
     created_at: str
     retention_expires_at: Optional[str] = None
 
@@ -167,13 +178,19 @@ class GuidanceResponse(BaseModel):
 
     status: Literal["ok", "crisis_priority", "no_match", "invalid_input"]
     language: Literal["en", "te", "hi"]
-    mode: Literal["detailed", "concise", "story_only"]
+    mode: Literal["detailed", "concise", "story_only", "research"]
     detected_themes: list[str] = Field(default_factory=list)
     primary_story: Optional[RetrievedStory] = None
     supporting_verses: list[VerseRecord] = Field(default_factory=list)
     additional_verses: list[VerseRecord] = Field(default_factory=list)
     cross_scripture_verses: list[VerseRecord] = Field(default_factory=list)
     explanation: Optional[RetrievalExplanation] = None
+    generated_synthesis: str = ""
+    generation_mode: Literal["local_rag_llm", "extractive_grounded"] = "extractive_grounded"
+    used_fallback: bool = True
+    fallback_reason: Optional[str] = None
+    safety_output_passed: bool = True
+    is_followup: bool = False
     requires_professional_note: bool = False
     crisis_detected: bool = False
     error_key: Optional[str] = None

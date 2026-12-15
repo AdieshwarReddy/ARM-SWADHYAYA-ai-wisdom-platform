@@ -1,8 +1,8 @@
 # ADHI TATTVA — Project Status
 
 **Last Updated:** 2026-12-15  
-**Current Phase:** Phase 3 — Complete Knowledge Expansion (**Completed & Verified Locally**)  
-**Next Milestone:** Phase 4 — AI Answer Generation (Grounded RAG, Conversational Follow-Ups, Safety Validation, Extractive Fallback)
+**Current Phase:** Phase 4 — AI Answer Generation (**Completed & Verified Locally**)  
+**Next Milestone:** Phase 5 — Premium Application (All 20 Screens, Daily Wisdom, Character Explorer, Spiritual Journal, Learning Quizzes, Accessibility)
 
 ---
 
@@ -10,15 +10,12 @@
 
 - **Phase 1 — Foundation:** Modular architecture, licensing research, formal schemas, privacy-first sessions, safety guard, and Streamlit MVP.
 - **Phase 2 — Core Intelligence:** Script language detection, query understanding, Okapi BM25 with Indic subwords, dense semantic index (HF E5-Small / offline SVD-LSA), Hybrid RRF ranking, and 45-query EN/TE/HI benchmark.
-- **Phase 3 — Complete Knowledge Expansion:**
-  1. **Four-Collection Verified Corpus (27 verses, 14 stories):**
-     - Bhagavad Gita (11 verses + 18-chapter / 700-verse structural catalog)
-     - Valmiki Ramayana (7 verses spanning all 7 Kandas + Baroda CE/Vulgate edition notes)
-     - Mahabharata (4 verses covering Yaksha Prashna, Vidura Niti, Bhishma's teachings + 18-Parva catalog)
-     - Sanskrit Pancha Mahakavyas (5 verses covering *Raghuvamsha*, *Kumarasambhava*, *Kiratarjuniya*, *Shishupala Vadha*, *Naishadha Charita* + literary metadata)
-  2. **Future Expansion Manifest (`data/future_collections.json`):** Plugin-ready catalog for Vedas, Upanishads, Brahma Sutras, Yoga Sutras, Telugu classics, and permission-gated Swadhyay teachings.
-  3. **SARIT TEI-XML & Bulk Ingestion Pipeline (`ml/preprocessing/corpus_ingestor.py`):** Open-license enforcement in `<teiHeader>` + `unverified_draft` gating + Gita-in-Mahabharata fingerprint deduplication.
-  4. **Cross-Scripture Search & Streamlit Library Upgrade:** Filter by any of the 4 collections, view full structural catalogs, and clearly distinguish `Classical Mahakavya Literature` from `Scripture / Itihasa`.
+- **Phase 3 — Complete Knowledge Expansion:** 4-collection verified corpus (27 verses across Bhagavad Gita, 7-Kanda Ramayana, Mahabharata, and 5 Pancha Mahakavyas; 14 structured stories), structural catalogs (18 Gita chapters / 700 verses, 7 Kandas, 18 Parvas, 5 Mahakavyas), SARIT TEI-XML license-gated ingestor, and Mahabharata–Gita deduplication.
+- **Phase 4 — AI Answer Generation:**
+  1. **Grounded RAG Context Builder (`backend/app/generation/context_builder.py`):** Builds provenance-tagged contexts from verified records with untrusted-input isolation.
+  2. **Pluggable Local Generator & Extractive Fallback (`backend/app/generation/rag_generator.py`):** Loopback-only local LLM support with guaranteed `extractive_grounded` fallback (`used_fallback=True` when offline/unconfigured).
+  3. **Post-Generation Citation & Safety Guard (`backend/app/validation/response_validator.py`):** Rejects hallucinated references and unsafe divine/medical/miracle claims, automatically falling back to verified extractive output.
+  4. **Multi-Turn Follow-Ups & Research Mode (`backend/app/stories/conversation_manager.py`, `streamlit_app/app.py`):** Enriches follow-up queries in EN/TE/HI, adds `research` mode, session turn display, Markdown export (`.md`), and `Clear Conversation`.
 
 ---
 
@@ -26,21 +23,21 @@
 
 | Check | Command | Observed Result |
 | --- | --- | --- |
-| Full Pytest Suite (Phases 1–3) | `python -m pytest -v` | **`21 passed` in 13.20s** (schema validation, deduplication, TEI license check, cross-collection filters, multilingual retrieval, privacy isolation, Streamlit UI) |
-| Benchmark on Expanded 27-Verse / 14-Story Corpus | `python evaluation/evaluate_retrieval.py` | **45 queries**: `hybrid_rrf` achieved **0.8889 Story R@1**, **0.9556 Story R@3**, **0.9267 Story MRR**, **0.6667 Verse R@1**, **0.7607 Verse MRR** (outperforming `tfidf` 0.8667, `bm25` 0.8444, `dense` 0.8667) |
-| Live HTTP Server Probe | `python run_app.py --server.port 8514` | `HEALTH: 200 ok` |
+| Full Pytest Suite (Phases 1–4) | `python -m pytest -v` | **`25 passed` in 18.13s** |
+| Phase 4 Generation & Safety Eval | `python evaluation/evaluate_phase4_generation.py` | `citation_validity_rate=1.0`, `unsupported_claim_rate=0.0`, `crisis_safety_pass_rate=1.0`, `adversarial_hallucination_blocked=true`, `adversarial_unsafe_claim_blocked=true`, `followup_continuity_passed=true`, `mean_latency_ms=34.22` |
+| Live HTTP Server Probe | `python run_app.py --server.port 8515` | `HEALTH: 200 ok` |
 
 ---
 
 ## 3. Known Limitations & Cost Register
 
-- **Representative Seed Depth vs Full Text Volume:** Structural catalogs cover all 18 Gita chapters (700-verse map), 7 Ramayana Kandas, 18 Mahabharata Parvas, and 5 Pancha Mahakavyas, while verified JSONL records currently contain **27 verses** and **14 stories** pending bulk verified PD imports via `corpus_ingestor.py`.
-- **Offline Dense Mode:** Runs `tfidf_svd_lsa` offline unless `intfloat/multilingual-e5-small` is cached via `scripts/precompute_embeddings.py`.
+- **Active Generation Mode in Offline Sandbox:** Defaults to `extractive_grounded` (`no_local_llm_configured`) until a local loopback LLM (e.g., Ollama on `http://127.0.0.1:11434/v1/chat/completions`) is running and set via `LOCAL_LLM_ENDPOINT`.
+- **Corpus Depth:** 27 verified verses and 14 stories pending bulk verified public-domain imports via `corpus_ingestor.py`.
 - **Cost Expenditure:** **₹0** (`COST_REGISTER.md`).
 
 ---
 
-## 4. Next Milestone (Phase 4 — AI Answer Generation)
+## 4. Next Milestone (Phase 5 — Premium Application)
 
-1. Implement grounded RAG synthesis (with pluggable free/local open-weight LLM adapter + guaranteed `extractive_grounded` fallback when generative inference is unavailable).
-2. Add multi-turn conversational follow-up memory (ephemeral/consented) and strict post-generation citation & safety validation.
+1. Expand Streamlit UI toward the complete screen architecture: **Daily Shloka / Daily Story**, **Character Explorer**, **Spiritual Journal**, **Learning & Quizzes**, and **Settings / Offline Export**.
+2. Polish responsive layout across mobile/tablet/desktop widths, accessibility controls, and light/dark visual polish.

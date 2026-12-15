@@ -20,3 +20,4 @@
 
 1. Write a small sample SARIT TEI-XML file with a `<licence>CC-BY-4.0</licence>` header and run `parse_sarit_tei_xml` in Python to inspect the generated `unverified_draft` records.
 2. Add a verse from Mahabharata Shanti Parva to `data/mahabharata/mahabharata_sample.jsonl` and confirm `python -m pytest -v` passes schema and deduplication checks.
+

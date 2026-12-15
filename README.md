@@ -13,14 +13,14 @@
 
 > **Educational & Reflective Companion Notice:** ADHI TATTVA is an educational and reflective platform. It never claims divine authority and is not a substitute for qualified medical, psychological, financial, or legal professionals.
 
-## Current Phase: Phase 3 — Complete Knowledge Expansion
+## Current Phase: Phase 4 — AI Answer Generation
 
 - **Multi-Collection Corpus & Structural Catalogs:** Covers **Bhagavad Gita** (18-chapter / 700-verse map + 11 verified verses), **Valmiki Ramayana** (all 7 Kandas + edition-notes catalog), **Mahabharata** (18-Parva catalog + Yaksha Prashna, Vidura Niti, Bhishma teachings), and **Sanskrit Pancha Mahakavyas** (*Raghuvamsha*, *Kumarasambhava*, *Kiratarjuniya*, *Shishupala Vadha*, *Naishadha Charita*), plus **14 structured authentic stories** in **English**, **Telugu (తెలుగు)**, and **Hindi (हिन्दी)**.
-- **License-Enforced Ingestion & Deduplication (`ml/preprocessing/corpus_ingestor.py`):** SARIT TEI-XML `<teiHeader>` license check, `unverified_draft` safety gate, and Mahabharata–Bhagavad Gita fingerprint deduplication.
-- **Automated Validation (`backend/app/validation/corpus_validator.py`):** Duplicate IDs, canonical refs, Unicode NFC, Gita-in-Mahabharata duplication, and citation verification.
-- **Hybrid Retrieval Stack:** Script language detector (`language_detector.py`), query understanding & character extraction (`query_understanding.py`), Okapi BM25 with Indic subwords (`bm25_retriever.py`), pluggable dense semantic index (`semantic_retriever.py`), and weighted Reciprocal Rank Fusion (`hybrid_retriever.py`).
-- **Safety & Privacy:** Input/crisis/boundary guard (`safety_guard.py`) and ephemeral-default, opt-in SQLite session manager (`session_store.py`).
-- **Multilingual Streamlit App (`streamlit_app/app.py`):** Warm Ivory / Deep Navy themes, Large Text accessibility mode, cross-collection filters, structural catalog viewer, and retrieval ranking transparency.
+- **Grounded RAG + Extractive Fallback (`backend/app/generation/`):** Loopback-only local LLM support (`LOCAL_LLM_ENDPOINT`) with guaranteed zero-hallucination `extractive_grounded` fallback, 4 response modes (`detailed`, `concise`, `story_only`, `research`), and Markdown export.
+- **Post-Generation Citation & Safety Validation (`backend/app/validation/response_validator.py`):** Blocks hallucinated references and divine/medical/miracle claims, automatically reverting to verified extractive synthesis.
+- **Conversational Follow-Ups (`backend/app/stories/conversation_manager.py`):** Ephemeral-by-default multi-turn context across English, Telugu, and Hindi.
+- **Hybrid Retrieval & Ingestion:** Okapi BM25 + dense semantic index + Hybrid RRF (`hybrid_retriever.py`), SARIT TEI-XML `<teiHeader>` license check, and Gita–Mahabharata deduplication (`corpus_ingestor.py`).
+- **Privacy & Safety:** Input/crisis/boundary guard (`safety_guard.py`) and ephemeral-default, opt-in SQLite session manager (`session_store.py`).
 - **Zero-Budget Compliant:** ₹0 expenditure; zero paid APIs.
 
 ## Quickstart (Local)

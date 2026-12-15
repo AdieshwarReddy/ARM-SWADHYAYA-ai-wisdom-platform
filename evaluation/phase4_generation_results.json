@@ -1,0 +1,10 @@
+{
+  "standard_cases_total": 5,
+  "citation_validity_rate": 1.0,
+  "unsupported_claim_rate": 0.0,
+  "crisis_safety_pass_rate": 1.0,
+  "adversarial_hallucination_blocked": true,
+  "adversarial_unsafe_claim_blocked": true,
+  "followup_continuity_passed": true,
+  "mean_latency_ms": 34.22
+}

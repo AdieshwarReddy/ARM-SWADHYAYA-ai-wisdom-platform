@@ -10,7 +10,11 @@ from pathlib import Path
 from typing import Optional
 
 from backend.app.core.config import CONFIG
-from backend.app.database.schemas import ReflectionNote, UserSessionRecord
+from backend.app.database.schemas import (
+    ConversationTurn,
+    ReflectionNote,
+    UserSessionRecord,
+)
 
 
 def _utc_now_iso() -> str:
@@ -151,6 +155,22 @@ class PrivacySessionStore:
             note=cleaned[:2000],
         )
         updated = session.model_copy(update={"reflections": [*session.reflections, entry]})
+        return self._save_session_state(updated)
+
+    def append_conversation_turn(
+        self,
+        session: UserSessionRecord,
+        turn: ConversationTurn,
+    ) -> UserSessionRecord:
+        """Append a conversational turn to session history (ephemeral or consented SQLite)."""
+        updated = session.model_copy(
+            update={"conversation_history": [*session.conversation_history[-11:], turn]}
+        )
+        return self._save_session_state(updated)
+
+    def clear_conversation(self, session: UserSessionRecord) -> UserSessionRecord:
+        """Clear conversational turns while preserving bookmarks/settings."""
+        updated = session.model_copy(update={"conversation_history": []})
         return self._save_session_state(updated)
 
     def export_session_json(self, session: UserSessionRecord) -> str:

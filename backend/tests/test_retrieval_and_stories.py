@@ -75,7 +75,8 @@ def test_streamlit_app_renders_and_processes_user_query() -> None:
     at.text_area[0].set_value(
         "I am afraid of failing my upcoming interview and keep comparing myself to peers."
     )
-    at.button[-1].click()
+    submit_btn = next(b for b in at.button if "Guidance" in b.label)
+    submit_btn.click()
     at.run(timeout=15)
     assert not at.exception
 
