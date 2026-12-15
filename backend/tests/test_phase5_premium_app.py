@@ -126,4 +126,6 @@ def test_warm_ivory_light_mode_enforces_psychological_palette_and_contrast() -> 
     assert "#142B4D" in rendered_html
     assert "#C8611A" in rendered_html
     assert "#EDE6D8" in rendered_html
+    assert "stMainMenuPopover" in rendered_html
+    assert "color-scheme: light" in rendered_html
 

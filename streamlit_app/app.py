@@ -93,6 +93,7 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
     """Inject brand palette grounded in color psychology (Trust Blue, Calm Ivory, Clarity Gold, Warm Saffron, Peaceful Sage)."""
     base_font = "19px" if large_text else "16px"
     shloka_font = "1.35rem" if large_text else "1.18rem"
+    color_scheme = "dark" if theme_mode == "dark" else "light"
 
     if theme_mode == "dark":
         bg = "#0B172A"
@@ -142,6 +143,9 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
     st.markdown(
         f"""
         <style>
+        :root {{
+            color-scheme: {color_scheme};
+        }}
         html, body, [class*="css"] {{
             font-family: 'Segoe UI', 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif;
             font-size: {base_font};
@@ -155,6 +159,56 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
         [data-testid="stHeader"] {{
             background-color: {bg} !important;
             color: {text_main} !important;
+        }}
+        [data-testid="stToolbar"],
+        [data-testid="stMainMenu"] button {{
+            color: {text_main} !important;
+        }}
+        [data-testid="stMainMenu"] svg {{
+            fill: {text_main} !important;
+            color: {text_main} !important;
+        }}
+        /* Portal popovers, main menu (Rerun/Settings/Clear cache), and dialogs */
+        [data-testid="stMainMenuPopover"],
+        [data-testid="stMainMenuPopover"] > div,
+        [data-testid="stMainMenuList"],
+        [data-testid="stMainMenuList"] ul,
+        [data-baseweb="menu"],
+        [data-baseweb="menu"] ul,
+        [data-baseweb="popover"],
+        [data-baseweb="popover"] > div,
+        [role="menu"],
+        [role="listbox"],
+        [role="dialog"],
+        [data-testid="stDialog"] {{
+            background-color: {card_bg} !important;
+            color: {text_main} !important;
+            border-color: {border} !important;
+        }}
+        [data-testid="stMainMenuList"] li,
+        [data-testid="stMainMenuList"] li *,
+        [data-testid="stMainMenuPopover"] span,
+        [data-testid="stMainMenuPopover"] div,
+        [role="menuitem"],
+        [role="menuitem"] *,
+        [role="dialog"] label,
+        [role="dialog"] p,
+        [role="dialog"] span,
+        [role="dialog"] h1,
+        [role="dialog"] h2,
+        [role="dialog"] h3 {{
+            color: {text_main} !important;
+        }}
+        [data-testid="stMainMenuList"] li:hover,
+        [role="menuitem"]:hover {{
+            background-color: {btn_sec_hover_bg} !important;
+        }}
+        [data-testid="stMainMenuList"] li:hover *,
+        [role="menuitem"]:hover * {{
+            color: {accent_trust} !important;
+        }}
+        [data-testid="stMainMenuDivider"] {{
+            background-color: {border} !important;
         }}
         [data-testid="stSidebar"], [data-testid="stSidebar"] > div {{
             background-color: {sidebar_bg} !important;
