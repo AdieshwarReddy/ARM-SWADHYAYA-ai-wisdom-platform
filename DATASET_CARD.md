@@ -33,3 +33,4 @@
 - This is a **seed corpus** (12 verses, 7 stories) designed to prove end-to-end schema integrity, retrieval, citation validation, and multilingual UI before Phase 3 full-corpus ingestion.
 - It does not yet cover all 700 Gita verses, full Valmiki Ramayana Kandas, Mahabharata Parvas, or Pancha Mahakavyas.
 - Telugu and Hindi explanations are project-authored seed texts and should undergo native scholarly review as the corpus scales.
+

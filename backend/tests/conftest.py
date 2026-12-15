@@ -12,3 +12,4 @@ if str(PROJECT_ROOT) not in sys.path:
 from backend.app.core.env_isolation import isolate_foreign_venvs
 
 isolate_foreign_venvs(PROJECT_ROOT)
+

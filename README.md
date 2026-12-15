@@ -13,16 +13,16 @@
 
 > **Educational & Reflective Companion Notice:** ADHI TATTVA is an educational and reflective platform. It never claims divine authority and is not a substitute for qualified medical, psychological, financial, or legal professionals.
 
-## Current Phase: Phase 1 — Foundation
+## Current Phase: Phase 2 — Core Intelligence
 
-- Verified Phase 1 seed corpus: **8 Bhagavad Gita** verses and **4 Valmiki Ramayana** verses with **7 structured authentic stories**, separated into original Sanskrit, IAST transliteration, public-domain / literal English translations, and project-authored meanings in **English**, **Telugu (తెలుగు)**, and **Hindi (हिन्दी)**.
+- Verified seed corpus: **8 Bhagavad Gita** verses and **4 Valmiki Ramayana** verses with **7 structured authentic stories**, separated into original Sanskrit, IAST transliteration, public-domain / literal English translations, and project-authored meanings in **English**, **Telugu (తెలుగు)**, and **Hindi (हिन्दी)**.
 - Formal JSON & Pydantic v2 schemas for scriptures, stories, and privacy-first anonymous sessions.
 - Source license registry (`data/sources.json`) and legal/licensing research (`docs/LICENSING_RESEARCH.md`).
 - Automated corpus integrity and citation validation (`backend/app/validation/corpus_validator.py`).
-- Multi-label problem-theme classifier + TF-IDF character/word retriever (`backend/app/retrieval/phase1_retriever.py`).
-- Safety guard for input sanitization, prompt-injection resistance, and crisis-support prioritization (`backend/app/security/safety_guard.py`).
-- Privacy-first session manager: ephemeral by default with explicit opt-in SQLite storage, strict session isolation, JSON export, and permanent delete (`backend/app/database/session_store.py`).
-- Multilingual Streamlit application (`streamlit_app/app.py`) with Warm Ivory (light) and Deep Navy (dark) themes and Large Text accessibility mode.
+- **Phase 2 Hybrid Retrieval Stack:** Script language detector (`language_detector.py`), query understanding & character extraction (`query_understanding.py`), Okapi BM25 with Indic subwords (`bm25_retriever.py`), pluggable dense semantic index (`semantic_retriever.py`), and weighted Reciprocal Rank Fusion (`hybrid_retriever.py`).
+- **Benchmark Verified (`evaluation/evaluate_retrieval.py`):** Across 45 EN/TE/HI queries, `hybrid_rrf` achieves **0.9333 Story R@1**, **0.9481 Story MRR**, and **0.7907 Verse MRR** (vs. `0.8889` / `0.9285` / `0.7341` TF-IDF baseline).
+- Safety guard (`backend/app/security/safety_guard.py`) and privacy-first session manager (`backend/app/database/session_store.py`).
+- Multilingual Streamlit application (`streamlit_app/app.py`) with Warm Ivory (light) and Deep Navy (dark) themes, Large Text accessibility mode, cross-scripture perspective, and retrieval ranking transparency.
 - **Zero-Budget Compliant:** ₹0 expenditure; zero paid APIs.
 
 ## Quickstart (Local)
@@ -47,3 +47,4 @@ python -m streamlit run streamlit_app/app.py
 ## License
 
 Application source code is licensed under the [MIT License](LICENSE). Scriptural texts and historical translations retain their respective Public Domain status or documented source licenses in `data/sources.json`.
+

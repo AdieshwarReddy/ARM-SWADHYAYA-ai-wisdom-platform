@@ -146,8 +146,24 @@ class RetrievedVerse(BaseModel):
     score: float
 
 
+class RetrievalExplanation(BaseModel):
+    """Transparent breakdown of why a story and verses were selected."""
+
+    detected_language: str = "en"
+    intent: str = "life_problem_guidance"
+    mentioned_characters: list[str] = Field(default_factory=list)
+    retrieval_strategy: str = "hybrid_rrf"
+    semantic_backend: str = "tfidf_svd_lsa"
+    bm25_rank: Optional[int] = None
+    semantic_rank: Optional[int] = None
+    tfidf_rank: Optional[int] = None
+    theme_overlap_count: int = 0
+    character_matched: bool = False
+    rrf_score: float = 0.0
+
+
 class GuidanceResponse(BaseModel):
-    """Grounded, citation-validated Phase 1 guidance payload."""
+    """Grounded, citation-validated guidance payload."""
 
     status: Literal["ok", "crisis_priority", "no_match", "invalid_input"]
     language: Literal["en", "te", "hi"]
@@ -156,6 +172,8 @@ class GuidanceResponse(BaseModel):
     primary_story: Optional[RetrievedStory] = None
     supporting_verses: list[VerseRecord] = Field(default_factory=list)
     additional_verses: list[VerseRecord] = Field(default_factory=list)
+    cross_scripture_verses: list[VerseRecord] = Field(default_factory=list)
+    explanation: Optional[RetrievalExplanation] = None
     requires_professional_note: bool = False
     crisis_detected: bool = False
     error_key: Optional[str] = None

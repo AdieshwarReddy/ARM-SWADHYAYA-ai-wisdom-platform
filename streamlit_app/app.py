@@ -271,6 +271,22 @@ def _render_guidance_response(
             for extra_v in response.additional_verses:
                 _render_verse_card(extra_v, lang, compact=True)
 
+    if response.mode == "detailed" and response.cross_scripture_verses:
+        with st.expander(get_text(lang, "sec_cross_scripture")):
+            for cross_v in response.cross_scripture_verses:
+                _render_verse_card(cross_v, lang, compact=True)
+
+    if response.explanation is not None:
+        with st.expander(get_text(lang, "sec_explainability")):
+            exp = response.explanation
+            st.markdown(
+                f"- **Detected Query Script/Language:** `{exp.detected_language}` | **Intent:** `{exp.intent}`\n"
+                f"- **Mentioned Characters:** `{', '.join(exp.mentioned_characters) if exp.mentioned_characters else 'None'}`\n"
+                f"- **Retrieval Strategy:** `{exp.retrieval_strategy}` | **Semantic Backend:** `{exp.semantic_backend}`\n"
+                f"- **Top Story Ranks:** BM25 `#{exp.bm25_rank}`, Semantic `#{exp.semantic_rank}`, TF-IDF `#{exp.tfidf_rank}`\n"
+                f"- **Theme Overlap:** `{exp.theme_overlap_count}` | **Character Matched:** `{exp.character_matched}` | **RRF Score:** `{exp.rrf_score}`"
+            )
+
     # Save controls (privacy-aware)
     col_save_story, col_save_verse = st.columns(2)
     session = st.session_state["user_session"]
@@ -370,15 +386,27 @@ def _render_library_page(corpus: VerifiedCorpus, lang: str) -> None:
 def _render_story_explorer_page(corpus: VerifiedCorpus, lang: str) -> None:
     st.subheader(get_text(lang, "story_explorer_heading"))
     available_themes = sorted({t for s in corpus.stories for t in s.themes})
-    theme_choice = st.selectbox(
-        get_text(lang, "filter_theme"),
-        options=["all", *available_themes],
-        format_func=lambda t: get_text(lang, "all_themes")
-        if t == "all"
-        else get_theme_label(t, lang),
-    )
+    available_chars = sorted({c for s in corpus.stories for c in s.characters})
+    col_t, col_c = st.columns(2)
+    with col_t:
+        theme_choice = st.selectbox(
+            get_text(lang, "filter_theme"),
+            options=["all", *available_themes],
+            format_func=lambda t: get_text(lang, "all_themes")
+            if t == "all"
+            else get_theme_label(t, lang),
+        )
+    with col_c:
+        char_choice = st.selectbox(
+            get_text(lang, "filter_character"),
+            options=["all", *available_chars],
+            format_func=lambda c: get_text(lang, "all_characters") if c == "all" else c,
+        )
     stories: list[StoryRecord] = [
-        s for s in corpus.stories if theme_choice == "all" or theme_choice in s.themes
+        s
+        for s in corpus.stories
+        if (theme_choice == "all" or theme_choice in s.themes)
+        and (char_choice == "all" or char_choice in s.characters)
     ]
     for story in stories:
         with st.expander(f"{_localized(story.title, lang)} ({story.source_work})"):

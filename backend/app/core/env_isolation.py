@@ -30,3 +30,4 @@ def isolate_foreign_venvs(project_root: Path) -> None:
             continue
         cleaned.append(entry)
     sys.path[:] = cleaned
+

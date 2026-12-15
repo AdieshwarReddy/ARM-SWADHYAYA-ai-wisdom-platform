@@ -254,6 +254,10 @@ UI_STRINGS: dict[str, dict[str, Any]] = {
         "source_label_authored": "ADHI TATTVA Reviewed Meaning / Narrative (CC-BY-4.0)",
         "verification_badge": "Verification Status",
         "license_badge": "License",
+        "sec_cross_scripture": "Cross-Scripture Perspective",
+        "sec_explainability": "Retrieval & Ranking Transparency (Phase 2 Hybrid RRF)",
+        "filter_character": "Filter by Character",
+        "all_characters": "All Characters",
     },
     "te": {
         "brand_title": "ADHI TATTVA • ఆది తత్త్వం",
@@ -323,6 +327,10 @@ UI_STRINGS: dict[str, dict[str, Any]] = {
         "source_label_authored": "ADHI TATTVA సమీక్షించిన తెలుగు అర్థం / కథనం (CC-BY-4.0)",
         "verification_badge": "ధృవీకరణ స్థితి",
         "license_badge": "లైసెన్స్",
+        "sec_cross_scripture": "సమన్వయ గ్రంథ దృక్కోణం (Cross-Scripture)",
+        "sec_explainability": "శోధన మరియు ర్యాంకింగ్ పారదర్శకత (Hybrid RRF)",
+        "filter_character": "పాత్ర ద్వారా వడపోత",
+        "all_characters": "అన్ని పాత్రలు",
     },
     "hi": {
         "brand_title": "ADHI TATTVA • अधि तत्त्व",
@@ -392,6 +400,10 @@ UI_STRINGS: dict[str, dict[str, Any]] = {
         "source_label_authored": "ADHI TATTVA समीक्षित हिन्दी अर्थ / विवरण (CC-BY-4.0)",
         "verification_badge": "सत्यापन स्थिति",
         "license_badge": "लाइसेंस",
+        "sec_cross_scripture": "अन्य शास्त्र से पूरक दृष्टिकोण (Cross-Scripture)",
+        "sec_explainability": "खोज और रैंकिंग पारदर्शिता (Hybrid RRF)",
+        "filter_character": "पात्र द्वारा चुनें",
+        "all_characters": "सभी पात्र",
     },
 }
 

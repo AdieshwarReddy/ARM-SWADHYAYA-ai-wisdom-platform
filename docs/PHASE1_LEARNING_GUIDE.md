@@ -22,3 +22,4 @@ This guide helps you independently understand, modify, and explain everything bu
 2. Link it to a new or existing story in `data/stories/stories_sample.jsonl`.
 3. Run `python -m pytest -v` to confirm your addition passes schema, Unicode, and citation validation.
 4. Experiment with weighting (`0.45 * tfidf_score + theme_bonus`) in `phase1_retriever.py` and observe how rankings change for ambiguous queries.
+
