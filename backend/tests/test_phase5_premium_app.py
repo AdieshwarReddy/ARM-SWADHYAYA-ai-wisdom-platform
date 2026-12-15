@@ -34,8 +34,8 @@ def test_daily_wisdom_and_offline_bundle() -> None:
     assert "ADHI TATTVA" in card
 
     offline = json.loads(build_offline_corpus_bundle(corpus))
-    assert len(offline["verses"]) == 47
-    assert len(offline["stories"]) == 19
+    assert len(offline["verses"]) == 49
+    assert len(offline["stories"]) == 21
 
 
 def test_character_explorer_and_learning_modules() -> None:
@@ -61,7 +61,7 @@ def test_character_explorer_and_learning_modules() -> None:
 
     all_cards = build_flashcards(corpus, track="all")
     phil_cards = build_flashcards(corpus, track="philosophical")
-    assert len(all_cards) == 47
+    assert len(all_cards) == 49
     assert 1 <= len(phil_cards) < len(all_cards)
 
     for lang in ("en", "te", "hi"):

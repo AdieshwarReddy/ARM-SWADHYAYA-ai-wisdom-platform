@@ -519,6 +519,52 @@ _GROUPS: list[dict] = [
             "कर्ण ने पूरी पृथ्वी या स्वर्ण के लिए भी असत्य न बोलने की बात महाभारत के किस श्लोक में कही है?",
         ],
     },
+    {
+        "group_id": "grp_spiritual_confusion_bhakti",
+        "themes": ["spiritual_confusion", "lack_of_purpose", "karma_dharma", "loneliness", "anxiety_overthinking"],
+        "pos_story": "story_spiritual_clarity_bhakti_karma_jnana",
+        "pos_verses": ["bg_09_026", "bg_07_016", "bg_09_022", "bg_12_013"],
+        "hard_neg_stories": ["story_arjuna_despair_kurukshetra", "story_yaksha_prashna_yudhishthira"],
+        "hard_neg_verses": ["bg_02_047", "mb_03_313_117"],
+        "en": [
+            "I feel spiritually confused about Bhakti, Karma, and Moksha and guilty that I lack time for elaborate rituals.",
+            "What does Bhagavad Gita 9.26 teach about offering simple devotion like a leaf or water with a sincere heart?",
+            "How can I connect Dharma and Karma to daily life when I feel lost spiritually?",
+        ],
+        "te": [
+            "భక్తి, కర్మ, మోక్షం గురించి నాకు ఆధ్యాత్మిక సందేహంగా ఉంది—పెద్ద పూజలు చేసే సమయం లేకపోతే ఎలా ప్రారంభించాలి?",
+            "పత్రం పుష్పం ఫలం తోయం (9.26) ద్వారా నిష్కళంకమైన మనస్సుతో చేసే సరళ భక్తి గురించి భగవద్గీత ఏమి చెబుతుంది?",
+            "ఆధ్యాత్మికంగా దిశ కోల్పోయినట్లు అనిపించినప్పుడు దైనందిన జీవితంలో ధర్మాన్ని ఎలా ఆచరించాలి?",
+        ],
+        "hi": [
+            "भक्ति, कर्म और मोक्ष को लेकर मेरे मन में आध्यात्मिक उलझन है—बड़े कर्मकांड के बिना सरल साधना कैसे करूँ?",
+            "गीता 9.26 में पत्र, फूल, फल या जल के सरल और निश्छल समर्पण के बारे में क्या बताया गया है?",
+            "जब जीवन में आध्यात्मिक दिशा की कमी लगे, तो दैनिक जीवन में धर्म और कर्म को कैसे जोड़ें?",
+        ],
+    },
+    {
+        "group_id": "grp_greed_jealousy_restraint",
+        "themes": ["greed", "jealousy", "anger", "attachment", "financial_difficulties"],
+        "pos_story": "story_kama_krodha_lobha_restraint",
+        "pos_verses": ["bg_16_021", "bg_05_018", "bg_02_062"],
+        "hard_neg_stories": ["story_krodha_chain_gita", "story_shishupala_patience_boundaries"],
+        "hard_neg_verses": ["bg_02_063", "km_shis_01_001"],
+        "en": [
+            "Everyone around me seems richer and more successful—how do I overcome greed and jealousy without bitterness?",
+            "What are the three self-destructive gates (kama, krodha, lobha) warned against in Bhagavad Gita 16.21?",
+            "Why does craving more status leave me anxious and envious, and what wisdom breaks that cycle?",
+        ],
+        "te": [
+            "నా చుట్టూ ఉన్నవారందరూ ఎక్కువ సంపాదిస్తున్నారని ఈర్ష్య మరియు తీరని లోభంతో మనస్సు అశాంతిగా ఉంది—దీనిని ఎలా జయించాలి?",
+            "భగవద్గీత 16.21లో హెచ్చరించిన కామ, క్రోధ, లోభాలు అనే మూడు నాశన ద్వారాలు ఏవి?",
+            "ఎంత వచ్చినా చాలదనే ఆశ మరియు ఇతరులతో అసూయ నుండి బయటపడటానికి గీత ఏ మార్గం చూపుతుంది?",
+        ],
+        "hi": [
+            "मेरे आसपास के लोगों की अधिक समृद्धि देखकर मुझे ईर्ष्या और और अधिक पाने का लालच (लोभ) सताता है—मन को शांत कैसे करूँ?",
+            "भगवद्गीता 16.21 में काम, क्रोध और लोभ को आत्म-नाश के तीन द्वार क्यों कहा गया है?",
+            "पद और धन की अतृप्त इच्छा तथा तुलना की जलन से बाहर निकलने का क्या उपाय है?",
+        ],
+    },
 ]
 
 

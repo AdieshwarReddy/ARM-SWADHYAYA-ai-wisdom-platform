@@ -52,17 +52,17 @@ Grounded directly in the actual `adhi-tattva` implementation across Phases 1–1
 20. **What bug did Phase 2 error analysis catch in `THEME_KEYWORDS`?**  
     `"lost my temper"` matched `"lost"` -> `grief`, and `"losing a loved one"` matched `"losing"` -> `fear_of_failure`. Replacing ambiguous single words with multi-word phrases raised Verse R@1 from `0.6667` to `0.6889`.
 21. **How did you build the Phase 7 supervised dataset?**  
-    `build_annotations.py` created 198 reviewed queries (66 EN, 66 TE, 66 HI) across 22 `paraphrase_group_id`s with mined `hard_negative_story_ids`.
+    `build_annotations.py` created 216 reviewed queries (72 EN, 72 TE, 72 HI) across 24 `paraphrase_group_id`s with mined `hard_negative_story_ids`.
 22. **How did you guarantee zero paraphrase leakage across train/val/test?**  
-    `split_without_paraphrase_leakage` hashes `paraphrase_group_id` so all paraphrases of a situation stay in one split (`train=117`, `val=36`, `test=45`), verified by `verify_no_leakage()`.
+    `split_without_paraphrase_leakage` hashes `paraphrase_group_id` so all paraphrases of a situation stay in one split (`train=135`, `val=36`, `test=45`), verified by `verify_no_leakage()`.
 23. **Where is the `TfidfVectorizer` fitted inside `train_contrastive_retriever.py`?**  
     Strictly on corpus texts + `train` queries only—never on `val` or `test` queries.
-24. **Why did `DualMetricProjectionNet` score only `0.3629` MRR on held-out test?**  
-    Training a randomly initialized 3072->128->64 projection from scratch on 117 queries overfits to seen stories and struggles on completely unseen test story groups.
+24. **Why did `DualMetricProjectionNet` score only `0.3292` MRR on held-out test?**  
+    Training a randomly initialized 3072->128->64 projection from scratch on 135 queries overfits to seen stories and struggles on completely unseen test story groups.
 25. **What does that negative result prove?**  
     It proves empirically why dense retrieval fine-tuning should start from a pretrained multilingual backbone (`intfloat/multilingual-e5-small` via `train_e5_contrastive_hf.py`) rather than training sparse-to-dense projections from scratch.
 26. **How does `PairwiseRerankerMLP` work and why did it perform best?**  
-    It takes 6 normalized cross-retriever signals (`bm25_rank`, `tfidf_rank`, `semantic_rank`, `theme_overlap`, `character_match`, `rrf_score`) and trains with `MarginRankingLoss(margin=0.25)` on `(pos, hard_neg)` pairs, lifting held-out MRR from `0.9007` (`hybrid_rrf`) to `0.9469` (`0.9111` R@1).
+    It takes 6 normalized cross-retriever signals (`bm25_rank`, `tfidf_rank`, `semantic_rank`, `theme_overlap`, `character_match`, `rrf_score`) and trains with `MarginRankingLoss(margin=0.25)` on `(pos, hard_neg)` pairs, lifting held-out MRR from `0.9111` (`hybrid_rrf`) to `0.9476` (`0.9111` R@1).
 27. **What seed and optimizer settings were used in Phase 7?**  
     `seed=42`, `AdamW`, gradient clipping (`1.0`), cosine annealing LR for contrastive (`lr=3e-3`, 35 epochs), and `lr=5e-3` (30 epochs) for the reranker.
 28. **How does `StoryGuidanceEngine` handle cross-scripture enrichment?**  

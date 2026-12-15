@@ -41,7 +41,7 @@ def test_fastapi_endpoints_cache_headers_and_privacy_isolation() -> None:
         assert client.get("/health").status_code == 200
         ready = client.get("/ready")
         assert ready.status_code == 200
-        assert ready.json()["verses"] == 47
+        assert ready.json()["verses"] == 49
 
         v_resp = client.get("/v1/verses?work=Bhagavad%20Gita")
         assert v_resp.status_code == 200
