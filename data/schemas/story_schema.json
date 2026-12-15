@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adhi-tattva.local/schemas/story_schema.json",
+  "title": "ADHI TATTVA Story and Episode Schema",
+  "type": "object",
+  "required": [
+    "story_id",
+    "title",
+    "source_work",
+    "edition",
+    "section",
+    "supporting_verse_ids",
+    "characters",
+    "situation",
+    "central_conflict",
+    "decisions_taken",
+    "consequences",
+    "themes",
+    "summary",
+    "traditional_interpretation",
+    "modern_applications",
+    "reflection_question",
+    "practical_actions",
+    "source_license",
+    "verification_status"
+  ],
+  "properties": {
+    "story_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "title": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "source_work": { "type": "string" },
+    "edition": { "type": "string" },
+    "section": { "type": "string" },
+    "supporting_verse_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "characters": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "situation": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "central_conflict": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "decisions_taken": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "consequences": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "themes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "summary": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "traditional_interpretation": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "modern_applications": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "practical_actions": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "array", "items": { "type": "string" } },
+        "te": { "type": "array", "items": { "type": "string" } },
+        "hi": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "reflection_question": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "is_fictional": { "type": "boolean", "const": false },
+    "source_license": { "type": "string" },
+    "verification_status": {
+      "type": "string",
+      "enum": ["verified_public_domain", "reviewed_phase1_seed", "unverified_draft"]
+    },
+    "reviewer": { "type": "string" }
+  }
+}
+

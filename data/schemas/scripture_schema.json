@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adhi-tattva.local/schemas/scripture_schema.json",
+  "title": "ADHI TATTVA Unified Scripture and Literary Verse Schema",
+  "type": "object",
+  "required": [
+    "verse_id",
+    "work",
+    "work_category",
+    "section_type",
+    "section_number",
+    "verse_number",
+    "canonical_ref",
+    "sanskrit_devanagari",
+    "transliteration_iast",
+    "translations",
+    "meanings",
+    "themes",
+    "source_id",
+    "source_url",
+    "license",
+    "retrieval_date",
+    "verification_status",
+    "dataset_version"
+  ],
+  "properties": {
+    "verse_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "work": { "type": "string" },
+    "work_category": {
+      "type": "string",
+      "enum": ["scripture", "itihasa", "classical_mahakavya", "philosophy"]
+    },
+    "author_or_tradition": { "type": "string" },
+    "edition": { "type": "string" },
+    "edition_notes": { "type": ["string", "null"] },
+    "section_type": {
+      "type": "string",
+      "enum": ["Chapter", "Kanda_Sarga", "Parva_Adhyaya", "Sarga", "Sutra"]
+    },
+    "section_number": { "type": "string" },
+    "section_name": { "type": "string" },
+    "verse_number": { "type": "string" },
+    "canonical_ref": { "type": "string" },
+    "speaker": { "type": ["string", "null"] },
+    "parent_work_ref": {
+      "type": ["string", "null"],
+      "description": "Cross-reference when embedded in another text (e.g., Bhagavad Gita within Mahabharata Bhishma Parva) to avoid duplicate records."
+    },
+    "sanskrit_devanagari": { "type": "string", "minLength": 1 },
+    "transliteration_iast": { "type": "string", "minLength": 1 },
+    "translations": {
+      "type": "object",
+      "properties": {
+        "en_public_domain": { "type": "string" }
+      },
+      "required": ["en_public_domain"]
+    },
+    "translator": { "type": "string" },
+    "meanings": {
+      "type": "object",
+      "required": ["en", "te", "hi"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "te": { "type": "string", "minLength": 1 },
+        "hi": { "type": "string", "minLength": 1 }
+      }
+    },
+    "philosophical_context": {
+      "type": "object",
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "practical_application": {
+      "type": "object",
+      "properties": {
+        "en": { "type": "string" },
+        "te": { "type": "string" },
+        "hi": { "type": "string" }
+      }
+    },
+    "themes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "related_story_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "source_id": { "type": "string" },
+    "source_url": { "type": "string" },
+    "license": { "type": "string" },
+    "retrieval_date": { "type": "string" },
+    "verification_status": {
+      "type": "string",
+      "enum": ["verified_public_domain", "reviewed_phase1_seed", "unverified_draft"]
+    },
+    "reviewer": { "type": "string" },
+    "dataset_version": { "type": "string" }
+  }
+}
+

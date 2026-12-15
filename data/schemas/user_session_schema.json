@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adhi-tattva.local/schemas/user_session_schema.json",
+  "title": "ADHI TATTVA Privacy-First Anonymous User Session Schema",
+  "type": "object",
+  "required": [
+    "session_id",
+    "storage_mode",
+    "consent_granted",
+    "preferred_language",
+    "created_at"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "minLength": 16,
+      "description": "Cryptographically random anonymous session token; never tied to PII."
+    },
+    "storage_mode": {
+      "type": "string",
+      "enum": ["ephemeral", "consented_local_sqlite"]
+    },
+    "consent_granted": { "type": "boolean" },
+    "consent_timestamp": { "type": ["string", "null"] },
+    "preferred_language": {
+      "type": "string",
+      "enum": ["en", "te", "hi"]
+    },
+    "accessibility_large_text": { "type": "boolean", "default": false },
+    "theme_mode": { "type": "string", "enum": ["light", "dark"], "default": "light" },
+    "saved_verse_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "saved_story_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "reflections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["reflection_id", "created_at", "themes", "note"],
+        "properties": {
+          "reflection_id": { "type": "string" },
+          "created_at": { "type": "string" },
+          "themes": { "type": "array", "items": { "type": "string" } },
+          "matched_story_id": { "type": ["string", "null"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "created_at": { "type": "string" },
+    "retention_expires_at": { "type": ["string", "null"] }
+  }
+}
+

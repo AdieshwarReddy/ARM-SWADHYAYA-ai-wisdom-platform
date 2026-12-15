@@ -1,0 +1,202 @@
+"""Privacy-first anonymous session manager (ephemeral default + consented SQLite)."""
+
+from __future__ import annotations
+
+import json
+import secrets
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Optional
+
+from backend.app.core.config import CONFIG
+from backend.app.database.schemas import ReflectionNote, UserSessionRecord
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def generate_session_id() -> str:
+    """Create a cryptographically random anonymous session identifier."""
+    return secrets.token_urlsafe(24)
+
+
+class PrivacySessionStore:
+    """Manages anonymous user sessions with strict opt-in consent and data isolation."""
+
+    def __init__(
+        self,
+        db_path: Optional[Path] = None,
+        retention_days: int = CONFIG.session_retention_days,
+    ) -> None:
+        self.db_path = db_path or CONFIG.session_db_path
+        self.retention_days = retention_days
+        self._ephemeral_sessions: dict[str, UserSessionRecord] = {}
+
+    def _ensure_db(self) -> sqlite3.Connection:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(self.db_path), timeout=5.0)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS user_sessions (
+                session_id TEXT PRIMARY KEY,
+                payload_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                retention_expires_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.commit()
+        return conn
+
+    def create_ephemeral_session(
+        self, preferred_language: str = "en"
+    ) -> UserSessionRecord:
+        """Initialize an in-memory session without writing anything to disk."""
+        lang = preferred_language if preferred_language in ("en", "te", "hi") else "en"
+        record = UserSessionRecord(
+            session_id=generate_session_id(),
+            storage_mode="ephemeral",
+            consent_granted=False,
+            preferred_language=lang,  # type: ignore[arg-type]
+            created_at=_utc_now_iso(),
+        )
+        self._ephemeral_sessions[record.session_id] = record
+        return record
+
+    def get_session(self, session_id: str) -> Optional[UserSessionRecord]:
+        """Fetch only the session matching the exact session_id (strict isolation)."""
+        if session_id in self._ephemeral_sessions:
+            return self._ephemeral_sessions[session_id]
+        if not self.db_path.exists():
+            return None
+        with self._ensure_db() as conn:
+            row = conn.execute(
+                "SELECT payload_json, retention_expires_at FROM user_sessions WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()
+        if not row:
+            return None
+        payload_json, expires_at = row
+        if expires_at and datetime.fromisoformat(expires_at) < datetime.now(timezone.utc):
+            self.delete_session(session_id)
+            return None
+        return UserSessionRecord.model_validate_json(payload_json)
+
+    def set_consent(self, session: UserSessionRecord, granted: bool) -> UserSessionRecord:
+        """Enable or revoke persistent local SQLite storage with explicit consent."""
+        if granted:
+            expires = (
+                datetime.now(timezone.utc) + timedelta(days=self.retention_days)
+            ).isoformat()
+            updated = session.model_copy(
+                update={
+                    "consent_granted": True,
+                    "storage_mode": "consented_local_sqlite",
+                    "consent_timestamp": _utc_now_iso(),
+                    "retention_expires_at": expires,
+                }
+            )
+            self._persist_if_consented(updated)
+            return updated
+
+        # Revoking consent deletes any persisted SQLite record and reverts to ephemeral.
+        self._delete_from_sqlite(session.session_id)
+        updated = session.model_copy(
+            update={
+                "consent_granted": False,
+                "storage_mode": "ephemeral",
+                "consent_timestamp": None,
+                "retention_expires_at": None,
+            }
+        )
+        self._ephemeral_sessions[updated.session_id] = updated
+        return updated
+
+    def save_verse(self, session: UserSessionRecord, verse_id: str) -> UserSessionRecord:
+        """Bookmark a verified verse ID in the active session."""
+        if verse_id in session.saved_verse_ids:
+            return session
+        updated = session.model_copy(
+            update={"saved_verse_ids": [*session.saved_verse_ids, verse_id]}
+        )
+        return self._save_session_state(updated)
+
+    def save_story(self, session: UserSessionRecord, story_id: str) -> UserSessionRecord:
+        """Bookmark a verified story ID in the active session."""
+        if story_id in session.saved_story_ids:
+            return session
+        updated = session.model_copy(
+            update={"saved_story_ids": [*session.saved_story_ids, story_id]}
+        )
+        return self._save_session_state(updated)
+
+    def add_reflection(
+        self,
+        session: UserSessionRecord,
+        note: str,
+        themes: list[str],
+        matched_story_id: Optional[str] = None,
+    ) -> UserSessionRecord:
+        """Store a personal reflection note in memory or consented SQLite."""
+        cleaned = note.strip()
+        if not cleaned:
+            return session
+        entry = ReflectionNote(
+            reflection_id=secrets.token_hex(8),
+            created_at=_utc_now_iso(),
+            themes=themes,
+            matched_story_id=matched_story_id,
+            note=cleaned[:2000],
+        )
+        updated = session.model_copy(update={"reflections": [*session.reflections, entry]})
+        return self._save_session_state(updated)
+
+    def export_session_json(self, session: UserSessionRecord) -> str:
+        """Serialize only this session's own data for user export."""
+        return json.dumps(session.model_dump(), ensure_ascii=False, indent=2)
+
+    def delete_session(self, session_id: str) -> None:
+        """Permanently delete a session from both memory and SQLite."""
+        self._ephemeral_sessions.pop(session_id, None)
+        self._delete_from_sqlite(session_id)
+
+    def _save_session_state(self, session: UserSessionRecord) -> UserSessionRecord:
+        self._ephemeral_sessions[session.session_id] = session
+        if session.consent_granted and session.storage_mode == "consented_local_sqlite":
+            self._persist_if_consented(session)
+        return session
+
+    def _persist_if_consented(self, session: UserSessionRecord) -> None:
+        if not session.consent_granted:
+            return
+        expires = session.retention_expires_at or (
+            datetime.now(timezone.utc) + timedelta(days=self.retention_days)
+        ).isoformat()
+        with self._ensure_db() as conn:
+            conn.execute(
+                """
+                INSERT INTO user_sessions (session_id, payload_json, updated_at, retention_expires_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(session_id) DO UPDATE SET
+                    payload_json = excluded.payload_json,
+                    updated_at = excluded.updated_at,
+                    retention_expires_at = excluded.retention_expires_at
+                """,
+                (
+                    session.session_id,
+                    session.model_dump_json(),
+                    _utc_now_iso(),
+                    expires,
+                ),
+            )
+            conn.commit()
+
+    def _delete_from_sqlite(self, session_id: str) -> None:
+        if not self.db_path.exists():
+            return
+        with self._ensure_db() as conn:
+            conn.execute("DELETE FROM user_sessions WHERE session_id = ?", (session_id,))
+            conn.commit()
+

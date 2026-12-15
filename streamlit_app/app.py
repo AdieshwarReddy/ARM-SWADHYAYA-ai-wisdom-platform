@@ -1,0 +1,560 @@
+"""ADHI TATTVA — Phase 1 Streamlit Application."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+# Ensure project root is importable and isolated from foreign venv .pth entries.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from backend.app.core.env_isolation import isolate_foreign_venvs
+
+isolate_foreign_venvs(PROJECT_ROOT)
+
+import streamlit as st
+
+from backend.app.core.config import CONFIG
+from backend.app.core.i18n import (
+    LANGUAGE_NAMES,
+    SUGGESTED_SITUATIONS,
+    THEME_LABELS,
+    get_text,
+    get_theme_label,
+)
+from backend.app.database.schemas import GuidanceResponse, StoryRecord, VerseRecord
+from backend.app.database.session_store import PrivacySessionStore
+from backend.app.stories.story_engine import StoryGuidanceEngine
+from backend.app.validation.corpus_validator import (
+    VerifiedCorpus,
+    load_and_validate_corpus,
+)
+
+
+@st.cache_resource
+def get_corpus_and_engine() -> tuple[VerifiedCorpus, StoryGuidanceEngine]:
+    """Load and validate the verified seed corpus once per server process."""
+    corpus = load_and_validate_corpus()
+    engine = StoryGuidanceEngine(corpus)
+    return corpus, engine
+
+
+@st.cache_resource
+def get_session_store() -> PrivacySessionStore:
+    """Return shared privacy-first session store."""
+    return PrivacySessionStore()
+
+
+def _init_state() -> None:
+    store = get_session_store()
+    if "user_session" not in st.session_state:
+        st.session_state["user_session"] = store.create_ephemeral_session("en")
+    if "last_response" not in st.session_state:
+        st.session_state["last_response"] = None
+    if "problem_draft" not in st.session_state:
+        st.session_state["problem_draft"] = ""
+
+
+def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
+    base_font = "19px" if large_text else "16px"
+    shloka_font = "1.35rem" if large_text else "1.18rem"
+
+    if theme_mode == "dark":
+        bg = "#0B1628"
+        card_bg = "#12233F"
+        shloka_bg = "#172C4E"
+        text_main = "#F5F1E6"
+        text_muted = "#C7D0DF"
+        border = "#28416B"
+        accent_gold = "#D9AE52"
+        accent_saffron = "#E07D3E"
+    else:
+        bg = "#FAF6EE"
+        card_bg = "#FFFFFF"
+        shloka_bg = "#F3ECDD"
+        text_main = "#10203B"
+        text_muted = "#4A5872"
+        border = "#E2D7C1"
+        accent_gold = "#B5862A"
+        accent_saffron = "#C96A2B"
+
+    st.markdown(
+        f"""
+        <style>
+        html, body, [class*="css"] {{
+            font-family: 'Segoe UI', 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif;
+            font-size: {base_font};
+        }}
+        .stApp {{
+            background-color: {bg};
+            color: {text_main};
+        }}
+        .adhi-hero {{
+            background: linear-gradient(135deg, #0F1E36 0%, #193156 100%);
+            color: #FAF6EE;
+            padding: 1.35rem 1.5rem;
+            border-radius: 14px;
+            border-bottom: 3px solid {accent_gold};
+            margin-bottom: 1rem;
+        }}
+        .adhi-hero h1 {{
+            margin: 0;
+            font-size: 1.75rem;
+            letter-spacing: 0.04em;
+            color: #FAF6EE;
+        }}
+        .adhi-hero p {{
+            margin: 0.3rem 0 0 0;
+            color: #E7DEC8;
+        }}
+        .adhi-card {{
+            background-color: {card_bg};
+            border: 1px solid {border};
+            border-left: 4px solid {accent_gold};
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+            margin-bottom: 0.95rem;
+            color: {text_main};
+        }}
+        .adhi-shloka-box {{
+            background-color: {shloka_bg};
+            border: 1px solid {accent_gold};
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+            margin: 0.75rem 0;
+            color: {text_main};
+        }}
+        .adhi-sanskrit {{
+            font-size: {shloka_font};
+            line-height: 1.75;
+            font-weight: 600;
+            white-space: pre-line;
+            margin-bottom: 0.5rem;
+        }}
+        .adhi-iast {{
+            font-style: italic;
+            color: {text_muted};
+            white-space: pre-line;
+            line-height: 1.6;
+        }}
+        .adhi-badge {{
+            display: inline-block;
+            background-color: {shloka_bg};
+            color: {accent_saffron};
+            border: 1px solid {accent_gold};
+            border-radius: 999px;
+            padding: 0.18rem 0.65rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-right: 0.35rem;
+            margin-bottom: 0.35rem;
+        }}
+        .adhi-boundary {{
+            background-color: {shloka_bg};
+            border: 1px solid {border};
+            border-radius: 10px;
+            padding: 0.65rem 0.9rem;
+            font-size: 0.88rem;
+            color: {text_muted};
+            margin-bottom: 1rem;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _localized(obj, lang: str) -> str:
+    return getattr(obj, lang, getattr(obj, "en", ""))
+
+
+def _render_verse_card(verse: VerseRecord, lang: str, compact: bool = False) -> None:
+    st.markdown(
+        f"""
+        <div class="adhi-shloka-box">
+            <div class="adhi-badge">{verse.canonical_ref}</div>
+            <div class="adhi-badge">{verse.work}</div>
+            <div class="adhi-badge">{get_text(lang, 'source_label_sanskrit')}</div>
+            <div class="adhi-sanskrit">{verse.sanskrit_devanagari}</div>
+            <div class="adhi-iast">{verse.transliteration_iast}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(f"**{get_text(lang, 'sec_pd_translation')}** ({verse.translator}):")
+    st.write(verse.translations.en_public_domain)
+    st.markdown(
+        f"**{get_text(lang, 'sec_meaning')}** "
+        f"*({get_text(lang, 'source_label_authored')})*:"
+    )
+    st.write(_localized(verse.meanings, lang))
+
+    if not compact:
+        st.markdown(f"**{get_text(lang, 'sec_context')}:** {_localized(verse.philosophical_context, lang)}")
+        st.markdown(
+            f"**{get_text(lang, 'sec_connection')}:** {_localized(verse.practical_application, lang)}"
+        )
+    st.caption(
+        f"{get_text(lang, 'verification_badge')}: `{verse.verification_status}` | "
+        f"{get_text(lang, 'license_badge')}: {verse.license} | "
+        f"Source: {verse.source_url}"
+    )
+
+
+def _render_guidance_response(
+    response: GuidanceResponse, lang: str, store: PrivacySessionStore
+) -> None:
+    if response.status == "invalid_input":
+        st.warning(get_text(lang, response.error_key or "empty_input_error"))
+        return
+
+    if response.status == "crisis_priority":
+        st.error(f"### {get_text(lang, 'crisis_title')}\n\n{get_text(lang, 'crisis_body')}")
+        return
+
+    if response.status == "no_match" or response.primary_story is None:
+        st.info(get_text(lang, "no_match_notice"))
+        if response.requires_professional_note:
+            st.warning(get_text(lang, "medical_note"))
+        return
+
+    if response.requires_professional_note:
+        st.warning(get_text(lang, "medical_note"))
+
+    story = response.primary_story.story
+    theme_badges = " ".join(
+        f"<span class='adhi-badge'>{get_theme_label(t, lang)}</span>"
+        for t in response.detected_themes
+    )
+
+    if response.mode != "story_only":
+        st.markdown(f"### {get_text(lang, 'sec_understanding')}")
+        st.markdown(
+            f"<div class='adhi-card'>{theme_badges}<p style='margin-top:0.5rem;'>{_localized(story.situation, lang)}</p></div>",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(f"### {get_text(lang, 'sec_story')}: {_localized(story.title, lang)}")
+    st.caption(
+        f"{story.source_work} — {story.section} | "
+        f"Characters: {', '.join(story.characters)} | "
+        f"{get_text(lang, 'verification_badge')}: `{story.verification_status}`"
+    )
+    st.write(_localized(story.summary, lang))
+
+    if response.supporting_verses:
+        st.markdown(f"### {get_text(lang, 'sec_shloka')} & {get_text(lang, 'sec_reference')}")
+        for idx, verse in enumerate(response.supporting_verses):
+            _render_verse_card(
+                verse,
+                lang,
+                compact=(response.mode != "detailed" or idx > 0),
+            )
+
+    if response.mode == "detailed":
+        st.markdown(f"### {get_text(lang, 'sec_connection')}")
+        st.write(_localized(story.modern_applications, lang))
+
+    if response.mode in ("detailed", "concise"):
+        st.markdown(f"### {get_text(lang, 'sec_actions')}")
+        for action in getattr(story.practical_actions, lang, story.practical_actions.en):
+            st.markdown(f"- {action}")
+
+        st.markdown(f"### {get_text(lang, 'sec_reflection')}")
+        st.info(_localized(story.reflection_question, lang))
+
+    if response.mode == "detailed" and response.additional_verses:
+        with st.expander(get_text(lang, "sec_additional")):
+            for extra_v in response.additional_verses:
+                _render_verse_card(extra_v, lang, compact=True)
+
+    # Save controls (privacy-aware)
+    col_save_story, col_save_verse = st.columns(2)
+    session = st.session_state["user_session"]
+    with col_save_story:
+        if st.button(get_text(lang, "save_story_btn"), key=f"save_st_{story.story_id}"):
+            st.session_state["user_session"] = store.save_story(session, story.story_id)
+            st.success(get_text(lang, "saved_feedback"))
+    with col_save_verse:
+        if response.supporting_verses:
+            primary_v = response.supporting_verses[0]
+            if st.button(get_text(lang, "save_verse_btn"), key=f"save_v_{primary_v.verse_id}"):
+                st.session_state["user_session"] = store.save_verse(
+                    st.session_state["user_session"], primary_v.verse_id
+                )
+                st.success(get_text(lang, "saved_feedback"))
+
+    if not st.session_state["user_session"].consent_granted:
+        st.caption(get_text(lang, "consent_needed_notice"))
+
+    st.caption(
+        f"{get_text(lang, 'sec_sources')}: {story.source_license} | "
+        f"Citations verified: {response.citations_verified} | "
+        f"Latency: {response.response_latency_ms} ms"
+    )
+
+
+def _render_ask_page(
+    engine: StoryGuidanceEngine, store: PrivacySessionStore, lang: str
+) -> None:
+    st.markdown(f"**{get_text(lang, 'suggested_heading')}:**")
+    suggestions = SUGGESTED_SITUATIONS.get(lang, SUGGESTED_SITUATIONS["en"])
+    cols = st.columns(len(suggestions))
+    for col, item in zip(cols, suggestions):
+        with col:
+            if st.button(item["label"], use_container_width=True):
+                st.session_state["problem_draft"] = item["query"]
+                st.session_state["last_response"] = None
+
+    col_scope, col_mode = st.columns(2)
+    with col_scope:
+        scope_options = {
+            "all": get_text(lang, "scope_all"),
+            "Bhagavad Gita": get_text(lang, "scope_gita"),
+            "Valmiki Ramayana": get_text(lang, "scope_ramayana"),
+        }
+        work_filter = st.selectbox(
+            get_text(lang, "scope_label"),
+            options=list(scope_options.keys()),
+            format_func=lambda k: scope_options[k],
+        )
+    with col_mode:
+        mode_options = {
+            "detailed": get_text(lang, "mode_detailed"),
+            "concise": get_text(lang, "mode_concise"),
+            "story_only": get_text(lang, "mode_story_only"),
+        }
+        response_mode = st.selectbox(
+            get_text(lang, "mode_label"),
+            options=list(mode_options.keys()),
+            format_func=lambda k: mode_options[k],
+        )
+
+    user_problem = st.text_area(
+        get_text(lang, "problem_input_label"),
+        key="problem_draft",
+        placeholder=get_text(lang, "problem_input_placeholder"),
+        height=120,
+    )
+
+    if st.button(get_text(lang, "submit_btn"), type="primary"):
+        resp = engine.answer_problem(
+            raw_query=user_problem,
+            language=lang,  # type: ignore[arg-type]
+            mode=response_mode,  # type: ignore[arg-type]
+            work_filter=work_filter,
+        )
+        st.session_state["last_response"] = resp
+
+    if st.session_state.get("last_response") is not None:
+        st.divider()
+        _render_guidance_response(st.session_state["last_response"], lang, store)
+
+
+def _render_library_page(corpus: VerifiedCorpus, lang: str) -> None:
+    st.subheader(get_text(lang, "library_heading"))
+    works = ["All", "Bhagavad Gita", "Valmiki Ramayana"]
+    selected_work = st.selectbox(get_text(lang, "scope_label"), works)
+    filtered = [
+        v for v in corpus.verses if selected_work == "All" or v.work == selected_work
+    ]
+    st.caption(f"Showing {len(filtered)} verified seed verses.")
+    for verse in filtered:
+        with st.expander(f"{verse.canonical_ref} — {verse.section_name}"):
+            _render_verse_card(verse, lang, compact=False)
+
+
+def _render_story_explorer_page(corpus: VerifiedCorpus, lang: str) -> None:
+    st.subheader(get_text(lang, "story_explorer_heading"))
+    available_themes = sorted({t for s in corpus.stories for t in s.themes})
+    theme_choice = st.selectbox(
+        get_text(lang, "filter_theme"),
+        options=["all", *available_themes],
+        format_func=lambda t: get_text(lang, "all_themes")
+        if t == "all"
+        else get_theme_label(t, lang),
+    )
+    stories: list[StoryRecord] = [
+        s for s in corpus.stories if theme_choice == "all" or theme_choice in s.themes
+    ]
+    for story in stories:
+        with st.expander(f"{_localized(story.title, lang)} ({story.source_work})"):
+            st.write(_localized(story.summary, lang))
+            st.markdown(f"**{get_text(lang, 'sec_connection')}:** {_localized(story.modern_applications, lang)}")
+            st.caption(
+                f"Section: {story.section} | Supporting verses: {', '.join(story.supporting_verse_ids)}"
+            )
+
+
+def _render_saved_privacy_page(
+    corpus: VerifiedCorpus, store: PrivacySessionStore, lang: str
+) -> None:
+    st.subheader(get_text(lang, "privacy_heading"))
+    session = st.session_state["user_session"]
+
+    if session.consent_granted:
+        st.success(get_text(lang, "privacy_consented_status"))
+    else:
+        st.info(get_text(lang, "privacy_ephemeral_status"))
+
+    consent_checked = st.checkbox(
+        get_text(lang, "privacy_consent_checkbox"),
+        value=session.consent_granted,
+    )
+    if consent_checked != session.consent_granted:
+        session = store.set_consent(session, consent_checked)
+        st.session_state["user_session"] = session
+        st.rerun()
+
+    st.caption(f"Anonymous Session ID: `{session.session_id[:10]}...` (no personal identity stored)")
+
+    st.markdown(f"**Saved Stories ({len(session.saved_story_ids)}):**")
+    for sid in session.saved_story_ids:
+        st_rec = corpus.get_story(sid)
+        if st_rec:
+            st.markdown(f"- **{_localized(st_rec.title, lang)}** ({st_rec.source_work})")
+
+    st.markdown(f"**Saved Verses ({len(session.saved_verse_ids)}):**")
+    for vid in session.saved_verse_ids:
+        v_rec = corpus.get_verse(vid)
+        if v_rec:
+            st.markdown(f"- **{v_rec.canonical_ref}**: {_localized(v_rec.meanings, lang)}")
+
+    reflection_text = st.text_area(get_text(lang, "reflection_note_label"), height=90)
+    if st.button(get_text(lang, "save_reflection_btn")):
+        if reflection_text.strip():
+            st.session_state["user_session"] = store.add_reflection(
+                session=st.session_state["user_session"],
+                note=reflection_text,
+                themes=[],
+            )
+            st.success(get_text(lang, "saved_feedback"))
+
+    if st.session_state["user_session"].reflections:
+        st.markdown(f"**Reflections ({len(st.session_state['user_session'].reflections)}):**")
+        for r in st.session_state["user_session"].reflections:
+            st.markdown(f"- `{r.created_at[:19]}` — {r.note}")
+
+    col_exp, col_del = st.columns(2)
+    with col_exp:
+        export_payload = store.export_session_json(st.session_state["user_session"])
+        st.download_button(
+            label=get_text(lang, "export_btn"),
+            data=export_payload,
+            file_name="adhi_tattva_session_export.json",
+            mime="application/json",
+        )
+    with col_del:
+        if st.button(get_text(lang, "delete_btn")):
+            store.delete_session(session.session_id)
+            st.session_state["user_session"] = store.create_ephemeral_session(lang)
+            st.session_state["last_response"] = None
+            st.success(get_text(lang, "delete_done"))
+
+
+def _render_about_page(corpus: VerifiedCorpus, lang: str) -> None:
+    st.subheader(get_text(lang, "nav_about"))
+    report = corpus.report
+    st.markdown(
+        f"- **Corpus Validation Status:** `{'VALID' if report.is_valid else 'ERRORS'}` "
+        f"({report.verse_count} verified verses, {report.story_count} verified stories)\n"
+        f"- **Generation Mode:** `{CONFIG.generation_mode}` (zero paid APIs, zero fabricated citations)\n"
+        f"- **Phase 1 Cost:** ₹0"
+    )
+    if CONFIG.sources_path.exists():
+        sources_data = json.loads(CONFIG.sources_path.read_text(encoding="utf-8"))
+        for src in sources_data.get("sources", []):
+            st.markdown(
+                f"- **{src['title']}** — License: `{src['license']}` | "
+                f"Status: `{src['verification_status']}` | {src['source_url']}"
+            )
+
+
+def main() -> None:
+    st.set_page_config(
+        page_title="ADHI TATTVA — Ancient Wisdom. Modern Intelligence.",
+        page_icon="🪔",
+        layout="wide",
+    )
+    _init_state()
+    corpus, engine = get_corpus_and_engine()
+    store = get_session_store()
+    session = st.session_state["user_session"]
+
+    with st.sidebar:
+        lang = st.selectbox(
+            get_text(session.preferred_language, "lang_select"),
+            options=list(CONFIG.supported_languages),
+            index=list(CONFIG.supported_languages).index(session.preferred_language),
+            format_func=lambda code: LANGUAGE_NAMES[code],
+        )
+        if lang != session.preferred_language:
+            session = session.model_copy(update={"preferred_language": lang})
+            st.session_state["user_session"] = session
+
+        theme_mode = st.radio(
+            get_text(lang, "theme_select"),
+            options=["light", "dark"],
+            index=0 if session.theme_mode == "light" else 1,
+            format_func=lambda m: get_text(lang, "theme_light")
+            if m == "light"
+            else get_text(lang, "theme_dark"),
+        )
+        large_text = st.checkbox(
+            get_text(lang, "large_text_toggle"),
+            value=session.accessibility_large_text,
+        )
+        if theme_mode != session.theme_mode or large_text != session.accessibility_large_text:
+            st.session_state["user_session"] = session.model_copy(
+                update={
+                    "theme_mode": theme_mode,
+                    "accessibility_large_text": large_text,
+                }
+            )
+
+        nav_options = ["ask", "library", "stories", "saved", "about"]
+        nav_labels = {
+            "ask": get_text(lang, "nav_ask"),
+            "library": get_text(lang, "nav_library"),
+            "stories": get_text(lang, "nav_stories"),
+            "saved": get_text(lang, "nav_saved"),
+            "about": get_text(lang, "nav_about"),
+        }
+        page = st.radio(
+            get_text(lang, "nav_label"),
+            options=nav_options,
+            format_func=lambda p: nav_labels[p],
+        )
+
+    _inject_brand_css(theme_mode=theme_mode, large_text=large_text)
+
+    st.markdown(
+        f"""
+        <div class="adhi-hero">
+            <h1>{get_text(lang, 'brand_title')}</h1>
+            <p>{get_text(lang, 'brand_subtitle')}</p>
+            <p style="font-size:0.92rem; opacity:0.9;">{get_text(lang, 'mission_line')}</p>
+        </div>
+        <div class="adhi-boundary">{get_text(lang, 'boundary_banner')}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if page == "ask":
+        _render_ask_page(engine, store, lang)
+    elif page == "library":
+        _render_library_page(corpus, lang)
+    elif page == "stories":
+        _render_story_explorer_page(corpus, lang)
+    elif page == "saved":
+        _render_saved_privacy_page(corpus, store, lang)
+    else:
+        _render_about_page(corpus, lang)
+
+
+if __name__ == "__main__":
+    main()
+
