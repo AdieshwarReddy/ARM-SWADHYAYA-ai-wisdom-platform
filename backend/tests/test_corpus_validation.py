@@ -18,6 +18,15 @@ def test_real_phase1_corpus_validates_cleanly() -> None:
     from backend.app.retrieval.phase1_retriever import THEME_KEYWORDS
     story_themes = {t for s in corpus.stories for t in s.themes}
     assert set(THEME_KEYWORDS).issubset(story_themes)
+
+    sources_path = Path("data/sources.json")
+    sources = {
+        s["source_id"]: s
+        for s in json.loads(sources_path.read_text(encoding="utf-8"))["sources"]
+    }
+    for v in corpus.verses:
+        assert v.source_id in sources, f"Unregistered source_id: {v.source_id}"
+        assert sources[v.source_id].get("redistribution_permitted") is True
     assert corpus.get_verse("bg_02_047") is not None
     assert corpus.get_verse("vr_05_012_010") is not None
     assert corpus.get_verse("mb_03_297_001") is not None

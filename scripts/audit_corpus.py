@@ -44,6 +44,20 @@ def run_audit() -> dict:
         e for e in kg.edges if e.source not in kg.nodes or e.target not in kg.nodes
     ]
 
+    sources_path = PROJECT_ROOT / "data" / "sources.json"
+    sources_map = {
+        s["source_id"]: s
+        for s in json.loads(sources_path.read_text(encoding="utf-8")).get("sources", [])
+    }
+    missing_source_ids = sorted({v.verse_id for v in corpus.verses if v.source_id not in sources_map})
+    disallowed_source_ids = sorted(
+        {
+            v.verse_id
+            for v in corpus.verses
+            if v.source_id in sources_map and not sources_map[v.source_id].get("redistribution_permitted")
+        }
+    )
+
     summary = {
         "corpus_valid": corpus.report.is_valid,
         "errors": corpus.report.errors,
@@ -56,6 +70,8 @@ def run_audit() -> dict:
         "missing_section3_themes": missing_themes,
         "knowledge_graph": kg.summary(),
         "dangling_edges": len(dangling_edges),
+        "missing_source_ids": missing_source_ids,
+        "disallowed_source_ids": disallowed_source_ids,
     }
     return summary
 
@@ -71,6 +87,8 @@ if __name__ == "__main__":
         or len(report["missing_required_characters"]) > 0
         or len(report["missing_section3_themes"]) > 0
         or report["dangling_edges"] > 0
+        or len(report["missing_source_ids"]) > 0
+        or len(report["disallowed_source_ids"]) > 0
     )
     raise SystemExit(1 if failed else 0)
 
