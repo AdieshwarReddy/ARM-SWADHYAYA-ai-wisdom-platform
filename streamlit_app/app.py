@@ -423,6 +423,43 @@ def _render_guidance_response(
     if not st.session_state["user_session"].consent_granted:
         st.caption(get_text(lang, "consent_needed_notice"))
 
+    with st.expander(get_text(lang, "share_copy_heading")):
+        st.code(_format_markdown_export(response, lang), language="markdown")
+
+    with st.expander(get_text(lang, "feedback_heading")):
+        fb_list = st.session_state.setdefault("quality_feedback", [])
+        if st.button(
+            get_text(lang, "feedback_helpful_btn"),
+            key=f"fb_ok_{story.story_id}_{response.mode}",
+        ):
+            fb_list.append(
+                {
+                    "story_id": story.story_id,
+                    "verse_ids": [v.verse_id for v in response.supporting_verses],
+                    "rating": "helpful",
+                    "note": "",
+                }
+            )
+            st.success(get_text(lang, "feedback_saved_msg"))
+        corr_note = st.text_input(
+            get_text(lang, "feedback_note_label"),
+            key=f"fb_note_{story.story_id}_{response.mode}",
+            max_chars=300,
+        )
+        if st.button(
+            get_text(lang, "feedback_report_btn"),
+            key=f"fb_rep_{story.story_id}_{response.mode}",
+        ) and corr_note.strip():
+            fb_list.append(
+                {
+                    "story_id": story.story_id,
+                    "verse_ids": [v.verse_id for v in response.supporting_verses],
+                    "rating": "needs_correction",
+                    "note": corr_note.strip(),
+                }
+            )
+            st.success(get_text(lang, "feedback_saved_msg"))
+
     st.caption(
         f"{get_text(lang, 'sec_sources')}: {story.source_license} | "
         f"Citations verified: {response.citations_verified} | "
@@ -488,24 +525,38 @@ def _render_ask_page(
         height=120,
     )
 
-    col_sub, col_clr = st.columns([3, 1])
+    col_sub, col_regen, col_clr = st.columns([2.5, 1.2, 1])
     with col_sub:
         submitted = st.button(get_text(lang, "submit_btn"), type="primary", use_container_width=True)
+    with col_regen:
+        regenerated = st.button(
+            get_text(lang, "regenerate_btn"),
+            disabled=not bool(st.session_state.get("last_user_query")),
+            use_container_width=True,
+        )
     with col_clr:
         cleared = st.button(get_text(lang, "clear_chat_btn"), use_container_width=True)
 
     if cleared:
         st.session_state["user_session"] = store.clear_conversation(session)
         st.session_state["last_response"] = None
+        st.session_state["last_user_query"] = ""
         st.rerun()
 
+    active_query = None
     if submitted:
+        active_query = user_problem
+        st.session_state["last_user_query"] = user_problem
+    elif regenerated and st.session_state.get("last_user_query"):
+        active_query = st.session_state["last_user_query"]
+
+    if active_query is not None:
         allowed, _retry = get_rate_limiter().allow_request(session.session_id)
         if not allowed:
             st.warning(get_text(lang, "rate_limited_error"))
         else:
             resp = engine.answer_problem(
-                raw_query=user_problem,
+                raw_query=active_query,
                 language=lang,  # type: ignore[arg-type]
                 mode=response_mode,  # type: ignore[arg-type]
                 work_filter=work_filter,
@@ -517,7 +568,7 @@ def _render_ask_page(
                     session,
                     ConversationTurn(
                         role="user",
-                        content=user_problem.strip(),
+                        content=active_query.strip(),
                         story_id=resp.primary_story.story.story_id,
                         verse_ids=[v.verse_id for v in resp.supporting_verses],
                         themes=resp.detected_themes,

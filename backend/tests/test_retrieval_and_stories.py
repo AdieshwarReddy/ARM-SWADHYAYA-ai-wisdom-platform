@@ -72,11 +72,24 @@ def test_streamlit_app_renders_and_processes_user_query() -> None:
     at.run(timeout=15)
     assert not at.exception
     assert len(at.text_area) == 1
-    at.text_area[0].set_value(
-        "I am afraid of failing my upcoming interview and keep comparing myself to peers."
-    )
+    query = "I am afraid of failing my upcoming interview and keep comparing myself to peers."
+    at.text_area[0].set_value(query)
     submit_btn = next(b for b in at.button if "Guidance" in b.label)
     submit_btn.click()
+    at.run(timeout=15)
+    assert not at.exception
+
+    # Verify privacy-safe copy/share card excludes private query, and feedback + regenerate work
+    assert any("Bhagavad Gita" in c.value and query not in c.value for c in at.code)
+    helpful_btn = next(b for b in at.button if "Helpful" in b.label)
+    helpful_btn.click()
+    at.run(timeout=15)
+    assert not at.exception
+    assert len(at.session_state["quality_feedback"]) == 1
+    assert at.session_state["quality_feedback"][0]["rating"] == "helpful"
+
+    regen_btn = next(b for b in at.button if "Regenerate" in b.label)
+    regen_btn.click()
     at.run(timeout=15)
     assert not at.exception
 
