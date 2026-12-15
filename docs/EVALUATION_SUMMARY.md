@@ -4,15 +4,15 @@ All metrics below are directly observed from committed JSON artifacts generated 
 
 ---
 
-## 1. Retrieval Benchmark on 4-Collection Corpus (40 Verses, 16 Stories, 45 EN/TE/HI Queries)
+## 1. Retrieval Benchmark on 4-Collection Corpus (45 Verses, 17 Stories, 45 EN/TE/HI Queries)
 Source: `evaluation/phase2_benchmark_results.json` (`evaluation/evaluate_retrieval.py`)
 
 | Strategy | Story R@1 | Story R@3 | Story MRR | Story nDCG@3 | Verse R@1 | Verse MRR | Latency |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `tfidf` | 0.8667 | 0.9333 | 0.8981 | 0.8263 | 0.5111 | 0.6170 | 28.61 ms |
-| `bm25` | 0.8667 | 0.9333 | 0.8970 | 0.8238 | 0.4667 | 0.5841 | 28.02 ms |
-| `dense` (`tfidf_svd_lsa`) | 0.8667 | 0.9333 | 0.9056 | 0.8292 | 0.5556 | 0.6644 | 37.46 ms |
-| **`hybrid_rrf`** | **0.8889** | **0.9556** | **0.9185** | **0.8689** | **0.6000** | **0.7074** | **34.28 ms** |
+| `bm25` | 0.8444 | 0.9333 | 0.8859 | 0.8156 | 0.4667 | 0.5785 | 30.73 ms |
+| `dense` (`tfidf_svd_lsa`) | 0.8667 | 0.9333 | 0.9056 | 0.8224 | 0.5111 | 0.6322 | 29.38 ms |
+| **`hybrid_rrf`** | **0.8889** | **0.9556** | **0.9222** | **0.8650** | **0.6000** | **0.7037** | **29.64 ms** |
 
 ---
 
@@ -21,11 +21,11 @@ Source: `ml/experiments/phase7_test_evaluation.json` (`evaluation/evaluate_phase
 
 | Stage | Overall R@1 | Overall R@3 | Overall MRR | Overall nDCG@3 | Avg Latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `tfidf` | 0.8889 | 0.9722 | 0.9340 | 0.9415 | 14.53 ms |
-| `bm25` | 0.8889 | 0.9722 | 0.9290 | 0.9378 | 14.73 ms |
-| `hybrid_rrf` | 0.7778 | 0.9722 | 0.8773 | 0.8968 | 14.48 ms |
-| `contrastive_trained` (From-scratch proj.) | 0.3889 | 0.5556 | 0.5310 | 0.4795 | 3.33 ms |
-| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.8889** | **0.9722** | **0.9345** | **0.9415** | **15.43 ms** |
+| `tfidf` | 0.8889 | 0.9722 | 0.9340 | 0.9415 | 16.31 ms |
+| `bm25` | 0.8889 | 0.9722 | 0.9290 | 0.9378 | 16.15 ms |
+| `hybrid_rrf` | 0.7778 | 0.9722 | 0.8773 | 0.8968 | 16.46 ms |
+| `contrastive_trained` (From-scratch proj.) | 0.3056 | 0.5000 | 0.4566 | 0.4137 | 3.39 ms |
+| **`hybrid_rrf_reranked` (RRF + Trained MLP)** | **0.8889** | **0.9722** | **0.9336** | **0.9415** | **16.94 ms** |
 
 ---
 

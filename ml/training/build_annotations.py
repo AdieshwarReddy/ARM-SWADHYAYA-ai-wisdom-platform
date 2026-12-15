@@ -450,6 +450,29 @@ _GROUPS: list[dict] = [
             "गलत दिखने के डर से मैं नेतृत्व से पीछे हटता हूँ या फिर अहंकार में रक्षात्मक हो जाता हूँ।",
         ],
     },
+    {
+        "group_id": "grp_shanti_utthana_effort",
+        "themes": ["procrastination", "lack_of_discipline", "lack_of_purpose", "ethical_dilemma", "leadership_challenges"],
+        "pos_story": "story_bhishma_utthana_satya_shanti",
+        "pos_verses": ["mb_12_058_014", "mb_12_160_024", "mb_01_056_033"],
+        "hard_neg_stories": ["story_bhishma_shanti_anushasana", "story_arjuna_restless_mind_abhyasa"],
+        "hard_neg_verses": ["mb_13_116_037", "bg_06_035"],
+        "en": [
+            "What did Bhishma teach Yudhishthira in the Shanti Parva about proactive exertion (utthana) over passive fatalism?",
+            "Why does Mahabharata Shanti Parva pair active effort with unwavering truthfulness (satya) as the foundation of Dharma?",
+            "I keep procrastinating after a setback and blaming luck—what Shanti Parva counsel helps me rebuild honestly?",
+        ],
+        "te": [
+            "విధిని నిందించకుండా ఉత్థానం (చురుకైన కృషి) ద్వారా ముందుకు సాగడం గురించి శాంతిపర్వంలో భీష్ముడు ఏమి బోధించాడు?",
+            "మహాభారత శాంతిపర్వంలో కృషితో పాటు సత్యనిష్ఠ (నాస్తి సత్యాత్పరో ధర్మః) ఎందుకు ధర్మానికి పునాదిగా చెప్పబడింది?",
+            "వైఫల్యం తర్వాత అదృష్టాన్ని నిందిస్తూ వాయిదా వేస్తున్నాను—నిజాయితీగా మళ్ళీ ప్రారంభించడానికి భీష్ముని ఉపదేశం ఏమిటి?",
+        ],
+        "hi": [
+            "महाभारत के शांति पर्व में भीष्म ने दैववाद छोड़कर सक्रिय उद्यम (उत्थान) के बारे में युधिष्ठिर को क्या उपदेश दिया?",
+            "शांति पर्व में सक्रिय प्रयास के साथ सत्य (नास्ति सत्यात्परो धर्मः) को धर्म की नींव क्यों बताया गया है?",
+            "असफलता के बाद मैं भाग्य को कोसते हुए टालमटोल कर रहा हूँ—भीष्म का कौन-सा उपदेश मुझे फिर से ईमानदार पहल करने में मदद करेगा?",
+        ],
+    },
 ]
 
 
