@@ -16,6 +16,7 @@ from backend.app.core.env_isolation import isolate_foreign_venvs
 isolate_foreign_venvs(PROJECT_ROOT)
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from backend.app.core.config import CONFIG
 from backend.app.core.i18n import (
@@ -32,6 +33,8 @@ from backend.app.database.schemas import (
     VerseRecord,
 )
 from backend.app.database.session_store import PrivacySessionStore
+from backend.app.ocr.document_processor import extract_from_uploaded_bytes
+from backend.app.ocr.handwriting_ocr import get_ocr_capabilities, scan_handwritten_image
 from backend.app.personalization.character_explorer import build_character_profiles
 from backend.app.personalization.daily_wisdom import (
     build_offline_corpus_bundle,
@@ -42,6 +45,8 @@ from backend.app.personalization.learning_engine import (
     build_flashcards,
     build_verified_quiz,
 )
+from backend.app.speech.audio_tts import build_web_speech_player_html
+from backend.app.speech.voice_input import get_speech_capabilities, transcribe_audio_bytes
 from backend.app.stories.story_engine import StoryGuidanceEngine
 from backend.app.validation.corpus_validator import (
     VerifiedCorpus,
@@ -340,6 +345,23 @@ def _render_guidance_response(
 
         st.markdown(f"### {get_text(lang, 'sec_reflection')}")
         st.info(_localized(story.reflection_question, lang))
+
+    # Client-side Audio Narration ("Listen")
+    meaning_narration = (
+        _localized(response.supporting_verses[0].meanings, lang)
+        if response.supporting_verses
+        else ""
+    )
+    st.markdown(f"**{get_text(lang, 'listen_heading')}**")
+    components.html(
+        build_web_speech_player_html(
+            story_text=_localized(story.summary, lang),
+            meaning_text=meaning_narration,
+            language=lang,
+            dark_mode=(st.session_state["user_session"].theme_mode == "dark"),
+        ),
+        height=145,
+    )
 
     if response.mode in ("detailed", "research") and response.additional_verses:
         with st.expander(get_text(lang, "sec_additional")):
@@ -689,6 +711,101 @@ def _render_learning_page(
                 st.caption(q.explanation)
 
 
+def _render_multimodal_page(
+    engine: StoryGuidanceEngine, store: PrivacySessionStore, lang: str
+) -> None:
+    st.subheader(get_text(lang, "multimodal_heading"))
+    ocr_caps = get_ocr_capabilities()
+    speech_caps = get_speech_capabilities()
+    st.caption(
+        f"Local Engines — OpenCV: `{ocr_caps.opencv_available}` | "
+        f"Tesseract: `{ocr_caps.tesseract_available}` | "
+        f"TrOCR Cached: `{ocr_caps.trocr_cached}` | "
+        f"faster-whisper: `{speech_caps.faster_whisper_available}`"
+    )
+
+    if "multimodal_draft" not in st.session_state:
+        st.session_state["multimodal_draft"] = ""
+
+    tab_voice, tab_ocr, tab_doc = st.tabs(
+        [
+            get_text(lang, "voice_heading"),
+            get_text(lang, "ocr_heading"),
+            get_text(lang, "doc_heading"),
+        ]
+    )
+
+    with tab_voice:
+        audio_val = st.audio_input(get_text(lang, "voice_heading"))
+        if audio_val is not None:
+            t_res = transcribe_audio_bytes(audio_val.getvalue(), language=lang)
+            if t_res.status == "ok":
+                st.session_state["multimodal_draft"] = t_res.transcript
+                st.success(f"Transcribed ({t_res.duration_seconds}s via {t_res.backend_used}).")
+            else:
+                st.info(t_res.message)
+
+    with tab_ocr:
+        img_file = st.file_uploader(
+            get_text(lang, "ocr_heading"),
+            type=["png", "jpg", "jpeg"],
+            key="ocr_uploader",
+        )
+        if img_file is not None:
+            raw_bytes = img_file.getvalue()
+            scan = scan_handwritten_image(raw_bytes, language=lang)
+            if scan.preprocessed is not None:
+                c1, c2 = st.columns(2)
+                with c1:
+                    st.image(raw_bytes, caption="Original Upload")
+                with c2:
+                    st.image(
+                        scan.preprocessed.processed_image,
+                        caption=f"Preprocessed ({scan.preprocessing_backend}, Otsu={scan.preprocessed.otsu_threshold})",
+                    )
+            for w in scan.warnings:
+                st.warning(w)
+            if scan.status == "ok":
+                st.session_state["multimodal_draft"] = scan.extracted_text
+                st.success(f"Extracted via {scan.backend_used}.")
+            else:
+                st.info(scan.message)
+
+    with tab_doc:
+        doc_file = st.file_uploader(
+            get_text(lang, "doc_heading"),
+            type=["txt", "pdf", "docx"],
+            key="doc_uploader",
+        )
+        if doc_file is not None:
+            doc_res = extract_from_uploaded_bytes(doc_file.name, doc_file.getvalue())
+            if not doc_res.ok:
+                st.error(f"Rejected upload: `{doc_res.error_code}`")
+            else:
+                if doc_res.injection_stripped:
+                    st.warning("Suspicious instruction-like lines were stripped from the uploaded document.")
+                for w in doc_res.warnings:
+                    st.info(w)
+                if doc_res.extracted_text:
+                    st.session_state["multimodal_draft"] = doc_res.extracted_text
+                    st.success(f"Extracted {doc_res.char_count} characters in memory (not saved to disk).")
+
+    st.divider()
+    confirmed_text = st.text_area(
+        get_text(lang, "review_confirm_label"),
+        key="multimodal_draft",
+        height=120,
+    )
+    if st.button(get_text(lang, "submit_confirmed_btn"), type="primary"):
+        resp = engine.answer_problem(
+            raw_query=confirmed_text,
+            language=lang,  # type: ignore[arg-type]
+            mode="detailed",
+            conversation_history=st.session_state["user_session"].conversation_history,
+        )
+        _render_guidance_response(resp, lang, store)
+
+
 def _render_saved_privacy_page(
     corpus: VerifiedCorpus, store: PrivacySessionStore, lang: str
 ) -> None:
@@ -831,6 +948,7 @@ def main() -> None:
             "characters",
             "journal",
             "learning",
+            "multimodal",
             "saved",
             "about",
         ]
@@ -842,6 +960,7 @@ def main() -> None:
             "characters": get_text(lang, "nav_characters"),
             "journal": get_text(lang, "nav_journal"),
             "learning": get_text(lang, "nav_learning"),
+            "multimodal": get_text(lang, "nav_multimodal"),
             "saved": get_text(lang, "nav_saved"),
             "about": get_text(lang, "nav_about"),
         }
@@ -879,6 +998,8 @@ def main() -> None:
         _render_journal_page(store, lang)
     elif page == "learning":
         _render_learning_page(corpus, store, lang)
+    elif page == "multimodal":
+        _render_multimodal_page(engine, store, lang)
     elif page == "saved":
         _render_saved_privacy_page(corpus, store, lang)
     else:

@@ -13,10 +13,11 @@
 
 > **Educational & Reflective Companion Notice:** ADHI TATTVA is an educational and reflective platform. It never claims divine authority and is not a substitute for qualified medical, psychological, financial, or legal professionals.
 
-## Current Phase: Phase 5 — Premium Application
+## Current Phase: Phase 6 — Multimodal Intelligence
 
-- **9-Screen Multilingual Application (`streamlit_app/app.py`):** *Home & Ask Tattva*, *Daily Shloka & Story* (with shareable card), *Scripture Libraries* (4 collections + structural catalogs), *Story Explorer* (Theme + Character filters), *Character Explorer*, *Spiritual Journal* (6 categories), *Learning & Quizzes* (flashcards + verified EN/TE/HI quizzes), *Saved Wisdom & Privacy* (with offline JSON corpus export), and *Sources, Verification & Ethics*.
-- **Multi-Collection Corpus & Ingestion:** 27 verified verses across Bhagavad Gita, 7-Kanda Valmiki Ramayana, Mahabharata, and 5 Sanskrit Pancha Mahakavyas + 14 authentic stories, plus SARIT TEI-XML license gating and Gita–Mahabharata deduplication (`corpus_ingestor.py`).
+- **10-Screen Multilingual Application (`streamlit_app/app.py`):** *Home & Ask Tattva*, *Daily Shloka & Story*, *Scripture Libraries*, *Story Explorer*, *Character Explorer*, *Spiritual Journal*, *Learning & Quizzes*, *Voice, Handwriting & Docs*, *Saved Wisdom & Privacy*, and *Sources, Verification & Ethics*.
+- **Multimodal & Audio Intelligence (`backend/app/ocr/`, `backend/app/speech/`):** Client-side Web Speech API Listen player (`en-IN`, `te-IN`, `hi-IN`), duration-bounded voice capture (`<= 60s`), in-memory image preprocessing (Otsu binarization) + OCR scanner with mandatory user review and CER/WER metrics, and injection-resistant `.txt`/`.docx`/`.pdf` extraction (`<= 5 MB`).
+- **Multi-Collection Corpus & Ingestion:** 27 verified verses across Bhagavad Gita, 7-Kanda Valmiki Ramayana, Mahabharata, and 5 Sanskrit Pancha Mahakavyas + 14 authentic stories, SARIT TEI-XML license gating, and Gita–Mahabharata deduplication (`corpus_ingestor.py`).
 - **Hybrid Retrieval & Grounded RAG:** Okapi BM25 + dense semantic index + Hybrid RRF (`hybrid_retriever.py`), loopback-only local LLM support with `extractive_grounded` fallback (`rag_generator.py`), post-generation citation/safety guards (`response_validator.py`), and multi-turn follow-ups (`conversation_manager.py`).
 - **Privacy & Accessibility:** Ephemeral-default / opt-in SQLite session store (`session_store.py`), Warm Ivory / Deep Navy themes, Large Text mode, and mobile-safe CSS wrapping.
 - **Zero-Budget Compliant:** ₹0 expenditure; zero paid APIs.
