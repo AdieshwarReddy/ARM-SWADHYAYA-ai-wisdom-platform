@@ -13,12 +13,12 @@
 
 > **Educational & Reflective Companion Notice:** ADHI TATTVA is an educational and reflective platform. It never claims divine authority and is not a substitute for qualified medical, psychological, financial, or legal professionals.
 
-## Current Phase: Phase 7 — Custom Training
+## Current Phase: Phase 8 — Free Deployment & Production Readiness
 
 - **10-Screen Multilingual Application (`streamlit_app/app.py`):** *Home & Ask Tattva*, *Daily Shloka & Story*, *Scripture Libraries*, *Story Explorer*, *Character Explorer*, *Spiritual Journal*, *Learning & Quizzes*, *Voice, Handwriting & Docs*, *Saved Wisdom & Privacy*, and *Sources, Verification & Ethics*.
-- **Custom ML Training & Evaluation ([MODEL_CARD.md](MODEL_CARD.md)):** 153 reviewed EN/TE/HI queries split strictly by `paraphrase_group_id` (`train=90`, `val=27`, `test=36`), PyTorch InfoNCE contrastive baseline (`train_contrastive_retriever.py`), PyTorch `MarginRankingLoss` pairwise reranker (`train_reranker.py` achieving **0.9361 MRR** on held-out test queries in **5.18 ms**), and reproducible `multilingual-e5-small` Colab/Kaggle trainer (`train_e5_contrastive_hf.py`).
-- **Multimodal & Audio Intelligence:** Web Speech Listen player (`en-IN`, `te-IN`, `hi-IN`), duration-bounded voice capture (`<= 60s`), Otsu image preprocessing + OCR scanner with CER/WER metrics, and injection-resistant `.txt`/`.docx`/`.pdf` extraction.
-- **Multi-Collection Corpus & Grounded RAG:** 27 verified verses across Bhagavad Gita, 7-Kanda Valmiki Ramayana, Mahabharata, and 5 Sanskrit Pancha Mahakavyas + 14 stories, Okapi BM25 + Hybrid RRF, loopback-only local LLM support with `extractive_grounded` fallback, and post-generation citation/safety guards.
+- **Production, Security & Performance ([SECURITY.md](docs/SECURITY.md), [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md), [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)):** Non-root `deployment/Dockerfile`, GitHub Actions CI (`.github/workflows/ci.yml`), sliding-window rate limiting, XSRF/CORS hardening, `2.07 s` cold start, and `63.69 ms` mean full extractive answer latency.
+- **Custom ML Training & Evaluation ([MODEL_CARD.md](MODEL_CARD.md)):** 153 reviewed EN/TE/HI queries split strictly by `paraphrase_group_id` (`train=90`, `val=27`, `test=36`), PyTorch InfoNCE contrastive baseline, and PyTorch `MarginRankingLoss` pairwise reranker (**0.9361 MRR** on held-out test queries).
+- **Multimodal & Grounded RAG:** Web Speech Listen player (`en-IN`, `te-IN`, `hi-IN`), duration-bounded voice capture, Otsu image preprocessing + OCR scanner with CER/WER metrics, injection-resistant `.txt`/`.docx`/`.pdf` extraction, Okapi BM25 + Hybrid RRF, loopback-only local LLM support with `extractive_grounded` fallback, and post-generation citation/safety guards.
 - **Privacy & Zero-Budget:** Ephemeral-default / opt-in SQLite session store, **₹0** expenditure, zero paid APIs.
 
 ## Quickstart (Local)

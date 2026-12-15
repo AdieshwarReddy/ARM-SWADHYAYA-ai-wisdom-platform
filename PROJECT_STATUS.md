@@ -1,24 +1,18 @@
 # ADHI TATTVA — Project Status
 
 **Last Updated:** 2026-12-15  
-**Current Phase:** Phase 7 — Custom Training (**Completed & Verified Locally**)  
-**Next Milestone:** Phase 8 — Free Deployment (Production Configuration, Security & Performance Checks, Free-Tier Deployment Preparation)
+**Current Phase:** Phase 8 — Free Deployment (**Completed & Verified Locally; Public Publishing Pending User Approval**)  
+**Next Milestone:** Phase 9 — Scalability (Independent FastAPI Backend, Caching, Async Processing, Local Load Testing, 99,000-User Production Architecture)
 
 ---
 
 ## 1. Completed Phases Summary
 
-- **Phase 1 — Foundation:** Modular architecture, licensing research, formal schemas, privacy-first sessions, safety guard, and Streamlit MVP.
-- **Phase 2 — Core Intelligence:** Script language detection, query understanding, Okapi BM25 with Indic subwords, dense semantic index, Hybrid RRF ranking, and 45-query EN/TE/HI benchmark.
-- **Phase 3 — Complete Knowledge Expansion:** 4-collection verified corpus (27 verses across Bhagavad Gita, 7-Kanda Ramayana, Mahabharata, and 5 Pancha Mahakavyas; 14 stories), structural catalogs, SARIT TEI-XML license-gated ingestor, and Gita–Mahabharata deduplication.
-- **Phase 4 — AI Answer Generation:** Grounded RAG context builder, loopback local LLM adapter + deterministic `extractive_grounded` fallback, post-generation citation & safety guards, multi-turn follow-ups, and Research Mode.
-- **Phase 5 — Premium Application:** 9-screen responsive multilingual UI (Daily Wisdom, Character Explorer, 6-category Spiritual Journal, Flashcards & Quizzes, Offline JSON Corpus Export, Accessibility CSS).
-- **Phase 6 — Multimodal Intelligence:** Client-side Web Speech API Listen player, bounded voice capture, Otsu image preprocessing + honest OCR scanner with CER/WER metrics, and injection-resistant TXT/DOCX/PDF extractor.
-- **Phase 7 — Custom Training:**
-  1. **Annotation Dataset (`data/annotations/retrieval_annotations_v1.jsonl`):** 153 reviewed EN/TE/HI queries across 17 paraphrase groups with hard negatives (`train=90`, `val=27`, `test=36` grouped strictly by `paraphrase_group_id`).
-  2. **Trained PyTorch Contrastive Projection (`ml/training/train_contrastive_retriever.py`):** InfoNCE loss (`15.78s` on CPU, `seed=42`, best Val MRR `0.5611`, held-out Test MRR `0.3819` — documented honestly as research baseline).
-  3. **Trained PyTorch Pairwise Reranker (`ml/training/train_reranker.py`, `backend/app/retrieval/reranker.py`):** `MarginRankingLoss` over 6 retrieval features (`4.75s` on CPU, best Val MRR `0.7433`, held-out Test MRR **`0.9361`**, Recall@1 **`0.8889`**, beating all unreranked baselines).
-  4. **HF Pretrained E5 Fine-Tuning Script (`ml/training/train_e5_contrastive_hf.py`):** Ready for `intfloat/multilingual-e5-small` InfoNCE training on Colab/Kaggle free GPU.
+- **Phases 1–7:** Foundation, Hybrid RRF core intelligence, 4-collection verified corpus (27 verses / 14 stories + catalogs + SARIT TEI ingestor), Grounded RAG + safety/citation guards, 9-screen responsive UI, Multimodal OCR/Voice/Web Speech TTS, and 153-query EN/TE/HI dataset + PyTorch Pairwise Reranker (`0.9361` MRR).
+- **Phase 8 — Free Deployment:**
+  1. **Security Hardening & Rate Limiting:** `.streamlit/config.toml` (`enableXsrfProtection = true`, `enableCORS = true`, `maxUploadSize = 5`), `SlidingWindowRateLimiter`, parameterized SQLite, zero raw-problem logging, loopback-only LLM policy, and `docs/SECURITY.md`.
+  2. **Container & CI/CD Readiness:** Non-root `deployment/Dockerfile` with healthcheck, `deployment/.dockerignore`, `.github/workflows/ci.yml`, and `docs/DEPLOYMENT_GUIDE.md`.
+  3. **Performance Profiling (`evaluation/profile_performance.py`, `docs/PERFORMANCE_REPORT.md`):** Measured `2,072.44 ms` cold start, `< 0.01 ms` lookup, `11.35 ms` hybrid retrieval, `63.69 ms` full extractive answer, `46.89 ms` image preprocessing, and `41.55 MB` peak traced memory.
 
 ---
 
@@ -26,21 +20,20 @@
 
 | Check | Command | Observed Result |
 | --- | --- | --- |
-| Contrastive Training | `python ml/training/train_contrastive_retriever.py` | `15.78s` CPU \| Best Epoch `21` \| Best Val MRR `0.5611` |
-| Pairwise Reranker Training | `python ml/training/train_reranker.py` | `4.75s` CPU \| Best Epoch `21` \| Best Val MRR `0.7433` |
-| Held-Out Test Evaluation | `python evaluation/evaluate_phase7_models.py` | `hybrid_rrf_reranked`: **`0.8889` R@1**, **`0.9722` R@3**, **`0.9361` MRR**, **`0.9415` nDCG@3**, **`5.18 ms`** |
-| Full Pytest Suite (Phases 1–7) | `python -m pytest -v` | **`35 passed` in 34.61s** |
+| Full Pytest Suite (Phases 1–8) | `python -m pytest -v` | **`39 passed`** (verified after final edits) |
+| Performance Profiler | `python evaluation/profile_performance.py` | Cold start `2.07 s` \| Full answer `63.69 ms` \| Peak `41.55 MB` |
+| Live Production Launch Probe | `python run_app.py --server.port 8518` | `HEALTH: 200 ok` |
 
 ---
 
-## 3. Known Limitations & Cost Register
+## 3. Known Limitations & Approval Gate
 
-- **From-Scratch Projection vs Pretrained Backbone:** Training dense projections from scratch on 90 queries does not generalize well (`0.3819` Test MRR); pretrained `multilingual-e5-small` fine-tuning (`train_e5_contrastive_hf.py`) requires GPU/network download and is deferred to Colab/Kaggle when approved.
+- **Public Deployment Approval Gate:** Per zero-budget and governance rules, external accounts and public hosting (Streamlit Community Cloud / Hugging Face Spaces) have **not** been published yet and await explicit user approval.
 - **Cost Expenditure:** **₹0** (`COST_REGISTER.md`).
 
 ---
 
-## 4. Next Milestone (Phase 8 — Free Deployment)
+## 4. Next Milestone (Phase 9 — Scalability)
 
-1. Run security audit, dependency check, and cold/warm latency profiling across all features.
-2. Prepare free-tier deployment config (Streamlit Community Cloud / Docker verification) without publishing or creating external accounts until approved.
+1. Build an independent stateless **FastAPI** service (`backend/app/api/`) exposing `/health`, `/v1/guidance`, `/v1/verses`, `/v1/stories`, and `/v1/daily` with async concurrency controls, caching, and circuit breakers.
+2. Run controlled local load tests (`10` -> `100` -> `500` synthetic users) and document actual measured capacity alongside the **99,000-concurrent-user** horizontal production architecture.

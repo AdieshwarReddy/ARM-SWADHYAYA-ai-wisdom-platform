@@ -45,6 +45,7 @@ from backend.app.personalization.learning_engine import (
     build_flashcards,
     build_verified_quiz,
 )
+from backend.app.security.rate_limiter import SlidingWindowRateLimiter
 from backend.app.speech.audio_tts import build_web_speech_player_html
 from backend.app.speech.voice_input import get_speech_capabilities, transcribe_audio_bytes
 from backend.app.stories.story_engine import StoryGuidanceEngine
@@ -66,6 +67,12 @@ def get_corpus_and_engine() -> tuple[VerifiedCorpus, StoryGuidanceEngine]:
 def get_session_store() -> PrivacySessionStore:
     """Return shared privacy-first session store."""
     return PrivacySessionStore()
+
+
+@st.cache_resource
+def get_rate_limiter() -> SlidingWindowRateLimiter:
+    """Return per-session sliding-window rate limiter."""
+    return SlidingWindowRateLimiter(max_requests=25, window_seconds=60.0)
 
 
 def _init_state() -> None:
@@ -489,36 +496,40 @@ def _render_ask_page(
         st.rerun()
 
     if submitted:
-        resp = engine.answer_problem(
-            raw_query=user_problem,
-            language=lang,  # type: ignore[arg-type]
-            mode=response_mode,  # type: ignore[arg-type]
-            work_filter=work_filter,
-            conversation_history=session.conversation_history,
-        )
-        st.session_state["last_response"] = resp
-        if resp.status == "ok" and resp.primary_story is not None:
-            updated_sess = store.append_conversation_turn(
-                session,
-                ConversationTurn(
-                    role="user",
-                    content=user_problem.strip(),
-                    story_id=resp.primary_story.story.story_id,
-                    verse_ids=[v.verse_id for v in resp.supporting_verses],
-                    themes=resp.detected_themes,
-                ),
+        allowed, _retry = get_rate_limiter().allow_request(session.session_id)
+        if not allowed:
+            st.warning(get_text(lang, "rate_limited_error"))
+        else:
+            resp = engine.answer_problem(
+                raw_query=user_problem,
+                language=lang,  # type: ignore[arg-type]
+                mode=response_mode,  # type: ignore[arg-type]
+                work_filter=work_filter,
+                conversation_history=session.conversation_history,
             )
-            updated_sess = store.append_conversation_turn(
-                updated_sess,
-                ConversationTurn(
-                    role="assistant",
-                    content=resp.generated_synthesis,
-                    story_id=resp.primary_story.story.story_id,
-                    verse_ids=[v.verse_id for v in resp.supporting_verses],
-                    themes=resp.detected_themes,
-                ),
-            )
-            st.session_state["user_session"] = updated_sess
+            st.session_state["last_response"] = resp
+            if resp.status == "ok" and resp.primary_story is not None:
+                updated_sess = store.append_conversation_turn(
+                    session,
+                    ConversationTurn(
+                        role="user",
+                        content=user_problem.strip(),
+                        story_id=resp.primary_story.story.story_id,
+                        verse_ids=[v.verse_id for v in resp.supporting_verses],
+                        themes=resp.detected_themes,
+                    ),
+                )
+                updated_sess = store.append_conversation_turn(
+                    updated_sess,
+                    ConversationTurn(
+                        role="assistant",
+                        content=resp.generated_synthesis,
+                        story_id=resp.primary_story.story.story_id,
+                        verse_ids=[v.verse_id for v in resp.supporting_verses],
+                        themes=resp.detected_themes,
+                    ),
+                )
+                st.session_state["user_session"] = updated_sess
 
     if st.session_state.get("last_response") is not None:
         st.divider()
