@@ -1,12 +1,5 @@
----
-title: ARM SWADHYAYA AI
-emoji: 🕉️
-colorFrom: indigo
-colorTo: yellow
-sdk: docker
-app_port: 7860
-pinned: false
----
+**Deployed Link:https://arm-swadhyaya-ai-wisdom-platform.onrender.com/app/ 🕉️**
+
 
 # ARM SWADHYAYA AI (`स्वाध्याय` · `స్వాధ్యాయం`)
 
