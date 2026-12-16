@@ -1,0 +1,17 @@
+.git
+venv
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+data/tmp
+*.db
+*.sqlite
+*.key
+.session_fernet.key
+ml/checkpoints/contrastive_proj_v1.pt
+frontend_react/node_modules
+frontend_react/dist
+logs
+.env
+.env.*

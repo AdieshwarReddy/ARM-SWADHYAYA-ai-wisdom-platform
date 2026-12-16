@@ -14,6 +14,7 @@ from typing import Literal, Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -186,9 +187,19 @@ def create_app() -> FastAPI:
     async def security_headers_middleware(request: Request, call_next):
         resp: Response = await call_next(request)
         resp.headers["X-Content-Type-Options"] = "nosniff"
-        resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Referrer-Policy"] = "no-referrer"
         resp.headers["Permissions-Policy"] = "geolocation=(), payment=()"
+        req_path = request.url.path
+        accept_hdr = request.headers.get("accept", "").lower()
+        is_ui_frameable = req_path.startswith(("/app", "/pwa")) or (
+            req_path == "/" and "text/html" in accept_hdr
+        )
+        if is_ui_frameable:
+            resp.headers["Content-Security-Policy"] = (
+                "frame-ancestors 'self' https://huggingface.co https://*.hf.space"
+            )
+        else:
+            resp.headers["X-Frame-Options"] = "DENY"
         return resp
 
     frontend_dir = Path(CONFIG.data_dir).parent / "frontend"
@@ -200,7 +211,10 @@ def create_app() -> FastAPI:
         app.mount("/app", StaticFiles(directory=str(react_dist_dir), html=True), name="react_app")
 
     @app.get("/")
-    def root() -> dict:
+    def root(request: Request):
+        accept_hdr = request.headers.get("accept", "").lower()
+        if "text/html" in accept_hdr and react_dist_dir.exists():
+            return RedirectResponse(url="/app/", status_code=307)
         return {
             "service": "ADHI TATTVA API",
             "version": CONFIG.version,

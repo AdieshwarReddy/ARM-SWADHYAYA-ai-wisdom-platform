@@ -71,3 +71,33 @@ def test_env_isolation_preserves_active_venv_and_drops_foreign_venv(monkeypatch)
     assert active_site in sys.path
     assert foreign_site not in sys.path
 
+
+def test_root_hf_spaces_dockerfile_metadata_and_browser_redirect() -> None:
+    root = CONFIG.data_dir.parent
+    root_docker = (root / "Dockerfile").read_text(encoding="utf-8")
+    assert "USER adhiuser" in root_docker
+    assert "EXPOSE 7860" in root_docker
+    assert "--port\", \"7860\"" in root_docker
+
+    root_ignore = (root / ".dockerignore").read_text(encoding="utf-8")
+    assert ".session_fernet.key" in root_ignore
+    assert "frontend_react/node_modules" in root_ignore
+    assert "ml/checkpoints/*.pt" not in root_ignore
+
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    assert "sdk: docker" in readme
+    assert "app_port: 7860" in readme
+
+    custom_app = create_app()
+    with TestClient(custom_app) as client:
+        browser_root = client.get("/", headers={"Accept": "text/html"}, follow_redirects=False)
+        assert browser_root.status_code == 307
+        assert browser_root.headers.get("location") == "/app/"
+        assert "https://huggingface.co" in browser_root.headers.get("content-security-policy", "")
+
+        react_resp = client.get("/app/")
+        assert react_resp.status_code == 200
+        assert "https://*.hf.space" in react_resp.headers.get("content-security-policy", "")
+        assert react_resp.headers.get("x-frame-options") is None
+
+
