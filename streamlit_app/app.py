@@ -390,6 +390,26 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
             color: {text_main};
             margin-bottom: 1rem;
         }}
+        @media (max-width: 768px) {{
+            .adhi-hero {{
+                padding: 1rem 1.1rem;
+            }}
+            .adhi-hero h1 {{
+                font-size: 1.42rem;
+            }}
+            .adhi-card, .adhi-shloka-box {{
+                padding: 0.85rem 0.95rem;
+            }}
+        }}
+        @media (max-width: 480px) {{
+            .adhi-hero h1 {{
+                font-size: 1.25rem;
+            }}
+            .stButton > button, .stDownloadButton > button {{
+                width: 100%;
+                font-size: 0.92rem;
+            }}
+        }}
         </style>
         """,
         unsafe_allow_html=True,

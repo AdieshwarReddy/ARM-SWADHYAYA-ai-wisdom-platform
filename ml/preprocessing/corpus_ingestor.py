@@ -12,6 +12,10 @@ from backend.app.database.schemas import VerseRecord
 
 _TEI_NS = {"tei": "http://www.tei-c.org/ns/1.0"}
 _ALLOWED_OPEN_LICENSES = ("cc-by", "cc by", "public domain", "cc0")
+_RESTRICTED_LICENSE_RE = re.compile(
+    r"(non[- ]?commercial|\bby[- ]?nc\b|nc[- ]?sa|nc[- ]?nd|\bno[- ]?derivatives\b|all rights reserved)",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -67,7 +71,10 @@ def parse_sarit_tei_xml(
     if licence_el is None:
         licence_el = root.find(".//availability/licence")
     licence_text = "".join(licence_el.itertext()).strip() if licence_el is not None else ""
-    if not any(tok in licence_text.lower() for tok in _ALLOWED_OPEN_LICENSES):
+    lowered_licence = licence_text.lower()
+    if _RESTRICTED_LICENSE_RE.search(lowered_licence) or not any(
+        tok in lowered_licence for tok in _ALLOWED_OPEN_LICENSES
+    ):
         report.rejected_license.append(
             f"{work_name}: missing or non-open TEI licence ('{licence_text or 'none'}')"
         )

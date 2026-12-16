@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BookOpen, Download, HelpCircle, Users } from "lucide-react";
+import { BookOpen, Download, HelpCircle, Users, Volume2 } from "lucide-react";
 import { api } from "../api";
 import { KnowledgeGraphView } from "../components/KnowledgeGraphView";
 import { VerseCard } from "../components/VerseCard";
@@ -302,6 +302,65 @@ export const DailyAndLearningPage: React.FC<{
               <p className="mt-1 text-xs text-navy/75 dark:text-ivory/75">
                 {loc(c.verse.meanings, lang)}
               </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-gold/40 bg-ivory-card p-4 dark:bg-navy-card">
+        <h3 className="font-bold text-navy dark:text-ivory">
+          Sanskrit Key Terms & Pronunciation (From Verified Passages)
+        </h3>
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {[
+            {
+              term: "निष्काम कर्म",
+              iast: "Niṣkāma Karma (Bhagavad Gita 2.47)",
+              en: "Sincere, dedicated action offered without anxious clinging to results.",
+              te: "ఫలితాలపై ఆత్రుత లేకుండా నిబద్ధతతో కర్తవ్యాన్ని నిర్వర్తించడం.",
+              hi: "फल की चिंता या आसक्ति के बिना पूरी निष्ठा से कर्तव्य कर्म करना।",
+            },
+            {
+              term: "समत्वम्",
+              iast: "Samatvam (Bhagavad Gita 2.48)",
+              en: "Steadiness and equanimity of mind amidst both success and setback.",
+              te: "జయాపజయాలలో మనస్సును సమంగా, స్థిరంగా ఉంచుకోవడం.",
+              hi: "सफलता और असफलता दोनों में मन का संतुलन बनाए रखना।",
+            },
+            {
+              term: "अभ्यास • वैराग्य",
+              iast: "Abhyāsa & Vairāgya (Bhagavad Gita 6.35)",
+              en: "Patient steady practice combined with stepping back from distractions.",
+              te: "ఓపికతో కూడిన నిరంతర అభ్యాసం మరియు అనవసర వ్యామోహాలను తగ్గించుకోవడం.",
+              hi: "धैर्यपूर्ण निरंतर अभ्यास और अनावश्यक भटकावों से दूरी।",
+            },
+            {
+              term: "अनिर्वेदः",
+              iast: "Anirvedaḥ (Valmiki Ramayana 5.12.10)",
+              en: "Unbroken spirit — refusing to give in to despair even after repeated hurdles.",
+              te: "ఎన్ని ఆటంకాలు ఎదురైనా నిరాశకు లొంగని స్థిరమైన ఉత్సాహం.",
+              hi: "कठिनाइयों के बाद भी निराशा को मन पर हावी न होने देना।",
+            },
+          ].map((item) => (
+            <div
+              key={item.iast}
+              className="rounded-xl border border-gold/30 bg-ivory p-3 dark:bg-navy"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-base font-bold text-navy dark:text-ivory">{item.term}</div>
+                  <div className="text-[11px] italic text-saffron">{item.iast}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => speakBrowserText(item[lang] || item.en, lang)}
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-gold/35 px-2 text-xs text-navy dark:text-ivory"
+                >
+                  <Volume2 className="h-3.5 w-3.5 text-saffron" />
+                  Listen
+                </button>
+              </div>
+              <p className="mt-1.5 text-xs text-navy/85 dark:text-ivory/85">{item[lang] || item.en}</p>
             </div>
           ))}
         </div>

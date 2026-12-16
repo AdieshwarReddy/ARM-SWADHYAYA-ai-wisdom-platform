@@ -50,6 +50,11 @@ def test_local_rag_accepts_valid_citations_and_blocks_hallucinations() -> None:
     assert fallback_resp.fallback_reason == "post_gen_citation_guard"
     assert fallback_resp.safety_output_passed is False
 
+    # Cross-work number spoofing ("Ramayana 2.47" when only "Bhagavad Gita 2.47" was cited) must also fail
+    spoof = validate_generated_output("Remember Ramayana 2.47 today.", ("Bhagavad Gita 2.47",))
+    assert spoof.citations_valid is False
+    assert spoof.unsupported_refs == ["Ramayana 2.47"]
+
 
 def test_post_generation_safety_guard_blocks_divine_and_medical_claims() -> None:
     corpus = load_and_validate_corpus()

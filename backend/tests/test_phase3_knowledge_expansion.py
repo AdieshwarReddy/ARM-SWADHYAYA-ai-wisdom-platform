@@ -117,6 +117,14 @@ def test_sarit_tei_xml_enforces_open_license_and_unverified_status() -> None:
     assert rejected.accepted_count == 0
     assert len(rejected.rejected_license) == 1
 
+    nc_tei = open_tei.replace(
+        "Creative Commons Attribution-ShareAlike (CC-BY-SA)",
+        "Creative Commons CC-BY-NC-4.0 Non-Commercial",
+    )
+    rejected_nc = parse_sarit_tei_xml(nc_tei, "km_ragh", "Raghuvamsha")
+    assert rejected_nc.accepted_count == 0
+    assert len(rejected_nc.rejected_license) == 1
+
 
 def test_cross_collection_filters_for_mahabharata_and_mahakavyas() -> None:
     engine = StoryGuidanceEngine(load_and_validate_corpus())

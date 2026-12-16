@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Bookmark,
@@ -24,8 +24,8 @@ interface AskPageProps {
   sessionId?: string;
   savedStoryIds: string[];
   savedVerseIds: string[];
-  focusUploadOnMount?: boolean;
-  focusMicOnMount?: boolean;
+  askIntent?: "problem" | "voice" | "scan" | null;
+  onClearIntent?: () => void;
   onBookmark: (kind: "story" | "verse", itemId: string) => void;
 }
 
@@ -83,14 +83,18 @@ export const AskPage: React.FC<AskPageProps> = ({
   sessionId,
   savedStoryIds,
   savedVerseIds,
+  askIntent,
+  onClearIntent,
   onBookmark,
 }) => {
   const t = UI_COPY[lang];
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<ResponseMode>("detailed");
   const [workFilter, setWorkFilter] = useState("all");
   const [childrenSimple, setChildrenSimple] = useState(false);
+  const [dharmaDecision, setDharmaDecision] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [response, setResponse] = useState<GuidanceResponse | null>(null);
@@ -101,6 +105,18 @@ export const AskPage: React.FC<AskPageProps> = ({
   const [feedbackSent, setFeedbackSent] = useState<"helpful" | "issue" | null>(null);
   const [listeningMic, setListeningMic] = useState(false);
 
+  useEffect(() => {
+    if (!askIntent) return;
+    if (askIntent === "scan") {
+      setUploadNotice("Ready to scan: click 'Scan / Upload' below to select a handwritten photo or .txt/.docx/.pdf.");
+    } else if (askIntent === "voice") {
+      setUploadNotice("Ready for voice: click 'Voice' below to dictate in EN / TE / HI (editable before submitting).");
+    } else if (askIntent === "problem") {
+      textareaRef.current?.focus();
+    }
+    onClearIntent?.();
+  }, [askIntent, onClearIntent]);
+
   const submitQuery = async (overrideText?: string) => {
     const q = (overrideText ?? query).trim();
     if (!q) return;
@@ -109,10 +125,15 @@ export const AskPage: React.FC<AskPageProps> = ({
     setCopied(false);
     setFeedbackSent(null);
     try {
-      const effectiveMode: ResponseMode = childrenSimple ? "story_only" : mode;
+      const effectiveMode: ResponseMode = childrenSimple
+        ? "story_only"
+        : dharmaDecision && mode === "detailed"
+          ? "research"
+          : mode;
+      const effectiveQuery = dharmaDecision ? `Ethical dharma dilemma: ${q}` : q;
       const res = await api.askGuidance(
         {
-          query: q,
+          query: effectiveQuery,
           language: lang,
           mode: effectiveMode,
           work_filter: workFilter,
@@ -305,9 +326,20 @@ export const AskPage: React.FC<AskPageProps> = ({
             />
             Children&apos;s Story View
           </label>
+
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gold/40 px-2.5 py-1.5 font-medium text-navy dark:text-ivory">
+            <input
+              type="checkbox"
+              checked={dharmaDecision}
+              onChange={(e) => setDharmaDecision(e.target.checked)}
+              className="accent-sage"
+            />
+            Dharma Decision Mode
+          </label>
         </div>
 
         <textarea
+          ref={textareaRef}
           rows={3}
           maxLength={2000}
           value={query}

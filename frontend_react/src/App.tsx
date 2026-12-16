@@ -28,6 +28,7 @@ export const App: React.FC = () => {
   const [dailyVerse, setDailyVerse] = useState<VerseRecord | null>(null);
   const [dailyStory, setDailyStory] = useState<StoryRecord | null>(null);
   const [session, setSession] = useState<UserSessionRecord | null>(null);
+  const [askIntent, setAskIntent] = useState<"problem" | "voice" | "scan" | null>(null);
 
   const t = UI_COPY[lang];
 
@@ -183,8 +184,13 @@ export const App: React.FC = () => {
               dailyStory={dailyStory}
               onNavigate={setTab}
               onQuickAction={(action) => {
-                if (action === "library") setTab("library");
-                else setTab("ask");
+                if (action === "library") {
+                  setAskIntent(null);
+                  setTab("library");
+                } else {
+                  setAskIntent(action);
+                  setTab("ask");
+                }
               }}
             />
           )}
@@ -194,6 +200,8 @@ export const App: React.FC = () => {
               sessionId={session?.session_id}
               savedStoryIds={session?.saved_story_ids || []}
               savedVerseIds={session?.saved_verse_ids || []}
+              askIntent={askIntent}
+              onClearIntent={() => setAskIntent(null)}
               onBookmark={handleToggleBookmark}
             />
           )}
