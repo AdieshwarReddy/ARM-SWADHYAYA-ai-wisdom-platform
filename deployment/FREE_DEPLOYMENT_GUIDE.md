@@ -17,12 +17,12 @@
 
 ## 2. Evaluated Free-Tier Platforms (₹0 Expenditure)
 
-### Option A — Hugging Face Spaces (Docker Space, Recommended Full-Stack MVP)
-- **Dockerfile:** `deployment/Dockerfile.hf-spaces` (builds React `/app/` + serves FastAPI `/v1/*` + `/pwa/` on port `7860`, non-root `adhiuser`, CPU-only PyTorch).
-- **Suitability:** Runs the complete React + FastAPI + SQLite + RerankerV2 stack in one container at `₹0` on free CPU-basic hardware (`2 vCPU`, `16 GB RAM`, ephemeral filesystem unless persistent storage is attached).
+### Option A — Render Free Web Service (`₹0` No Card, Recommended Full-Stack React UI) & HF Spaces Note
+- **Manifests:** Root [Dockerfile](../Dockerfile) & [render.yaml](../render.yaml) (`plan: free`, builds React `/app/` + serves FastAPI `/v1/*` + `/pwa/`, binds dynamic `$PORT`, non-root `adhiuser`, CPU-only PyTorch).
+- **Suitability:** Runs the complete React + FastAPI + SQLite + RerankerV2 stack in one free Docker container (`750 hrs/month`, `512 MB RAM`, no credit card required on Render's free tier; peak runtime memory measured locally at `242.86 MB`).
+- **Update on Hugging Face Docker Spaces:** Hugging Face shifted custom Docker Spaces behind paid PRO subscriptions (`$9/mo`), so **Render Free Web Service** is now the recommended `₹0` host for the full-stack React + FastAPI build.
 - **Caveats:**
-  - Free-tier Spaces sleep after inactivity (cold start ~13s measured locally).
-  - Container disk resets on Space rebuilds/restarts — set `ADHI_SESSION_KEY` via Space Secrets if temporary opted-in SQLite sessions are used, and disclose ephemeral storage.
+  - Render Free instances spin down after `15` minutes of inactivity (~`50s` cold start on next request) and reset ephemeral disk on redeploy.
   - Tesseract/Whisper native packages are absent unless explicitly added to the Dockerfile `apt-get` layer.
 
 ### Option B — Streamlit Community Cloud (`streamlit_app/app.py`)

@@ -77,7 +77,12 @@ def test_root_hf_spaces_dockerfile_metadata_and_browser_redirect() -> None:
     root_docker = (root / "Dockerfile").read_text(encoding="utf-8")
     assert "USER adhiuser" in root_docker
     assert "EXPOSE 7860" in root_docker
-    assert "--port\", \"7860\"" in root_docker
+    assert "run_api.py" in root_docker
+
+    render_yaml = (root / "render.yaml").read_text(encoding="utf-8")
+    assert "runtime: docker" in render_yaml
+    assert "plan: free" in render_yaml
+    assert "healthCheckPath: /ready" in render_yaml
 
     root_ignore = (root / ".dockerignore").read_text(encoding="utf-8")
     assert ".session_fernet.key" in root_ignore

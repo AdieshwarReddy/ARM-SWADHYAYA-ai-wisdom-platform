@@ -62,7 +62,7 @@ Frontend, Backend, and Database already run **together inside one process** on p
 
 Full details live in [deployment/FREE_DEPLOYMENT_GUIDE.md](deployment/FREE_DEPLOYMENT_GUIDE.md):
 
-- **Option 1 — Hugging Face Spaces (Docker, Recommended Full-Stack React UI):** Create a new **Docker Space** (`₹0` CPU Basic, 16 GB RAM) connected to this GitHub repo — Hugging Face automatically reads the root [Dockerfile](Dockerfile) (`EXPOSE 7860`), builds the exact **ARM SWADHYAYA AI** React SPA + FastAPI backend in one container, and redirects `/` straight to `/app/`. Optionally set `ADHI_SESSION_KEY` in Space Secrets if persistent SQLite storage is enabled.
+- **Option 1 — Render Web Service (Docker, Recommended Full-Stack React UI, ₹0 No Card):** Sign in at `https://render.com` with GitHub → **New + → Web Service** → select this repository (`ARM-SWADHYAYA-ai-wisdom-platform`). Render reads [render.yaml](render.yaml) & [Dockerfile](Dockerfile) (`plan: free`, `512 MB RAM`, no credit card required), builds the **ARM SWADHYAYA AI** React SPA + FastAPI backend, and opens `/` straight into `/app/`. *(Note: Hugging Face Docker Spaces now require a paid PRO plan; Streamlit Cloud below remains ₹0 for the Streamlit UI.)*
 - **Option 2 — Streamlit Community Cloud:** Connect GitHub repo → set **Main file path** to `streamlit_app/app.py` (root `requirements.txt` supports Python 3.11–3.14 via `--extra-index-url https://download.pytorch.org/whl/cpu`).
 - **Option 3 — Cloudflare Pages + External Backend:** Static hosts cannot run Python/FastAPI; build `frontend_react` with `VITE_API_BASE_URL=https://<your-backend-url>` and set `CORS_ALLOW_ORIGINS=https://<your-pages-url>` on the backend.
 

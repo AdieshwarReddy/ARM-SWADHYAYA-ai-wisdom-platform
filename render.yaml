@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: arm-swadhyaya-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ready
+    envVars:
+      - key: DEFAULT_LANGUAGE
+        value: en
