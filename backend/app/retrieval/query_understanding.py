@@ -51,6 +51,33 @@ _STORY_INTENT_RE = re.compile(
 )
 
 
+_ROMAN_INDIC_HINTS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b(bhayam|dar|darr)\b", re.IGNORECASE), "fear failure"),
+    (re.compile(r"\b(kopam|gussa|krodh)\b", re.IGNORECASE), "anger temper"),
+    (re.compile(r"\b(udyoga|udyogam|naukri)\b", re.IGNORECASE), "career job"),
+    (re.compile(r"\b(chinta|pareshaan|pareshan|tanaav|aandolana)\b", re.IGNORECASE), "anxiety worry"),
+    (re.compile(r"\b(pariksha|chaduvu)\b", re.IGNORECASE), "exam study academic"),
+    (re.compile(r"\b(dukham|dukh|baadha|baadha)\b", re.IGNORECASE), "grief sorrow"),
+    (re.compile(r"\b(irshya|asuya|jalna)\b", re.IGNORECASE), "jealousy comparison"),
+    (re.compile(r"\b(ahankar|garvam)\b", re.IGNORECASE), "ego humility"),
+    (re.compile(r"\b(kutumbam|parivaar|parivar)\b", re.IGNORECASE), "family relationships"),
+    (re.compile(r"\b(dharmam|nyayam|satyam)\b", re.IGNORECASE), "dharma ethics"),
+    (re.compile(r"\b(shanti|manashanti)\b", re.IGNORECASE), "peace equanimity"),
+    (re.compile(r"\b(ekagrata|alasya|badhakam)\b", re.IGNORECASE), "procrastination focus"),
+)
+
+
+def expand_roman_indic_hints(text: str) -> tuple[str, bool]:
+    """Append canonical English keywords when unambiguous Roman Telugu or Hinglish terms match."""
+    hints: list[str] = []
+    for pattern, expansion in _ROMAN_INDIC_HINTS:
+        if pattern.search(text):
+            hints.append(expansion)
+    if not hints:
+        return text, False
+    return f"{text} {' '.join(hints)}".strip(), True
+
+
 @dataclass(frozen=True)
 class QueryAnalysis:
     """Structured understanding of the user's input prior to retrieval."""
@@ -61,6 +88,7 @@ class QueryAnalysis:
     detected_themes: list[str] = field(default_factory=list)
     mentioned_characters: list[str] = field(default_factory=list)
     requested_verse_refs: tuple[str, ...] = ()
+    roman_indic_expanded: bool = False
 
 
 def normalize_query(text: str) -> str:
@@ -71,9 +99,10 @@ def normalize_query(text: str) -> str:
 
 def analyze_query(raw_query: str) -> QueryAnalysis:
     """Extract normalized text, language, intent, themes, and characters."""
-    norm = normalize_query(raw_query)
+    raw_norm = normalize_query(raw_query)
+    norm, expanded_roman = expand_roman_indic_hints(raw_norm)
     lowered = norm.lower()
-    lang = detect_query_language(norm)
+    lang = detect_query_language(raw_norm)
     themes = classify_problem_themes(norm)
 
     characters = [
@@ -84,13 +113,13 @@ def analyze_query(raw_query: str) -> QueryAnalysis:
             for pat in patterns
         )
     ]
-    verse_refs = tuple(_EXPLICIT_VERSE_NUM_RE.findall(norm))
+    verse_refs = tuple(_EXPLICIT_VERSE_NUM_RE.findall(raw_norm))
 
-    if _SCRIPTURE_LOOKUP_RE.search(norm) or verse_refs:
+    if _SCRIPTURE_LOOKUP_RE.search(raw_norm) or verse_refs:
         intent = "scripture_lookup"
     elif characters and not themes:
         intent = "character_inquiry"
-    elif _STORY_INTENT_RE.search(norm):
+    elif _STORY_INTENT_RE.search(raw_norm):
         intent = "story_request"
     else:
         intent = "life_problem_guidance"
@@ -102,5 +131,6 @@ def analyze_query(raw_query: str) -> QueryAnalysis:
         detected_themes=themes,
         mentioned_characters=characters,
         requested_verse_refs=verse_refs,
+        roman_indic_expanded=expanded_roman,
     )
 

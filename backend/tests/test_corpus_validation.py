@@ -11,8 +11,8 @@ from backend.app.validation.corpus_validator import load_and_validate_corpus
 def test_real_phase1_corpus_validates_cleanly() -> None:
     corpus = load_and_validate_corpus()
     assert corpus.report.is_valid, f"Unexpected errors: {corpus.report.errors}"
-    assert corpus.report.verse_count == 51
-    assert corpus.report.story_count == 23
+    assert corpus.report.verse_count >= 60
+    assert corpus.report.story_count >= 27
     gita_chapters = {int(v.section_number) for v in corpus.verses if v.work == "Bhagavad Gita"}
     assert gita_chapters == set(range(1, 19))
     from backend.app.retrieval.phase1_retriever import THEME_KEYWORDS

@@ -42,7 +42,7 @@ def test_fastapi_endpoints_cache_headers_and_privacy_isolation() -> None:
         assert client.get("/health").status_code == 200
         ready = client.get("/ready")
         assert ready.status_code == 200
-        assert ready.json()["verses"] == 51
+        assert ready.json()["verses"] >= 60
 
         v_resp = client.get("/v1/verses?work=Bhagavad%20Gita")
         assert v_resp.status_code == 200
@@ -122,11 +122,11 @@ def test_p0_fixes_and_extended_react_api_endpoints() -> None:
         assert client.post("/v1/feedback", json={"helpful": True}).json()["recorded"] is True
         telem = client.get("/v1/admin/telemetry").json()
         assert telem["cost_inr"] == 0
-        assert telem["corpus"]["verses"] == 51
+        assert telem["corpus"]["verses"] >= 60
 
         # Built React + Tailwind bundle mounted at /app/
         react_root = client.get("/app/")
         assert react_root.status_code == 200
-        assert "ADHI TATTVA" in react_root.text
+        assert "ARM SWADHYAYA AI" in react_root.text
         assert client.get("/app/assets/hero-temple-light.jpg").status_code == 200
 

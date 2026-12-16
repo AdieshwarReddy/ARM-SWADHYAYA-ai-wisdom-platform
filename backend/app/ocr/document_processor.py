@@ -12,7 +12,7 @@ from typing import Optional
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB hard cap
 MAX_DOCX_UNCOMPRESSED_BYTES = 20 * 1024 * 1024  # Zip-bomb protection
-ALLOWED_DOC_EXTENSIONS = (".txt", ".pdf", ".docx", ".png", ".jpg", ".jpeg")
+ALLOWED_DOC_EXTENSIONS = (".txt", ".pdf", ".docx", ".png", ".jpg", ".jpeg", ".webp")
 
 _INJECTION_LINE_RE = re.compile(
     r"(ignore\s+(all\s+)?previous\s+instructions|"
@@ -121,7 +121,16 @@ def extract_from_uploaded_bytes(
             ok=False, file_type=ext, error_code="file_too_large"
         )
 
-    if ext in (".png", ".jpg", ".jpeg"):
+    if ext in (".png", ".jpg", ".jpeg", ".webp"):
+        valid_img = (
+            (ext == ".png" and data.startswith(b"\x89PNG\r\n\x1a\n"))
+            or (ext in (".jpg", ".jpeg") and data.startswith(b"\xff\xd8\xff"))
+            or (ext == ".webp" and data.startswith(b"RIFF") and data[8:12] == b"WEBP")
+        )
+        if not valid_img:
+            return DocumentExtractionResult(
+                ok=False, file_type=ext, error_code="invalid_magic_bytes"
+            )
         return DocumentExtractionResult(
             ok=True,
             file_type=ext,

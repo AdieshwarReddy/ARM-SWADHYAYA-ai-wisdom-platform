@@ -30,6 +30,8 @@ env/
 .env
 .env.local
 .env.*.local
+*.key
+.session_fernet.key
 
 # Local databases & temporary user uploads
 *.db

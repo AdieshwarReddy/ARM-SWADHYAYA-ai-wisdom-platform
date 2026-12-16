@@ -1,0 +1,32 @@
+# Hugging Face Spaces / Single-Container Full-Stack Build (Port 7860, Non-Root, ₹0 CPU Tier)
+FROM node:20-slim AS frontend-builder
+WORKDIR /web
+COPY frontend_react/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend_react/ ./
+RUN npm run build
+
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN useradd --create-home --shell /bin/bash adhiuser
+
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r /app/requirements.txt
+
+COPY . /app
+COPY --from=frontend-builder /web/dist /app/frontend_react/dist
+RUN chown -R adhiuser:adhiuser /app
+
+USER adhiuser
+EXPOSE 7860
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/ready', timeout=4)" || exit 1
+
+CMD ["python", "run_api.py", "--host", "0.0.0.0", "--port", "7860", "--workers", "1"]

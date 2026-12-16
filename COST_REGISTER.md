@@ -3,14 +3,14 @@
 **Currency:** INR (₹) / USD ($)  
 **Zero-Budget Policy:** Target **₹0** additional expenditure for development and initial deployment.
 
-## 1. Actual Expenditure (Phases 1 → 10 Complete)
+## 1. Actual Expenditure (Phases 1 → 10 & Milestones 1 → 8 Complete)
 
 | Date | Item | Provider / Tool | Cost (INR) | Notes |
 | --- | --- | --- | --- | --- |
-| 2026-12-15 | Local Python, Git, Streamlit, FastAPI, Uvicorn, PyTorch (CPU), scikit-learn, SQLite | Open-Source / Local Machine | ₹0 | All Phases 1–10 development, training, load testing, and pytest checks run locally |
-| 2026-12-15 | Public-domain Sanskrit & historical translation corpus (`51` verses, `23` stories, `306` EN/TE/HI annotations) | Wikisource / Internet Archive / Project-Authored CC-BY-4.0 Summaries | ₹0 | Zero paid datasets or paid LLM/OCR/Speech APIs used |
-| 2026-12-15 | Zero-build decoupled PWA client (`frontend/`) & Docker/CI templates | Pure HTML/CSS/JS + GitHub Actions | ₹0 | Compatible with free GitHub Pages / Cloudflare Pages static tiers |
-| **Total Actual Spend** | | | **₹0** | **100% Zero-Budget Compliant** |
+| 2026-12-16 | Local Python, Git, Streamlit, FastAPI, Uvicorn, PyTorch (CPU), scikit-learn, Cryptography (Fernet), SQLite | Open-Source / Local Machine | ₹0 | All Phases 1–10 and Milestones 1–8 development, training, load testing, encryption, and pytest checks run locally |
+| 2026-12-16 | Public-domain Sanskrit & historical translation corpus (`60` verses, `27` stories, `378` v2 + `306` v1 EN/TE/HI annotations) | Wikisource / Internet Archive / Project-Authored CC-BY-4.0 Summaries | ₹0 | Zero paid datasets or paid LLM/OCR/Speech APIs used |
+| 2026-12-16 | Split React SPA (`frontend_react/dist/`, `2.38 MB`), PWA (`frontend/`), pure-Python `pypdf`, & HF Spaces/Cloudflare manifests | React/Vite/Tailwind + Pure-Python OSS | ₹0 | Compatible with free HF Spaces Docker (`7860`), Streamlit Cloud (`deployment/requirements-cloud.txt`), and static Pages + `VITE_API_BASE_URL` |
+| **Total Actual Spend** | | | **₹0** | **100% Zero-Budget Compliant (No External Paid Hosting Activated)** |
 
 ## 2. Potential Future Infrastructure Costs (Informational Only — Not Activated)
 

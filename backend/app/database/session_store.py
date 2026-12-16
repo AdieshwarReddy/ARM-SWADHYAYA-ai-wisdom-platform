@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
+
+from cryptography.fernet import Fernet, InvalidToken
 
 from backend.app.core.config import CONFIG
 from backend.app.database.schemas import (
@@ -28,16 +31,57 @@ def generate_session_id() -> str:
 
 
 class PrivacySessionStore:
-    """Manages anonymous user sessions with strict opt-in consent and data isolation."""
+    """Manages anonymous user sessions with strict opt-in consent, encryption at rest, and isolation."""
+
+    _ENC_PREFIX = "ENC1:"
 
     def __init__(
         self,
         db_path: Optional[Path] = None,
         retention_days: int = CONFIG.session_retention_days,
+        encryption_key: Optional[bytes] = None,
     ) -> None:
         self.db_path = db_path or CONFIG.session_db_path
         self.retention_days = retention_days
+        self._explicit_key = encryption_key
+        self._fernet: Optional[Fernet] = None
         self._ephemeral_sessions: dict[str, UserSessionRecord] = {}
+
+    def _get_fernet(self) -> Fernet:
+        if self._fernet is not None:
+            return self._fernet
+        key_bytes: Optional[bytes] = self._explicit_key
+        if key_bytes is None:
+            env_key = os.getenv("ADHI_SESSION_KEY", "").strip()
+            if env_key:
+                key_bytes = env_key.encode("ascii")
+        if key_bytes is None:
+            key_path = self.db_path.parent / ".session_fernet.key"
+            if key_path.exists():
+                key_bytes = key_path.read_bytes().strip()
+            else:
+                self.db_path.parent.mkdir(parents=True, exist_ok=True)
+                key_bytes = Fernet.generate_key()
+                key_path.write_bytes(key_bytes)
+                try:
+                    os.chmod(key_path, 0o600)
+                except OSError:
+                    pass
+        self._fernet = Fernet(key_bytes)
+        return self._fernet
+
+    def _encrypt_payload(self, plaintext_json: str) -> str:
+        token = self._get_fernet().encrypt(plaintext_json.encode("utf-8")).decode("ascii")
+        return f"{self._ENC_PREFIX}{token}"
+
+    def _decrypt_payload(self, stored_payload: str) -> Optional[str]:
+        if stored_payload.startswith(self._ENC_PREFIX):
+            token = stored_payload[len(self._ENC_PREFIX) :].encode("ascii")
+            try:
+                return self._get_fernet().decrypt(token).decode("utf-8")
+            except InvalidToken:
+                return None
+        return stored_payload
 
     def _ensure_db(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -92,7 +136,10 @@ class PrivacySessionStore:
         if expires_at and datetime.fromisoformat(expires_at) < datetime.now(timezone.utc):
             self.delete_session(session_id)
             return None
-        return UserSessionRecord.model_validate_json(payload_json)
+        plaintext_json = self._decrypt_payload(payload_json)
+        if plaintext_json is None:
+            return None
+        return UserSessionRecord.model_validate_json(plaintext_json)
 
     def set_consent(self, session: UserSessionRecord, granted: bool) -> UserSessionRecord:
         """Enable or revoke persistent local SQLite storage with explicit consent."""
@@ -192,6 +239,21 @@ class PrivacySessionStore:
         updated = session.model_copy(update={"reflections": [*session.reflections, entry]})
         return self._save_session_state(updated)
 
+    def delete_reflection(
+        self,
+        session: UserSessionRecord,
+        reflection_id: str,
+    ) -> UserSessionRecord:
+        """Delete a single reflection entry from memory or consented SQLite."""
+        updated = session.model_copy(
+            update={
+                "reflections": [
+                    r for r in session.reflections if r.reflection_id != reflection_id
+                ]
+            }
+        )
+        return self._save_session_state(updated)
+
     def record_quiz_score(
         self, session: UserSessionRecord, score: int, total: int
     ) -> UserSessionRecord:
@@ -255,7 +317,7 @@ class PrivacySessionStore:
                 """,
                 (
                     session.session_id,
-                    session.model_dump_json(),
+                    self._encrypt_payload(session.model_dump_json()),
                     _utc_now_iso(),
                     expires,
                 ),

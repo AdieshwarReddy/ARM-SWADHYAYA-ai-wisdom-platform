@@ -4,8 +4,10 @@ import {
   ConversationTurn,
   GuidanceResponse,
   Lang,
+  LibraryCollection,
   ResponseMode,
   StoryRecord,
+  SourceRecord,
   UserSessionRecord,
   VerseRecord,
 } from "./types";
@@ -29,9 +31,13 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getDaily: () => requestJson<{ date: string; verse: VerseRecord; story: StoryRecord | null }>("/v1/daily"),
-  getVerses: (work = "all", limit = 100) =>
+  getLibraryCollections: () =>
+    requestJson<{ corpus_verses: number; corpus_stories: number; items: LibraryCollection[] }>(
+      "/v1/library/collections"
+    ),
+  getVerses: (work = "all", limit = 200, section = "all") =>
     requestJson<{ total: number; items: VerseRecord[] }>(
-      `/v1/verses?work=${encodeURIComponent(work)}&limit=${limit}`
+      `/v1/verses?work=${encodeURIComponent(work)}&section=${encodeURIComponent(section)}&limit=${limit}`
     ),
   getStories: (theme = "all", work = "all") =>
     requestJson<{ total: number; items: StoryRecord[] }>(
@@ -69,18 +75,21 @@ export const api = {
       work_filter: string;
       history: ConversationTurn[];
     },
-    sessionToken?: string
+    sessionToken?: string,
+    signal?: AbortSignal
   ) =>
     requestJson<GuidanceResponse>("/v1/guidance", {
       method: "POST",
       body: JSON.stringify(payload),
       headers: sessionToken ? { "X-Session-Token": sessionToken } : undefined,
+      signal,
     }),
   uploadDocument: (filename: string, contentBase64: string) =>
     requestJson<{
       ok: boolean;
       file_type: string;
       extracted_text: string;
+      char_count?: number;
       injection_stripped: boolean;
       requires_ocr: boolean;
       error_code?: string | null;
@@ -89,7 +98,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ filename, content_base64: contentBase64 }),
     }),
-  scanImageOcr: (imageBase64: string, language: Lang) =>
+  scanImageOcr: (imageBase64: string, language: Lang, rotateDegrees: 0 | 90 | 180 | 270 = 0) =>
     requestJson<{
       status: string;
       extracted_text: string;
@@ -100,10 +109,20 @@ export const api = {
       warnings: string[];
     }>("/v1/multimodal/ocr", {
       method: "POST",
-      body: JSON.stringify({ image_base64: imageBase64, language }),
+      body: JSON.stringify({
+        image_base64: imageBase64,
+        language,
+        rotate_degrees: rotateDegrees,
+      }),
     }),
   transcribeVoice: (audioBase64: string, language: Lang) =>
-    requestJson<{ status: string; transcript: string; message: string }>("/v1/multimodal/voice", {
+    requestJson<{
+      status: string;
+      transcript: string;
+      duration_seconds: number;
+      backend_used: string;
+      message: string;
+    }>("/v1/multimodal/voice", {
       method: "POST",
       body: JSON.stringify({ audio_base64: audioBase64, language }),
     }),
@@ -136,6 +155,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  deleteReflection: (sid: string, reflectionId: string) =>
+    requestJson<UserSessionRecord>(`/v1/session/${sid}/reflection/${reflectionId}`, {
+      method: "DELETE",
+    }),
   recordQuiz: (sid: string, score: number, total: number) =>
     requestJson<UserSessionRecord>(`/v1/session/${sid}/quiz`, {
       method: "POST",
@@ -149,7 +172,15 @@ export const api = {
       body: JSON.stringify({ helpful }),
     }),
   getAdminTelemetry: () => requestJson<AdminTelemetry>("/v1/admin/telemetry"),
-  getSources: () => requestJson<{ sources?: { source_id: string; title: string; license: string; status: string }[] }>("/v1/sources"),
+  getSources: () => requestJson<{ sources?: SourceRecord[] }>("/v1/sources"),
+  crossScriptureCompare: (theme: string) =>
+    requestJson<{
+      theme: string;
+      bridge_count: number;
+      bridges: { node_id: string; label: string; node_type: string; work: string }[];
+      stories_by_work: Record<string, StoryRecord[]>;
+      verses_by_work: Record<string, VerseRecord[]>;
+    }>(`/v1/research/cross-scripture?theme=${encodeURIComponent(theme)}`),
 };
 
 export function fileToBase64(file: File): Promise<string> {

@@ -48,11 +48,16 @@ def _otsu_threshold_numpy(gray: np.ndarray) -> int:
 
 
 def preprocess_handwriting_bytes(
-    image_bytes: bytes, max_side: int = 1600
+    image_bytes: bytes, max_side: int = 1600, rotate_degrees: int = 0
 ) -> PreprocessedImageResult:
-    """Preprocess an uploaded photo (orientation fix, denoise, contrast, binarization) in memory."""
+    """Preprocess an uploaded photo (orientation/rotation, denoise, contrast, binarization) in memory."""
     with Image.open(io.BytesIO(image_bytes)) as img:
         oriented = ImageOps.exif_transpose(img).convert("RGB")
+
+    rot = rotate_degrees % 360
+    if rot in (90, 180, 270):
+        # Clockwise user rotation maps cleanly to negative Pillow counter-clockwise angle.
+        oriented = oriented.rotate(-rot, expand=True)
 
     # Aspect-preserving resize to prevent memory spikes on high-res mobile photos.
     w, h = oriented.size

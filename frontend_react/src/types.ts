@@ -5,10 +5,44 @@ export type NavTab =
   | "ask"
   | "library"
   | "stories"
+  | "characters"
   | "daily"
   | "learning"
   | "journal"
+  | "saved"
+  | "research"
+  | "settings"
+  | "about"
   | "admin";
+
+export interface SourceRecord {
+  source_id: string;
+  title: string;
+  author?: string;
+  work?: string;
+  edition?: string;
+  license: string;
+  status: string;
+  url?: string;
+  redistribution_permitted?: boolean;
+  notes?: string;
+}
+
+export interface RecentConversationPreview {
+  id: string;
+  title: string;
+  lang: Lang;
+  timestamp: string;
+  response?: GuidanceResponse | null;
+}
+
+export interface ComposerSubmitPayload {
+  query: string;
+  workFilter: string;
+  mode: ResponseMode;
+  childrenSimple: boolean;
+  dharmaDecision: boolean;
+}
 
 export interface MultilingualText {
   en: string;
@@ -101,12 +135,38 @@ export interface GuidanceResponse {
   response_latency_ms: number;
 }
 
+export interface CollectionSectionInfo {
+  section_number: string;
+  section_name: string;
+  verse_count: number;
+}
+
+export interface LibraryCollection {
+  key: string;
+  title: string;
+  attribution: string;
+  edition_note: string;
+  description: string;
+  section_label: string;
+  expected_sections_total: number;
+  covered_sections_count: number;
+  sections: CollectionSectionInfo[];
+  verified_verses: number;
+  expected_verses_total: number | null;
+  completeness_pct: number | null;
+  verified_stories: number;
+  languages: string[];
+  license: string;
+  verification_status: "complete" | "partial_starter_corpus";
+}
+
 export interface CharacterProfile {
   name: string;
   works: string[];
   themes: string[];
   stories: StoryRecord[];
   verses: VerseRecord[];
+  kg_relations?: { relation: string; target_label: string; target_type: string }[];
 }
 
 export interface ReflectionNote {

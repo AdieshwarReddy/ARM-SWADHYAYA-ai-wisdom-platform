@@ -68,8 +68,13 @@ THEME_KEYWORDS: dict[str, tuple[str, ...]] = {
         "irritated",
         "frustrated",
         "shout",
+        "yell",
+        "yelling",
         "temper",
         "lost my temper",
+        "short-tempered",
+        "resentment",
+        "outburst",
         "కోపం",
         "ఆగ్రహం",
         "విసుగు",
@@ -101,6 +106,10 @@ THEME_KEYWORDS: dict[str, tuple[str, ...]] = {
         "comparison",
         "everyone around me",
         "others are getting",
+        "friends are getting",
+        "classmates",
+        "left behind",
+        "seeing others",
         "ఈర్ష్య",
         "పోలిక",
         "అందరికీ",
@@ -195,15 +204,25 @@ THEME_KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
     "financial_difficulties": (
         "financial",
+        "financial loss",
+        "money loss",
+        "business loss",
+        "lost money",
         "money",
         "salary",
         "income",
         "savings",
-        "loss",
+        "debt",
+        "loan",
+        "loans",
+        "bankrupt",
+        "poverty",
         "ఆర్థిక",
         "డబ్బు",
+        "అప్పు",
         "आर्थिक",
         "पैसा",
+        "कर्ज",
     ),
     "lack_of_discipline": (
         "discipline",
@@ -380,16 +399,35 @@ _THEME_PATTERNS: dict[str, tuple[re.Pattern[str] | str, ...]] = {
 }
 
 
+_NEGATION_WINDOW_RE = re.compile(
+    r"(?:\b(?:not|no|never|neither|nor|don't|do not|didn't|did not|isn't|aren't)\b|"
+    r"(?:కాదు|లేదు|నहीं|मत))\s*(?:\S+\s+){0,2}$",
+    re.IGNORECASE,
+)
+
+
+def _match_non_negated(lowered: str, pat: re.Pattern[str] | str) -> bool:
+    if isinstance(pat, re.Pattern):
+        for match in pat.finditer(lowered):
+            prefix = lowered[max(0, match.start() - 32) : match.start()]
+            if not _NEGATION_WINDOW_RE.search(prefix):
+                return True
+        return False
+    idx = lowered.find(pat)
+    while idx != -1:
+        prefix = lowered[max(0, idx - 24) : idx]
+        if not _NEGATION_WINDOW_RE.search(prefix):
+            return True
+        idx = lowered.find(pat, idx + len(pat))
+    return False
+
+
 def classify_problem_themes(query: str) -> list[str]:
-    """Classify a user situation into one or more relevant life themes using boundary-safe matching."""
+    """Classify a user situation into relevant life themes using boundary + negation guards."""
     lowered = query.lower()
     scores: list[tuple[int, str]] = []
     for theme_id, patterns in _THEME_PATTERNS.items():
-        hits = sum(
-            1
-            for pat in patterns
-            if (pat.search(lowered) if isinstance(pat, re.Pattern) else pat in lowered)
-        )
+        hits = sum(1 for pat in patterns if _match_non_negated(lowered, pat))
         if hits > 0:
             scores.append((hits, theme_id))
     scores.sort(key=lambda item: (-item[0], item[1]))

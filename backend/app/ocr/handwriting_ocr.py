@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import shutil
 from dataclasses import dataclass, field
 from typing import Optional
@@ -53,9 +54,15 @@ def get_ocr_capabilities() -> OCRCapabilities:
 
     has_tess = False
     try:
-        import pytesseract  # type: ignore  # noqa: F401
+        import pytesseract  # type: ignore
 
-        has_tess = shutil.which("tesseract") is not None
+        tess_bin = shutil.which("tesseract")
+        if not tess_bin:
+            win_default = Path("C:/Program Files/Tesseract-OCR/tesseract.exe")
+            if win_default.exists():
+                tess_bin = str(win_default)
+                pytesseract.pytesseract.tesseract_cmd = tess_bin
+        has_tess = tess_bin is not None
     except ImportError:
         has_tess = False
 
@@ -80,10 +87,11 @@ def get_ocr_capabilities() -> OCRCapabilities:
 def scan_handwritten_image(
     image_bytes: bytes,
     language: str = "en",
+    rotate_degrees: int = 0,
 ) -> OCRScanResult:
     """Preprocess an uploaded photo and run local OCR if installed; never fabricate text."""
     try:
-        prep = preprocess_handwriting_bytes(image_bytes)
+        prep = preprocess_handwriting_bytes(image_bytes, rotate_degrees=rotate_degrees)
     except Exception as exc:
         return OCRScanResult(
             status="error",

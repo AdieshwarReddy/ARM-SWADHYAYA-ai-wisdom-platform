@@ -8,15 +8,35 @@ from collections import Counter
 
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+|[\u0900-\u097F]+|[\u0C00-\u0C7F]+")
 
+_EN_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a", "about", "after", "all", "am", "an", "and", "are", "around", "as", "at",
+        "be", "been", "before", "being", "but", "by", "can", "care", "could", "did",
+        "do", "does", "doing", "even", "for", "from", "get", "getting", "got", "had",
+        "has", "have", "he", "her", "here", "him", "his", "how", "i", "if", "in",
+        "into", "is", "it", "its", "just", "keep", "like", "make", "may", "me", "my",
+        "no", "not", "of", "on", "or", "other", "our", "out", "over", "people", "she",
+        "should", "so", "some", "someone", "something", "still", "such", "than",
+        "that", "the", "their", "them", "then", "there", "these", "they", "this",
+        "though", "to", "too", "up", "us", "very", "was", "we", "were", "what",
+        "when", "where", "which", "while", "who", "why", "will", "with", "would",
+        "you", "your",
+    }
+)
+
 
 def tokenize_multilingual(text: str) -> list[str]:
-    """Tokenize English, Devanagari, and Telugu words plus 4-char subwords for Indic stems."""
-    words = _TOKEN_RE.findall((text or "").lower())
+    """Tokenize English, Devanagari, and Telugu words cleanly with stopword filtering."""
+    raw_words = _TOKEN_RE.findall((text or "").lower())
+    words = [w for w in raw_words if not (w.isascii() and w in _EN_STOPWORDS)]
+    if not words:
+        words = raw_words
+
     tokens: list[str] = []
     for word in words:
         tokens.append(word)
-        # Add 4-char sliding subwords for longer words so Indic inflections share stems.
-        if len(word) >= 5:
+        # Add 4-char subwords for Indic inflections and longer (>=6) English stems only.
+        if (not word.isascii() and len(word) >= 5) or (word.isascii() and len(word) >= 6):
             for idx in range(len(word) - 3):
                 tokens.append(word[idx : idx + 4])
     return tokens
@@ -67,4 +87,3 @@ class OkapiBM25Index:
                 denom = tf + self.k1 * (1.0 - self.b + self.b * (dl / max(self.avg_dl, 1e-6)))
                 scores[idx] += idf_val * ((tf * (self.k1 + 1.0)) / denom)
         return scores
-

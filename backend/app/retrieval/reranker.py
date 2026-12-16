@@ -90,12 +90,17 @@ class TrainedContrastiveScorer:
 
 
 class TrainedPairwiseReranker:
-    """Loads the trained Phase 7 pairwise MLP reranker checkpoint if present."""
+    """Loads the best trained pairwise MLP reranker checkpoint (prefers v2, falls back to v1)."""
 
     def __init__(self, ckpt_path: Optional[Path] = None) -> None:
-        path = ckpt_path or (
-            CONFIG.data_dir.parent / "ml" / "checkpoints" / "reranker_v1.pt"
-        )
+        ckpt_dir = CONFIG.data_dir.parent / "ml" / "checkpoints"
+        if ckpt_path is not None:
+            path = ckpt_path
+        elif (ckpt_dir / "reranker_v2.pt").exists():
+            path = ckpt_dir / "reranker_v2.pt"
+        else:
+            path = ckpt_dir / "reranker_v1.pt"
+        self.checkpoint_name = path.name
         self.available = False
         self._model: Optional[PairwiseRerankerMLP] = None
         if path.exists():

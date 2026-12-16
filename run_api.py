@@ -28,6 +28,8 @@ def main() -> None:
         host=args.host,
         port=args.port,
         workers=args.workers,
+        backlog=2048,
+        timeout_keep_alive=15,
         log_level="warning",
     )
 

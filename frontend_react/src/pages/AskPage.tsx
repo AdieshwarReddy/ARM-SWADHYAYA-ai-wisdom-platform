@@ -4,29 +4,49 @@ import {
   Bookmark,
   Check,
   Copy,
-  FileUp,
   Flag,
-  Mic,
-  Send,
+  RefreshCw,
   Share2,
+  ShieldCheck,
   Sparkles,
   Square,
   ThumbsUp,
   Volume2,
 } from "lucide-react";
-import { api, fileToBase64 } from "../api";
+import { api } from "../api";
+import { AudioPlayerBar } from "../components/AudioPlayerBar";
+import { QuestionComposer } from "../components/QuestionComposer";
 import { VerseCard } from "../components/VerseCard";
+import { BRAND } from "../config/branding";
 import { UI_COPY, loc, speakBrowserText, stopBrowserSpeech } from "../i18n";
-import { ConversationTurn, GuidanceResponse, Lang, ResponseMode } from "../types";
+import {
+  AdminTelemetry,
+  ComposerSubmitPayload,
+  ConversationTurn,
+  GuidanceResponse,
+  Lang,
+  ResponseMode,
+  StoryRecord,
+  VerseRecord,
+} from "../types";
 
 interface AskPageProps {
   lang: Lang;
   sessionId?: string;
   savedStoryIds: string[];
   savedVerseIds: string[];
-  askIntent?: "problem" | "voice" | "scan" | null;
-  onClearIntent?: () => void;
+  initialMode?: ResponseMode;
+  pendingSubmission?: (ComposerSubmitPayload & { id: number }) | null;
+  resetTrigger?: number;
+  capabilities?: AdminTelemetry["capabilities"] | null;
   onBookmark: (kind: "story" | "verse", itemId: string) => void;
+  onConversationEvent?: (title: string, response: GuidanceResponse) => void;
+}
+
+interface ThreadEntry {
+  id: string;
+  query: string;
+  response: GuidanceResponse;
 }
 
 const SUGGESTED_PROMPTS: Record<Lang, { label: string; text: string }[]> = {
@@ -45,7 +65,7 @@ const SUGGESTED_PROMPTS: Record<Lang, { label: string; text: string }[]> = {
     },
     {
       label: "Anger in Relationships",
-      text: "I lose my temper easily over small things and hurt people close to me.",
+      text: "I get angry easily and shout at people I care about.",
     },
   ],
   te: [
@@ -83,65 +103,104 @@ export const AskPage: React.FC<AskPageProps> = ({
   sessionId,
   savedStoryIds,
   savedVerseIds,
-  askIntent,
-  onClearIntent,
+  initialMode = "detailed",
+  pendingSubmission = null,
+  resetTrigger = 0,
+  capabilities = null,
   onBookmark,
+  onConversationEvent,
 }) => {
   const t = UI_COPY[lang];
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<ResponseMode>("detailed");
+  const [activeDraftQuery, setActiveDraftQuery] = useState("");
+  const [mode, setMode] = useState<ResponseMode>(initialMode);
   const [workFilter, setWorkFilter] = useState("all");
   const [childrenSimple, setChildrenSimple] = useState(false);
   const [dharmaDecision, setDharmaDecision] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [response, setResponse] = useState<GuidanceResponse | null>(null);
+  const [thread, setThread] = useState<ThreadEntry[]>([]);
   const [history, setHistory] = useState<ConversationTurn[]>([]);
-  const [uploadNotice, setUploadNotice] = useState("");
-  const [ocrPreviewB64, setOcrPreviewB64] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [feedbackSent, setFeedbackSent] = useState<"helpful" | "issue" | null>(null);
-  const [listeningMic, setListeningMic] = useState(false);
+  const [compareTheme, setCompareTheme] = useState("fear_of_failure");
+  const [crossCompare, setCrossCompare] = useState<{
+    theme: string;
+    stories_by_work: Record<string, StoryRecord[]>;
+    verses_by_work: Record<string, VerseRecord[]>;
+  } | null>(null);
 
   useEffect(() => {
-    if (!askIntent) return;
-    if (askIntent === "scan") {
-      setUploadNotice("Ready to scan: click 'Scan / Upload' below to select a handwritten photo or .txt/.docx/.pdf.");
-    } else if (askIntent === "voice") {
-      setUploadNotice("Ready for voice: click 'Voice' below to dictate in EN / TE / HI (editable before submitting).");
-    } else if (askIntent === "problem") {
-      textareaRef.current?.focus();
-    }
-    onClearIntent?.();
-  }, [askIntent, onClearIntent]);
+    setMode(initialMode);
+  }, [initialMode]);
 
-  const submitQuery = async (overrideText?: string) => {
-    const q = (overrideText ?? query).trim();
+  useEffect(() => {
+    if (mode !== "research") return;
+    void api
+      .crossScriptureCompare(compareTheme)
+      .then((res) => setCrossCompare(res))
+      .catch(() => {});
+  }, [mode, compareTheme]);
+
+  useEffect(() => {
+    if (resetTrigger > 0) {
+      abortRef.current?.abort();
+      setThread([]);
+      setHistory([]);
+      setQuery("");
+      setActiveDraftQuery("");
+      setErrorMsg("");
+      setLoading(false);
+    }
+  }, [resetTrigger]);
+
+  const handleStopGeneration = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setErrorMsg("Response generation stopped.");
+  };
+
+  const submitQuery = async (payload: ComposerSubmitPayload) => {
+    const q = payload.query.trim();
     if (!q) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setErrorMsg("");
-    setCopied(false);
+    setCopiedId(null);
     setFeedbackSent(null);
+    setActiveDraftQuery(q);
+
     try {
-      const effectiveMode: ResponseMode = childrenSimple
+      const effectiveMode: ResponseMode = payload.childrenSimple
         ? "story_only"
-        : dharmaDecision && mode === "detailed"
+        : payload.dharmaDecision && payload.mode === "detailed"
           ? "research"
-          : mode;
-      const effectiveQuery = dharmaDecision ? `Ethical dharma dilemma: ${q}` : q;
+          : payload.mode;
+      const effectiveQuery = payload.dharmaDecision ? `Ethical dharma dilemma: ${q}` : q;
       const res = await api.askGuidance(
         {
           query: effectiveQuery,
           language: lang,
           mode: effectiveMode,
-          work_filter: workFilter,
+          work_filter: payload.workFilter,
           history,
         },
-        sessionId
+        sessionId,
+        controller.signal
       );
-      setResponse(res);
+
+      setThread((prev) => [
+        ...prev,
+        { id: `${Date.now()}-${prev.length}`, query: q, response: res },
+      ]);
+      setQuery("");
+      setActiveDraftQuery("");
+      onConversationEvent?.(q, res);
       if (res.status === "ok" && res.primary_story) {
         setHistory((prev) => [
           ...prev.slice(-4),
@@ -156,270 +215,184 @@ export const AskPage: React.FC<AskPageProps> = ({
         ]);
       }
     } catch (err) {
+      if ((err as Error)?.name === "AbortError") {
+        return;
+      }
       setErrorMsg(err instanceof Error ? err.message : "Unable to reach guidance backend.");
     } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
       setLoading(false);
     }
   };
 
-  const handleFileUpload = async (ev: React.ChangeEvent<HTMLInputElement>) => {
-    const file = ev.target.files?.[0];
-    if (!file) return;
-    setUploadNotice("");
-    setOcrPreviewB64(null);
-    try {
-      const b64 = await fileToBase64(file);
-      const ext = file.name.toLowerCase();
-      if (ext.endsWith(".png") || ext.endsWith(".jpg") || ext.endsWith(".jpeg")) {
-        const ocr = await api.scanImageOcr(b64, lang);
-        if (ocr.preprocessed_png_base64) {
-          setOcrPreviewB64(ocr.preprocessed_png_base64);
-        }
-        if (ocr.extracted_text) {
-          setQuery(ocr.extracted_text);
-        }
-        setUploadNotice(
-          ocr.status === "ok"
-            ? "Handwritten text extracted — please review before submitting."
-            : ocr.message || `OCR status: ${ocr.status}`
-        );
-      } else {
-        const doc = await api.uploadDocument(file.name, b64);
-        if (!doc.ok) {
-          setUploadNotice(`Upload rejected (${doc.error_code || "invalid_file"}).`);
-        } else {
-          if (doc.extracted_text) setQuery(doc.extracted_text);
-          setUploadNotice(
-            doc.injection_stripped
-              ? "Document extracted & prompt-injection lines stripped. Review before submitting."
-              : doc.warnings[0] || "Document extracted cleanly — please review before submitting."
-          );
-        }
-      }
-    } catch (err) {
-      setUploadNotice(err instanceof Error ? err.message : "Upload failed.");
-    } finally {
-      ev.target.value = "";
-    }
-  };
+  useEffect(() => {
+    if (!pendingSubmission) return;
+    setWorkFilter(pendingSubmission.workFilter);
+    setMode(pendingSubmission.mode);
+    setChildrenSimple(pendingSubmission.childrenSimple);
+    setDharmaDecision(pendingSubmission.dharmaDecision);
+    void submitQuery(pendingSubmission);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSubmission?.id]);
 
-  const handleVoiceMic = () => {
-    const win = window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-        onerror: () => void;
-        onend: () => void;
-        start: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-        onerror: () => void;
-        onend: () => void;
-        start: () => void;
-      };
-    };
-    const Rec = win.SpeechRecognition || win.webkitSpeechRecognition;
-    if (!Rec) {
-      setUploadNotice(
-        "Browser live SpeechRecognition is unavailable here (and local faster-whisper is not installed on server). Type your question or upload a document."
-      );
-      return;
-    }
-    const recognition = new Rec();
-    recognition.lang = lang === "te" ? "te-IN" : lang === "hi" ? "hi-IN" : "en-IN";
-    recognition.interimResults = false;
-    setListeningMic(true);
-    recognition.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || "";
-      if (transcript) {
-        setQuery((prev) => (prev ? `${prev} ${transcript}` : transcript));
-      }
-    };
-    recognition.onerror = () => {
-      setListeningMic(false);
-      setUploadNotice("Microphone capture cancelled or unavailable — type and review below.");
-    };
-    recognition.onend = () => setListeningMic(false);
-    recognition.start();
-  };
-
-  const handleCopyAnswer = async () => {
-    if (!response?.primary_story) return;
-    const st = response.primary_story.story;
-    const verse = response.supporting_verses[0];
+  const handleCopyAnswer = async (entry: ThreadEntry) => {
+    const res = entry.response;
+    if (!res.primary_story) return;
+    const st = res.primary_story.story;
+    const verse = res.supporting_verses[0];
     const text = [
-      `ADHI TATTVA — ${loc(st.title, lang)}`,
+      `${BRAND.name} — ${loc(st.title, lang)}`,
       loc(st.summary, lang),
-      verse ? `${verse.canonical_ref}\n${verse.sanskrit_devanagari}\n${loc(verse.meanings, lang)}` : "",
-      `Practical Guidance: ${loc(st.modern_applications, lang)}`,
+      verse
+        ? `${verse.canonical_ref}\n${verse.sanskrit_devanagari}\n${loc(verse.meanings, lang)}`
+        : "",
+      `Connection & Guidance: ${loc(st.modern_applications, lang)}`,
       `Reflection: ${loc(st.reflection_question, lang)}`,
     ]
       .filter(Boolean)
       .join("\n\n");
     await navigator.clipboard?.writeText(text).catch(() => {});
-    setCopied(true);
+    setCopiedId(entry.id);
   };
 
-  const storyObj = response?.primary_story?.story || null;
-  const isKurukshetraOrGita =
-    storyObj?.source_work === "Bhagavad Gita" ||
-    storyObj?.characters.includes("Arjuna") ||
-    storyObj?.characters.includes("Krishna");
+  const latestEntry = thread[thread.length - 1] || null;
+  const priorEntries = thread.slice(0, -1);
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5">
+      {mode === "research" && (
+        <div className="rounded-2xl border border-gold/40 bg-ivory-card p-4 dark:bg-navy-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-navy dark:text-gold">
+                Cross-Scripture Research Comparison
+              </h2>
+              <p className="text-xs text-navy/65 dark:text-ivory/65">
+                Explore how Bhagavad Gita, Valmiki Ramayana, Mahabharata, and Mahakavyas address a shared life theme.
+              </p>
+            </div>
+            <select
+              aria-label="Compare theme across scriptures"
+              value={compareTheme}
+              onChange={(e) => setCompareTheme(e.target.value)}
+              className="rounded-lg border border-gold/40 bg-ivory px-3 py-1.5 text-xs font-medium text-navy dark:bg-navy dark:text-ivory"
+            >
+              <option value="fear_of_failure">Fear of Failure</option>
+              <option value="anger">Anger</option>
+              <option value="ethical_dilemma">Ethical Dilemma</option>
+              <option value="grief">Grief</option>
+              <option value="karma_dharma">Karma & Dharma</option>
+              <option value="career_confusion">Career Confusion</option>
+              <option value="anxiety_overthinking">Anxiety & Overthinking</option>
+              <option value="ego">Ego & Humility</option>
+            </select>
+          </div>
+          {crossCompare && (
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {Object.entries(crossCompare.stories_by_work).map(([w, list]) => (
+                <div key={w} className="rounded-xl border border-gold/25 bg-ivory p-3 text-xs dark:bg-navy">
+                  <div className="font-bold text-saffron">{w}</div>
+                  {list.slice(0, 2).map((st) => (
+                    <div key={st.story_id} className="mt-1 text-navy dark:text-ivory">
+                      • <strong>{loc(st.title, lang)}</strong> ({st.section})
+                    </div>
+                  ))}
+                  {(crossCompare.verses_by_work[w] || []).slice(0, 2).map((v) => (
+                    <div key={v.verse_id} className="mt-0.5 text-[11px] text-sage dark:text-sage-soft">
+                      Ref: {v.canonical_ref}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Suggested Real-Life Situations */}
       <div className="flex flex-wrap gap-2">
         {SUGGESTED_PROMPTS[lang].map((chip) => (
           <button
             key={chip.label}
             type="button"
-            onClick={() => {
-              setQuery(chip.text);
-              void submitQuery(chip.text);
-            }}
+            onClick={() =>
+              void submitQuery({
+                query: chip.text,
+                workFilter,
+                mode,
+                childrenSimple,
+                dharmaDecision,
+              })
+            }
             className="rounded-full border border-gold/40 bg-ivory-card px-3.5 py-1.5 text-xs font-medium text-navy transition hover:border-saffron hover:bg-saffron/10 dark:border-gold/30 dark:bg-navy-card dark:text-ivory"
           >
             {chip.label}
           </button>
         ))}
-      </div>
-
-      {/* ChatGPT-simple Composer Card with Inline Image/Doc & Voice Controls */}
-      <div className="rounded-2xl border border-gold/45 bg-ivory-card p-4 shadow-sm dark:border-gold/30 dark:bg-navy-card">
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-          <select
-            aria-label="Collection filter"
-            value={workFilter}
-            onChange={(e) => setWorkFilter(e.target.value)}
-            className="rounded-lg border border-gold/40 bg-ivory px-2.5 py-1.5 font-medium text-navy dark:bg-navy dark:text-ivory"
-          >
-            <option value="all">All Verified Sources</option>
-            <option value="Bhagavad Gita">Bhagavad Gita</option>
-            <option value="Valmiki Ramayana">Valmiki Ramayana</option>
-            <option value="Mahabharata">Mahabharata</option>
-            <option value="Pancha Mahakavyas">Pancha Mahakavyas</option>
-          </select>
-
-          <select
-            aria-label="Response mode"
-            value={mode}
-            onChange={(e) => setMode(e.target.value as ResponseMode)}
-            className="rounded-lg border border-gold/40 bg-ivory px-2.5 py-1.5 font-medium text-navy dark:bg-navy dark:text-ivory"
-          >
-            <option value="detailed">Detailed Guidance</option>
-            <option value="concise">Concise</option>
-            <option value="story_only">Simple / Story Only</option>
-            <option value="research">Research & Citations</option>
-          </select>
-
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gold/40 px-2.5 py-1.5 font-medium text-navy dark:text-ivory">
-            <input
-              type="checkbox"
-              checked={childrenSimple}
-              onChange={(e) => setChildrenSimple(e.target.checked)}
-              className="accent-saffron"
-            />
-            Children&apos;s Story View
-          </label>
-
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gold/40 px-2.5 py-1.5 font-medium text-navy dark:text-ivory">
-            <input
-              type="checkbox"
-              checked={dharmaDecision}
-              onChange={(e) => setDharmaDecision(e.target.checked)}
-              className="accent-sage"
-            />
-            Dharma Decision Mode
-          </label>
-        </div>
-
-        <textarea
-          ref={textareaRef}
-          rows={3}
-          maxLength={2000}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.askPromptPlaceholder}
-          className="w-full resize-y rounded-xl border border-gold/35 bg-ivory p-3 text-sm text-navy placeholder:text-navy/50 focus:border-saffron focus:outline-none dark:border-gold/25 dark:bg-navy dark:text-ivory dark:placeholder:text-ivory/50"
-        />
-
-        {uploadNotice && (
-          <div className="mt-2 rounded-lg border border-gold/40 bg-ivory-soft px-3 py-2 text-xs text-navy dark:bg-navy-light dark:text-ivory">
-            {uploadNotice}
-          </div>
-        )}
-
-        {ocrPreviewB64 && (
-          <div className="mt-2">
-            <img
-              src={`data:image/png;base64,${ocrPreviewB64}`}
-              alt="Otsu preprocessed scan preview"
-              className="max-h-36 rounded-lg border border-gold/40"
-            />
-          </div>
-        )}
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".png,.jpg,.jpeg,.txt,.docx,.pdf"
-              onChange={handleFileUpload}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              title="Upload photo of handwritten text or .txt/.docx/.pdf"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-gold/40 px-3 py-1.5 text-xs font-medium text-navy hover:bg-gold/15 dark:text-ivory"
-            >
-              <FileUp className="h-4 w-4 text-saffron" />
-              Scan / Upload
-            </button>
-            <button
-              type="button"
-              onClick={handleVoiceMic}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
-                listeningMic
-                  ? "border-saffron bg-saffron text-white"
-                  : "border-gold/40 text-navy hover:bg-gold/15 dark:text-ivory"
-              }`}
-            >
-              <Mic className="h-4 w-4" />
-              {listeningMic ? "Listening..." : "Voice"}
-            </button>
-            {history.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setHistory([]);
-                  setResponse(null);
-                  setQuery("");
-                }}
-                className="min-h-[40px] rounded-xl border border-gold/30 px-3 py-1.5 text-xs text-navy/75 hover:bg-gold/10 dark:text-ivory/75"
-              >
-                New Chat
-              </button>
-            )}
-          </div>
-
+        {thread.length > 0 && (
           <button
             type="button"
-            disabled={loading || !query.trim()}
-            onClick={() => submitQuery()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-saffron px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-saffron-deep disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => {
+              abortRef.current?.abort();
+              setThread([]);
+              setHistory([]);
+              setQuery("");
+              setActiveDraftQuery("");
+            }}
+            className="ml-auto rounded-full border border-gold/35 px-3 py-1.5 text-xs font-medium text-navy/75 hover:border-saffron hover:text-saffron dark:text-ivory/75"
           >
-            <Send className="h-4 w-4" />
-            {loading ? "Thinking..." : "Ask Tattva"}
+            {t.clearHistory}
+          </button>
+        )}
+      </div>
+
+      {/* Prior Turns in Multi-Turn Conversation */}
+      {priorEntries.map((entry) => {
+        const st = entry.response.primary_story?.story;
+        return (
+          <div key={entry.id} className="space-y-2 border-l-2 border-gold/30 pl-3">
+            <div className="ml-auto max-w-2xl rounded-xl border border-gold/30 bg-navy/90 px-3.5 py-2 text-xs text-ivory dark:bg-navy-light">
+              {entry.query}
+            </div>
+            {st && (
+              <div className="rounded-xl border border-gold/25 bg-ivory-card/80 p-3 text-xs text-navy dark:bg-navy-card dark:text-ivory">
+                <span className="font-semibold text-gold">{loc(st.title, lang)}</span>{" "}
+                <span className="text-navy/65 dark:text-ivory/65">
+                  ({st.source_work} · {st.section})
+                </span>
+                <p className="mt-1 line-clamp-2 text-navy/85 dark:text-ivory/85">
+                  {loc(st.summary, lang)}
+                </p>
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {/* Current Submitting Turn */}
+      {(loading ? activeDraftQuery : latestEntry?.query) && (
+        <div className="ml-auto max-w-2xl rounded-2xl rounded-br-sm border border-gold/40 bg-navy px-4 py-3 text-sm text-ivory shadow-sm dark:bg-navy-light">
+          <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
+            Your Situation
+          </div>
+          <p className="leading-relaxed">{loading ? activeDraftQuery : latestEntry?.query}</p>
+        </div>
+      )}
+
+      {loading && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gold/35 bg-ivory-card p-5 text-sm text-navy/85 dark:bg-navy-card dark:text-ivory/85">
+          <span>Finding authentic story, verified passages, and contextual guidance...</span>
+          <button
+            type="button"
+            onClick={handleStopGeneration}
+            className="inline-flex items-center gap-1 rounded-lg border border-saffron px-3 py-1 text-xs font-semibold text-saffron hover:bg-saffron/10"
+          >
+            <Square className="h-3 w-3" /> Stop generation
           </button>
         </div>
-      </div>
+      )}
 
       {errorMsg && (
         <div className="rounded-xl border border-saffron bg-saffron/10 p-4 text-sm text-navy dark:text-ivory">
@@ -427,8 +400,8 @@ export const AskPage: React.FC<AskPageProps> = ({
         </div>
       )}
 
-      {/* Structured Response Card matching Image 5 */}
-      {response && response.status === "crisis_priority" && (
+      {/* Latest Structured Response */}
+      {!loading && latestEntry && latestEntry.response.status === "crisis_priority" && (
         <div className="rounded-2xl border-2 border-saffron bg-saffron/15 p-5 text-navy dark:text-ivory">
           <div className="flex items-center gap-2 text-lg font-bold">
             <AlertTriangle className="h-5 w-5 text-saffron" />
@@ -438,229 +411,379 @@ export const AskPage: React.FC<AskPageProps> = ({
         </div>
       )}
 
-      {response && (response.status === "no_match" || response.status === "invalid_input") && (
-        <div className="rounded-2xl border border-gold/40 bg-ivory-card p-5 text-sm text-navy dark:bg-navy-card dark:text-ivory">
-          {response.error_key === "unknown_verse_ref" ? t.unknownRefNotice : t.noMatchNotice}
-        </div>
-      )}
-
-      {response && response.status === "ok" && storyObj && (
-        <article className="space-y-4 rounded-2xl border border-gold/40 bg-ivory-card p-5 shadow-sm dark:border-gold/30 dark:bg-navy-card">
-          {response.requires_professional_note && (
-            <div className="rounded-xl border border-sage/40 bg-sage-soft px-3.5 py-2.5 text-xs text-sage dark:bg-sage/20 dark:text-sage-soft">
-              {t.medicalNote}
-            </div>
-          )}
-
-          {/* Meta badges */}
-          <div className="flex flex-wrap items-center gap-2">
-            {response.detected_themes.map((th) => (
-              <span
-                key={th}
-                className="rounded-full bg-gold/20 px-2.5 py-0.5 text-xs font-medium text-navy dark:text-gold"
-              >
-                {th.replace(/_/g, " ")}
-              </span>
-            ))}
-            {response.is_followup && (
-              <span className="rounded-full bg-sage/15 px-2.5 py-0.5 text-xs font-semibold text-sage dark:text-sage-soft">
-                Follow-up context kept
-              </span>
-            )}
-            <span className="ml-auto text-[11px] text-navy/60 dark:text-ivory/60">
-              {response.explanation?.retrieval_strategy} • {response.response_latency_ms} ms
-            </span>
+      {!loading &&
+        latestEntry &&
+        (latestEntry.response.status === "no_match" ||
+          latestEntry.response.status === "invalid_input") && (
+          <div className="rounded-2xl border border-gold/40 bg-ivory-card p-5 text-sm text-navy dark:bg-navy-card dark:text-ivory">
+            {latestEntry.response.error_key === "unknown_verse_ref"
+              ? t.unknownRefNotice
+              : t.noMatchNotice}
           </div>
+        )}
 
-          {response.mode !== "story_only" && (
-            <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-saffron">
-                Understanding your situation
-              </h3>
-              <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-navy dark:text-ivory/90">
-                {response.generated_synthesis}
-              </p>
-            </div>
-          )}
+      {!loading &&
+        latestEntry &&
+        latestEntry.response.status === "ok" &&
+        latestEntry.response.primary_story && (() => {
+          const response = latestEntry.response;
+          const storyObj = response.primary_story!.story;
+          const isKurukshetraOrGita =
+            storyObj.source_work === "Bhagavad Gita" ||
+            storyObj.characters.includes("Arjuna") ||
+            storyObj.characters.includes("Krishna");
 
-          {/* Non-watermarked story artwork for Gita / Kurukshetra */}
-          {isKurukshetraOrGita && (
-            <div className="overflow-hidden rounded-xl border border-gold/35">
-              <img
-                src="./assets/story-kurukshetra-dharma.jpg"
-                alt="Krishna and Arjuna dialogue illustration"
-                className="h-52 w-full object-cover object-center sm:h-64"
-              />
-            </div>
-          )}
+          return (
+            <article className="space-y-4 rounded-2xl border border-gold/40 bg-ivory-card p-5 shadow-sm dark:border-gold/30 dark:bg-navy-card">
+              {response.requires_professional_note && (
+                <div className="rounded-xl border border-sage/40 bg-sage-soft px-3.5 py-2.5 text-xs text-sage dark:bg-sage/20 dark:text-sage-soft">
+                  {t.medicalNote}
+                </div>
+              )}
 
-          <div>
-            <h3 className="text-base font-bold text-navy dark:text-ivory">
-              A relevant story — {loc(storyObj.title, lang)}
-            </h3>
-            <p className="mt-1 text-xs font-medium text-navy/65 dark:text-ivory/65">
-              {storyObj.source_work} • {storyObj.section}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-navy dark:text-ivory/90">
-              {loc(storyObj.summary, lang)}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {response.supporting_verses.map((v) => (
-              <VerseCard
-                key={v.verse_id}
-                verse={v}
-                lang={lang}
-                saved={savedVerseIds.includes(v.verse_id)}
-                onToggleSave={(vid) => onBookmark("verse", vid)}
-                onListen={(txt) => speakBrowserText(txt, lang)}
-                compact={response.mode === "concise" || response.mode === "story_only"}
-              />
-            ))}
-          </div>
-
-          {response.mode !== "story_only" && (
-            <div className="grid grid-cols-1 gap-4 rounded-xl bg-ivory p-4 dark:bg-navy sm:grid-cols-2">
-              <div>
-                <h4 className="text-sm font-semibold text-sage dark:text-sage-soft">
-                  Apply this wisdom to your life
-                </h4>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-navy dark:text-ivory/90">
-                  {(storyObj.practical_actions[lang] || storyObj.practical_actions.en).map(
-                    (act, i) => (
-                      <li key={i}>{act}</li>
-                    )
-                  )}
-                </ul>
+              {/* Meta & Source Distinction */}
+              <div className="flex flex-wrap items-center gap-2">
+                {response.detected_themes.map((th) => (
+                  <span
+                    key={th}
+                    className="rounded-full bg-gold/20 px-2.5 py-0.5 text-xs font-medium text-navy dark:text-gold"
+                  >
+                    {th.replace(/_/g, " ")}
+                  </span>
+                ))}
+                {response.is_followup && (
+                  <span className="rounded-full bg-sage/15 px-2.5 py-0.5 text-xs font-semibold text-sage dark:text-sage-soft">
+                    Follow-up context kept
+                  </span>
+                )}
+                <span className="ml-auto text-[11px] text-navy/60 dark:text-ivory/60">
+                  {response.explanation?.retrieval_strategy} • {response.response_latency_ms} ms
+                </span>
               </div>
-              <div>
-                <h4 className="text-sm font-semibold text-saffron">Reflection Question</h4>
-                <p className="mt-2 text-sm italic text-navy dark:text-ivory/90">
-                  {loc(storyObj.reflection_question, lang)}
+
+              {/* 1. Understanding Your Situation */}
+              {response.mode !== "story_only" && (
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-saffron">
+                    Understanding Your Situation (AI Reflection)
+                  </h3>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-navy dark:text-ivory/90">
+                    {response.generated_synthesis}
+                  </p>
+                </div>
+              )}
+
+              {isKurukshetraOrGita && (
+                <div className="overflow-hidden rounded-xl border border-gold/35">
+                  <img
+                    src="./assets/story-kurukshetra-dharma.jpg"
+                    alt="Krishna and Arjuna dialogue illustration"
+                    className="h-48 w-full object-cover object-center sm:h-60"
+                  />
+                </div>
+              )}
+
+              {/* 2. A Story for You */}
+              <div className="space-y-2.5">
+                <div>
+                  <h3 className="text-base font-bold text-navy dark:text-ivory">
+                    A Story for You — {loc(storyObj.title, lang)}
+                  </h3>
+                  <p className="mt-0.5 text-xs font-medium text-navy/65 dark:text-ivory/65">
+                    {storyObj.source_work} • {storyObj.section} • Characters:{" "}
+                    {storyObj.characters.join(", ")}
+                  </p>
+                </div>
+                <p className="text-sm leading-relaxed text-navy dark:text-ivory/90">
+                  {loc(storyObj.summary, lang)}
                 </p>
-              </div>
-            </div>
-          )}
 
-          {response.cross_scripture_verses.length > 0 && response.mode !== "story_only" && (
-            <details className="rounded-xl border border-gold/30 p-3">
-              <summary className="cursor-pointer text-xs font-semibold text-navy dark:text-gold">
-                Cross-Scripture Perspectives ({response.cross_scripture_verses.length})
-              </summary>
-              <div className="mt-3 space-y-2">
-                {response.cross_scripture_verses.map((cv) => (
-                  <VerseCard key={cv.verse_id} verse={cv} lang={lang} compact />
+                {response.mode !== "concise" && (
+                  <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-gold/25 bg-ivory/80 p-3 text-xs dark:bg-navy/70 sm:grid-cols-3">
+                    <div>
+                      <span className="font-semibold text-gold">Conflict: </span>
+                      <span className="text-navy/85 dark:text-ivory/85">
+                        {loc(storyObj.central_conflict, lang)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-saffron">Decision: </span>
+                      <span className="text-navy/85 dark:text-ivory/85">
+                        {loc(storyObj.decisions_taken, lang)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-sage dark:text-sage-soft">
+                        Consequence:{" "}
+                      </span>
+                      <span className="text-navy/85 dark:text-ivory/85">
+                        {loc(storyObj.consequences, lang)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Scriptural Wisdom */}
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-gold">
+                  Scriptural Wisdom (Verified Canonical Passages)
+                </h4>
+                {response.supporting_verses.map((v) => (
+                  <VerseCard
+                    key={v.verse_id}
+                    verse={v}
+                    lang={lang}
+                    saved={savedVerseIds.includes(v.verse_id)}
+                    onToggleSave={(vid) => onBookmark("verse", vid)}
+                    onListen={(txt) => speakBrowserText(txt, lang)}
+                    compact={response.mode === "concise" || response.mode === "story_only"}
+                  />
                 ))}
               </div>
-            </details>
-          )}
 
-          {response.explanation && (
-            <details open={response.mode === "research"} className="rounded-xl border border-gold/30 p-3">
-              <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-navy dark:text-gold">
-                <Sparkles className="h-3.5 w-3.5" />
-                Retrieval & Verification Audit ({response.explanation.retrieval_strategy})
-              </summary>
-              <p className="mt-2 text-xs text-navy/80 dark:text-ivory/80">
-                BM25 rank: {response.explanation.bm25_rank ?? "-"} · TF-IDF rank:{" "}
-                {response.explanation.tfidf_rank ?? "-"} · Semantic ({response.explanation.semantic_backend}) rank:{" "}
-                {response.explanation.semantic_rank ?? "-"} · RRF score: {response.explanation.rrf_score} ·
-                Citations verified: {String(response.citations_verified)}
-              </p>
-            </details>
-          )}
+              {/* 4, 5 & 6. Connection to Your Life, Practical Guidance, Reflection */}
+              {response.mode !== "story_only" && (
+                <div className="space-y-3 rounded-xl bg-ivory p-4 dark:bg-navy">
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-saffron">
+                      Connection to Your Life
+                    </h4>
+                    <p className="mt-1 text-sm leading-relaxed text-navy dark:text-ivory/90">
+                      {loc(storyObj.modern_applications, lang)}
+                    </p>
+                  </div>
 
-          {/* Action Row matching Image 5 */}
-          <div className="flex flex-wrap items-center gap-2 border-t border-gold/25 pt-3 text-xs">
-            <button
-              type="button"
-              onClick={() =>
-                speakBrowserText(
-                  `${loc(storyObj.summary, lang)}. ${loc(storyObj.modern_applications, lang)}`,
+                  <div className="grid grid-cols-1 gap-4 border-t border-gold/20 pt-3 sm:grid-cols-2">
+                    <div>
+                      <h4 className="text-sm font-semibold text-sage dark:text-sage-soft">
+                        Practical Guidance
+                      </h4>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-navy dark:text-ivory/90">
+                        {(storyObj.practical_actions[lang] || storyObj.practical_actions.en).map(
+                          (act, i) => (
+                            <li key={i}>{act}</li>
+                          )
+                        )}
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-saffron">Reflection</h4>
+                      <p className="mt-1.5 text-sm italic text-navy dark:text-ivory/90">
+                        {loc(storyObj.reflection_question, lang)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 7. Related Wisdom */}
+              {(response.additional_verses.length > 0 ||
+                response.cross_scripture_verses.length > 0) &&
+                response.mode !== "story_only" && (
+                  <details className="rounded-xl border border-gold/30 p-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-navy dark:text-gold">
+                      Related Wisdom & Cross-Scripture Passages (
+                      {response.additional_verses.length + response.cross_scripture_verses.length})
+                    </summary>
+                    <div className="mt-3 space-y-2">
+                      {[...response.additional_verses, ...response.cross_scripture_verses].map(
+                        (rv) => (
+                          <VerseCard key={rv.verse_id} verse={rv} lang={lang} compact />
+                        )
+                      )}
+                    </div>
+                  </details>
+                )}
+
+              {/* 8. Sources & Verification Audit */}
+              {response.explanation && (
+                <details
+                  open={response.mode === "research"}
+                  className="rounded-xl border border-gold/30 p-3"
+                >
+                  <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-navy dark:text-gold">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Sources & Verification Audit ({response.explanation.retrieval_strategy})
+                  </summary>
+                  <div className="mt-2 space-y-1 text-xs text-navy/80 dark:text-ivory/80">
+                    <p className="flex items-center gap-1.5 text-sage dark:text-sage-soft">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Original scriptural quotations are retrieved verbatim from public-domain
+                      datasets; practical reflection is educational AI synthesis.
+                    </p>
+                    <p>
+                      Cited:{" "}
+                      {[
+                        ...response.supporting_verses,
+                        ...response.additional_verses,
+                        ...response.cross_scripture_verses,
+                      ]
+                        .map((v) => v.canonical_ref)
+                        .join(" · ")}
+                    </p>
+                    <p>
+                      BM25 rank: {response.explanation.bm25_rank ?? "-"} · TF-IDF rank:{" "}
+                      {response.explanation.tfidf_rank ?? "-"} · Semantic (
+                      {response.explanation.semantic_backend}) rank:{" "}
+                      {response.explanation.semantic_rank ?? "-"} · Citations verified:{" "}
+                      {String(response.citations_verified)}
+                    </p>
+                  </div>
+                </details>
+              )}
+
+              {/* Full Interactive Audio Narration Controls (Section 12) */}
+              <AudioPlayerBar
+                lang={lang}
+                fullText={`${response.generated_synthesis}. ${loc(storyObj.summary, lang)}. ${loc(
+                  storyObj.modern_applications,
                   lang
-                )
-              }
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
-            >
-              <Volume2 className="h-3.5 w-3.5 text-saffron" />
-              {t.listen}
-            </button>
-            <button
-              type="button"
-              onClick={stopBrowserSpeech}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-2.5 py-1.5 text-navy hover:bg-gold/15 dark:text-ivory"
-            >
-              <Square className="h-3 w-3" /> Stop
-            </button>
-            <button
-              type="button"
-              onClick={() => onBookmark("story", storyObj.story_id)}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
-            >
-              <Bookmark className="h-3.5 w-3.5 text-gold" />
-              {savedStoryIds.includes(storyObj.story_id) ? "Saved" : t.save}
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyAnswer}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-sage" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? "Copied" : t.copy}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (navigator.share) {
-                  void navigator
-                    .share({
-                      title: loc(storyObj.title, lang),
-                      text: `${loc(storyObj.title, lang)} — ${loc(storyObj.reflection_question, lang)}`,
-                    })
-                    .catch(() => {});
-                } else {
-                  void handleCopyAnswer();
+                )}`}
+                storyText={loc(storyObj.summary, lang)}
+                meaningText={
+                  response.supporting_verses[0]
+                    ? loc(response.supporting_verses[0].meanings, lang)
+                    : loc(storyObj.modern_applications, lang)
                 }
-              }}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              {t.share}
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                await api.sendFeedback(true).catch(() => {});
-                setFeedbackSent("helpful");
-              }}
-              className={`ml-auto inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-3 py-1.5 font-medium ${
-                feedbackSent === "helpful"
-                  ? "border-sage bg-sage text-white"
-                  : "border-gold/35 text-navy dark:text-ivory"
-              }`}
-            >
-              <ThumbsUp className="h-3.5 w-3.5" />
-              {t.helpful}
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                await api.sendFeedback(false).catch(() => {});
-                setFeedbackSent("issue");
-              }}
-              className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-3 py-1.5 font-medium ${
-                feedbackSent === "issue"
-                  ? "border-saffron bg-saffron text-white"
-                  : "border-gold/35 text-navy dark:text-ivory"
-              }`}
-            >
-              <Flag className="h-3.5 w-3.5" />
-              {t.reportIssue}
-            </button>
-          </div>
-        </article>
-      )}
+              />
+
+              {/* Action Row */}
+              <div className="flex flex-wrap items-center gap-2 border-t border-gold/25 pt-3 text-xs">
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakBrowserText(
+                      `${loc(storyObj.summary, lang)}. ${loc(storyObj.modern_applications, lang)}`,
+                      lang
+                    )
+                  }
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
+                >
+                  <Volume2 className="h-3.5 w-3.5 text-saffron" />
+                  {t.listen}
+                </button>
+                <button
+                  type="button"
+                  onClick={stopBrowserSpeech}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-2.5 py-1.5 text-navy hover:bg-gold/15 dark:text-ivory"
+                >
+                  <Square className="h-3 w-3" /> {t.stopAudio}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void submitQuery({
+                      query: latestEntry.query,
+                      workFilter,
+                      mode,
+                      childrenSimple,
+                      dharmaDecision,
+                    })
+                  }
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-gold" />
+                  Regenerate
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onBookmark("story", storyObj.story_id)}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
+                >
+                  <Bookmark className="h-3.5 w-3.5 text-gold" />
+                  {savedStoryIds.includes(storyObj.story_id) ? t.saved : t.save}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyAnswer(latestEntry)}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
+                >
+                  {copiedId === latestEntry.id ? (
+                    <Check className="h-3.5 w-3.5 text-sage" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copiedId === latestEntry.id ? "Copied" : t.copy}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (navigator.share) {
+                      void navigator
+                        .share({
+                          title: loc(storyObj.title, lang),
+                          text: `${loc(storyObj.title, lang)} — ${loc(
+                            storyObj.reflection_question,
+                            lang
+                          )}`,
+                        })
+                        .catch(() => {});
+                    } else {
+                      void handleCopyAnswer(latestEntry);
+                    }
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/35 px-3 py-1.5 font-medium text-navy hover:bg-gold/15 dark:text-ivory"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  {t.share}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await api.sendFeedback(true).catch(() => {});
+                    setFeedbackSent("helpful");
+                  }}
+                  className={`ml-auto inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-3 py-1.5 font-medium ${
+                    feedbackSent === "helpful"
+                      ? "border-sage bg-sage text-white"
+                      : "border-gold/35 text-navy dark:text-ivory"
+                  }`}
+                >
+                  <ThumbsUp className="h-3.5 w-3.5" />
+                  {t.helpful}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await api.sendFeedback(false).catch(() => {});
+                    setFeedbackSent("issue");
+                  }}
+                  className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-3 py-1.5 font-medium ${
+                    feedbackSent === "issue"
+                      ? "border-saffron bg-saffron text-white"
+                      : "border-gold/35 text-navy dark:text-ivory"
+                  }`}
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  {t.reportIssue}
+                </button>
+              </div>
+            </article>
+          );
+        })()}
+
+      {/* Persistent Bottom Conversational Composer with Stop Generation */}
+      <div className="sticky bottom-16 z-10 md:bottom-2">
+        <QuestionComposer
+          lang={lang}
+          value={query}
+          onChange={setQuery}
+          workFilter={workFilter}
+          onWorkFilterChange={setWorkFilter}
+          mode={mode}
+          onModeChange={setMode}
+          childrenSimple={childrenSimple}
+          onChildrenSimpleChange={setChildrenSimple}
+          dharmaDecision={dharmaDecision}
+          onDharmaDecisionChange={setDharmaDecision}
+          onSubmit={submitQuery}
+          onStop={handleStopGeneration}
+          loading={loading}
+          capabilities={capabilities}
+          compactHint
+        />
+      </div>
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Activity, Download, Shield, Trash2 } from "lucide-react";
 import { api } from "../api";
+import { BRAND } from "../config/branding";
 import { AdminTelemetry, UserSessionRecord } from "../types";
 
 export const JournalAndPrivacyPage: React.FC<{
@@ -8,8 +9,34 @@ export const JournalAndPrivacyPage: React.FC<{
   onSessionUpdate: (s: UserSessionRecord | null) => void;
 }> = ({ session, onSessionUpdate }) => {
   const [category, setCategory] = useState("emotional_reflection");
+  const [filterCat, setFilterCat] = useState("all");
   const [note, setNote] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
+  const [storyTitles, setStoryTitles] = useState<Record<string, string>>({});
+  const [verseRefs, setVerseRefs] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    void api
+      .getStories("all", "all")
+      .then((res) => {
+        const next: Record<string, string> = {};
+        res.items.forEach((s) => {
+          next[s.story_id] = s.title.en;
+        });
+        setStoryTitles(next);
+      })
+      .catch(() => {});
+    void api
+      .getVerses("all", 200)
+      .then((res) => {
+        const next: Record<string, string> = {};
+        res.items.forEach((v) => {
+          next[v.verse_id] = v.canonical_ref;
+        });
+        setVerseRefs(next);
+      })
+      .catch(() => {});
+  }, []);
 
   if (!session) {
     return <p className="text-sm text-navy/70 dark:text-ivory/70">Initializing private session...</p>;
@@ -18,7 +45,7 @@ export const JournalAndPrivacyPage: React.FC<{
   const toggleConsent = async (granted: boolean) => {
     const updated = await api.setConsent(session.session_id, granted);
     onSessionUpdate(updated);
-    setStatusMsg(granted ? "Opt-in SQLite storage enabled (7-day retention)." : "Reverted to ephemeral RAM-only mode.");
+    setStatusMsg(granted ? "Opt-in local SQLite storage enabled (7-day retention)." : "Reverted to ephemeral RAM-only mode.");
   };
 
   const handleSaveReflection = async () => {
@@ -33,14 +60,24 @@ export const JournalAndPrivacyPage: React.FC<{
     setStatusMsg("Reflection recorded cleanly.");
   };
 
+  const handleDeleteReflection = async (reflectionId: string) => {
+    const updated = await api.deleteReflection(session.session_id, reflectionId);
+    onSessionUpdate(updated);
+    setStatusMsg("Reflection removed.");
+  };
+
   const handleDelete = async () => {
     await api.deleteSession(session.session_id);
-    localStorage.removeItem("adhi_tattva_sid");
+    localStorage.removeItem(BRAND.storageKeyPrefix);
     const fresh = await api.createSession(session.preferred_language);
-    localStorage.setItem("adhi_tattva_sid", fresh.session_id);
+    localStorage.setItem(BRAND.storageKeyPrefix, fresh.session_id);
     onSessionUpdate(fresh);
     setStatusMsg("Previous session permanently deleted.");
   };
+
+  const visibleReflections = [...session.reflections]
+    .reverse()
+    .filter((r) => filterCat === "all" || r.category === filterCat);
 
   return (
     <div className="space-y-4">
@@ -57,20 +94,50 @@ export const JournalAndPrivacyPage: React.FC<{
           </span>
         </div>
 
-        <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-navy dark:text-ivory">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="rounded-xl border border-gold/25 bg-ivory p-2.5 text-xs dark:bg-navy">
+            <div className="text-navy/60 dark:text-ivory/60">Saved Stories</div>
+            <div className="text-base font-bold text-navy dark:text-ivory">
+              {session.saved_story_ids.length}
+            </div>
+          </div>
+          <div className="rounded-xl border border-gold/25 bg-ivory p-2.5 text-xs dark:bg-navy">
+            <div className="text-navy/60 dark:text-ivory/60">Saved Verses</div>
+            <div className="text-base font-bold text-navy dark:text-ivory">
+              {session.saved_verse_ids.length}
+            </div>
+          </div>
+          <div className="rounded-xl border border-gold/25 bg-ivory p-2.5 text-xs dark:bg-navy">
+            <div className="text-navy/60 dark:text-ivory/60">Journal Notes</div>
+            <div className="text-base font-bold text-navy dark:text-ivory">
+              {session.reflections.length}
+            </div>
+          </div>
+          <div className="rounded-xl border border-gold/25 bg-ivory p-2.5 text-xs dark:bg-navy">
+            <div className="text-navy/60 dark:text-ivory/60">Quiz Checks</div>
+            <div className="text-base font-bold text-navy dark:text-ivory">
+              {session.quiz_scores.length}
+            </div>
+          </div>
+        </div>
+
+        <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-navy dark:text-ivory">
           <input
             type="checkbox"
             checked={session.consent_granted}
             onChange={(e) => void toggleConsent(e.target.checked)}
-            className="accent-saffron"
+            className="mt-0.5 accent-saffron"
           />
-          Enable optional persistent storage for bookmarks & reflections (never shared or used for training)
+          <span>
+            Enable optional persistent local SQLite storage for bookmarks & reflections (never used for
+            training or visible in admin dashboards; encrypted at rest with Fernet AES-128 + HMAC-SHA256).
+          </span>
         </label>
 
         <div className="mt-3 flex flex-wrap gap-2">
           <a
             href={`/v1/session/${session.session_id}/export`}
-            download="adhi_tattva_session_export.json"
+            download="arm_swadhyaya_session_export.json"
             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-medium text-navy dark:text-ivory"
           >
             <Download className="h-3.5 w-3.5 text-saffron" /> Export My Session JSON
@@ -95,14 +162,16 @@ export const JournalAndPrivacyPage: React.FC<{
           </h3>
           <ul className="mt-2 space-y-1.5 text-xs">
             {session.saved_story_ids.map((id) => (
-              <li key={id} className="flex items-center justify-between rounded bg-ivory p-2 dark:bg-navy">
-                <span>{id}</span>
+              <li key={id} className="flex items-center justify-between gap-2 rounded bg-ivory p-2 dark:bg-navy">
+                <span className="truncate font-medium text-navy dark:text-ivory">
+                  {storyTitles[id] || id}
+                </span>
                 <button
                   type="button"
                   onClick={async () =>
                     onSessionUpdate(await api.bookmark(session.session_id, "story", id, "remove"))
                   }
-                  className="text-saffron hover:underline"
+                  className="shrink-0 text-saffron hover:underline"
                 >
                   Remove
                 </button>
@@ -116,14 +185,16 @@ export const JournalAndPrivacyPage: React.FC<{
           </h3>
           <ul className="mt-2 space-y-1.5 text-xs">
             {session.saved_verse_ids.map((id) => (
-              <li key={id} className="flex items-center justify-between rounded bg-ivory p-2 dark:bg-navy">
-                <span>{id}</span>
+              <li key={id} className="flex items-center justify-between gap-2 rounded bg-ivory p-2 dark:bg-navy">
+                <span className="truncate font-medium text-navy dark:text-ivory">
+                  {verseRefs[id] || id}
+                </span>
                 <button
                   type="button"
                   onClick={async () =>
                     onSessionUpdate(await api.bookmark(session.session_id, "verse", id, "remove"))
                   }
-                  className="text-saffron hover:underline"
+                  className="shrink-0 text-saffron hover:underline"
                 >
                   Remove
                 </button>
@@ -135,7 +206,24 @@ export const JournalAndPrivacyPage: React.FC<{
 
       {/* Add Reflection */}
       <div className="rounded-2xl border border-gold/35 bg-ivory-card p-4 dark:bg-navy-card">
-        <h3 className="text-sm font-bold text-navy dark:text-ivory">Personal Spiritual Journal</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-navy dark:text-ivory">Personal Spiritual Journal</h3>
+          <select
+            aria-label="Filter saved reflections"
+            value={filterCat}
+            onChange={(e) => setFilterCat(e.target.value)}
+            className="rounded-lg border border-gold/40 bg-ivory px-2.5 py-1 text-xs text-navy dark:bg-navy dark:text-ivory"
+          >
+            <option value="all">All Categories</option>
+            <option value="emotional_reflection">Emotional Reflection</option>
+            <option value="gratitude">Gratitude</option>
+            <option value="daily_responsibilities">Daily Responsibilities</option>
+            <option value="nishkama_karma">Nishkama Karma</option>
+            <option value="attachments">Attachments</option>
+            <option value="next_intentions">Next Intentions</option>
+          </select>
+        </div>
+
         <div className="mt-2 flex flex-wrap gap-2">
           <select
             aria-label="Reflection category"
@@ -167,13 +255,40 @@ export const JournalAndPrivacyPage: React.FC<{
           Save Reflection
         </button>
         <div className="mt-4 space-y-2">
-          {[...session.reflections].reverse().map((r) => (
+          {visibleReflections.map((r) => (
             <div key={r.reflection_id} className="rounded-lg border border-gold/25 bg-ivory p-3 text-xs dark:bg-navy">
-              <div className="font-semibold text-saffron">{r.category} • {r.created_at.slice(0, 10)}</div>
-              <p className="mt-1 text-navy dark:text-ivory">{r.note}</p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-semibold text-saffron">
+                  {r.category.replace(/_/g, " ")} • {r.created_at.slice(0, 10)}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteReflection(r.reflection_id)}
+                  className="text-[11px] text-saffron hover:underline"
+                >
+                  Delete
+                </button>
+              </div>
+              <p className="mt-1 whitespace-pre-wrap text-navy dark:text-ivory">{r.note}</p>
             </div>
           ))}
         </div>
+
+        {session.quiz_scores.length > 0 && (
+          <div className="mt-4 border-t border-gold/25 pt-3 text-xs">
+            <div className="font-bold text-navy dark:text-ivory">Self-Check Quiz History</div>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {session.quiz_scores.map((q, idx) => (
+                <span
+                  key={`${q.recorded_at}-${idx}`}
+                  className="rounded-full bg-sage/15 px-2.5 py-0.5 font-medium text-sage dark:text-sage-soft"
+                >
+                  {q.score}/{q.total} ({q.recorded_at.slice(0, 10)})
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

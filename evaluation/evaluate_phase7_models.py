@@ -100,30 +100,13 @@ def evaluate_held_out_test(seed: int = 42) -> dict[str, Any]:
         buckets["contrastive_trained"]["all"].append(row_c)
         buckets["contrastive_trained"][lang].append(row_c)
 
-        # Stage 5: Hybrid RRF + Trained PyTorch Pairwise Reranker
+        # Stage 5: Hybrid RRF + Trained PyTorch Pairwise Reranker (via HybridRetriever runtime)
         t0 = time.perf_counter()
-        sigs = retriever.retrieve_stories_with_signals(
-            analysis, strategy="hybrid_rrf", top_k=len(story_ids)
+        sigs_r = retriever.retrieve_stories_with_signals(
+            analysis, strategy="hybrid_rrf_reranked", top_k=len(story_ids)
         )
-        n = max(len(sigs), 1)
-        feat_rows = [
-            build_reranker_feature_row(
-                bm25_rank=sig.bm25_rank,
-                tfidf_rank=sig.tfidf_rank,
-                semantic_rank=sig.semantic_rank,
-                theme_overlap_count=sig.theme_overlap_count,
-                character_matched=sig.character_matched,
-                rrf_score=sig.retrieved.score,
-                total_docs=n,
-            )
-            for sig in sigs
-        ]
-        rr_scores = reranker.score_features(feat_rows) if reranker.available else [s.retrieved.score for s in sigs]
         ms_r = (time.perf_counter() - t0) * 1000.0
-        r_ranked = [
-            sig.retrieved.story.story_id
-            for sig, _ in sorted(zip(sigs, rr_scores), key=lambda x: x[1], reverse=True)
-        ]
+        r_ranked = [s.retrieved.story.story_id for s in sigs_r]
         pos_r = r_ranked.index(gold) + 1
         row_r = {
             "r1": 1.0 if pos_r == 1 else 0.0,

@@ -194,7 +194,7 @@ class HybridRetriever:
                 (bm25_ranks, 1.0),
                 (tfidf_ranks, 0.9),
                 (dense_ranks, 1.0),
-                (meta_ranks, 1.35 if (theme_set or char_set) else 0.25),
+                (meta_ranks, 1.35 if (theme_set or char_set) else 0.20),
             ]
             final_scores = _rrf_fuse(weights, rrf_k=60)
 
@@ -233,11 +233,22 @@ class HybridRetriever:
                 for sig in signals
             ]
             rr_scores = self._reranker.score_features(feat_rows)
+            import math
+            n_themes = max(len(theme_set), 1)
             signals = [
                 sig
                 for sig, _ in sorted(
                     zip(signals, rr_scores),
-                    key=lambda item: (item[1], item[0].retrieved.score),
+                    key=lambda item: (
+                        item[0].retrieved.score
+                        + 0.09 * (1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, item[1])))))
+                        + (
+                            0.0005 * (item[0].theme_overlap_count / n_themes)
+                            + (0.0005 if item[0].character_matched else 0.0)
+                            if (theme_set or char_set)
+                            else 0.0
+                        )
+                    ),
                     reverse=True,
                 )
             ]

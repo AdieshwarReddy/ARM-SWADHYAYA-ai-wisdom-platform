@@ -6,5 +6,5 @@
   "adversarial_hallucination_blocked": true,
   "adversarial_unsafe_claim_blocked": true,
   "followup_continuity_passed": true,
-  "mean_latency_ms": 102.39
+  "mean_latency_ms": 45.91
 }

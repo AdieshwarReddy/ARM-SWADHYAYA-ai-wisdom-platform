@@ -6,6 +6,8 @@ import asyncio
 import base64
 import io
 import json
+import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
@@ -31,6 +33,7 @@ from backend.app.personalization.learning_engine import (
     build_flashcards,
     build_verified_quiz,
 )
+from backend.app.personalization.library_overview import build_library_collections
 from backend.app.retrieval.hybrid_retriever import _matches_work_filter
 from backend.app.security.rate_limiter import SlidingWindowRateLimiter
 from backend.app.speech.voice_input import get_speech_capabilities, transcribe_audio_bytes
@@ -67,6 +70,7 @@ class DocumentUploadIn(BaseModel):
 class ImageOCRIn(BaseModel):
     image_base64: str = Field(min_length=1, max_length=8_000_000)
     language: Literal["en", "te", "hi"] = "en"
+    rotate_degrees: Literal[0, 90, 180, 270] = 0
 
 
 class VoiceUploadIn(BaseModel):
@@ -114,7 +118,7 @@ class FeedbackIn(BaseModel):
 class AppRuntimeState:
     """Shared process-level stateless dependencies."""
 
-    def __init__(self, max_concurrent_inference: int = 32) -> None:
+    def __init__(self, max_concurrent_inference: int = 12) -> None:
         self.corpus: VerifiedCorpus = load_and_validate_corpus()
         self.engine: StoryGuidanceEngine = StoryGuidanceEngine(self.corpus)
         self.knowledge_graph = build_knowledge_graph(self.corpus)
@@ -122,6 +126,7 @@ class AppRuntimeState:
         self.public_cache = PublicTTLCache(max_items=512, ttl_seconds=3600.0)
         self.circuit_breaker = CircuitBreaker(failure_threshold=3, recovery_timeout_seconds=30.0)
         self.rate_limiter = SlidingWindowRateLimiter(max_requests=60, window_seconds=60.0)
+        self.ip_flood_limiter = SlidingWindowRateLimiter(max_requests=1500, window_seconds=60.0)
         self.inference_semaphore = asyncio.Semaphore(max_concurrent_inference)
         self.total_requests = 0
         self.shed_requests = 0
@@ -153,18 +158,25 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    default_origins = [
+        "http://localhost:8501",
+        "http://127.0.0.1:8501",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:7860",
+    ]
+    extra_origins = [
+        o.strip()
+        for o in os.getenv("CORS_ALLOW_ORIGINS", "").split(",")
+        if o.strip()
+    ]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:8501",
-            "http://127.0.0.1:8501",
-            "http://localhost:8000",
-            "http://127.0.0.1:8000",
-            "http://localhost:8080",
-            "http://127.0.0.1:8080",
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-        ],
+        allow_origins=[*default_origins, *extra_origins],
         allow_credentials=False,
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type", "X-Session-Token"],
@@ -175,6 +187,8 @@ def create_app() -> FastAPI:
         resp: Response = await call_next(request)
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["Permissions-Policy"] = "geolocation=(), payment=()"
         return resp
 
     frontend_dir = Path(CONFIG.data_dir).parent / "frontend"
@@ -245,15 +259,33 @@ def create_app() -> FastAPI:
             "circuit_breaker_state": rt.circuit_breaker.state,
         }
 
+    @app.get("/v1/library/collections")
+    def library_collections(response: Response) -> dict:
+        rt = get_runtime()
+        cache_key = "library:collections"
+        cached = rt.public_cache.get(cache_key)
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        if cached is not None:
+            return cached
+        items = build_library_collections(rt.corpus)
+        payload = {
+            "corpus_verses": rt.corpus.report.verse_count,
+            "corpus_stories": rt.corpus.report.story_count,
+            "items": items,
+        }
+        rt.public_cache.set(cache_key, payload)
+        return payload
+
     @app.get("/v1/verses")
     def list_verses(
         response: Response,
         work: str = Query(default="all"),
+        section: str = Query(default="all"),
         offset: int = Query(default=0, ge=0),
-        limit: int = Query(default=20, ge=1, le=100),
+        limit: int = Query(default=20, ge=1, le=200),
     ) -> dict:
         rt = get_runtime()
-        cache_key = f"verses:{work}:{offset}:{limit}"
+        cache_key = f"verses:{work}:{section}:{offset}:{limit}"
         cached = rt.public_cache.get(cache_key)
         response.headers["Cache-Control"] = "public, max-age=3600"
         if cached is not None:
@@ -263,6 +295,11 @@ def create_app() -> FastAPI:
             v.model_dump()
             for v in rt.corpus.verses
             if _matches_work_filter(v.work, v.work_category, work)
+            and (
+                section == "all"
+                or v.section_name == section
+                or v.section_number == section
+            )
         ]
         payload = {
             "total": len(filtered),
@@ -372,6 +409,40 @@ def create_app() -> FastAPI:
         rt.public_cache.set(cache_key, sub)
         return sub
 
+    @app.get("/v1/research/cross-scripture")
+    def research_cross_scripture(
+        response: Response,
+        theme: str = Query(default="fear_of_failure", min_length=2, max_length=64),
+    ) -> dict:
+        """Compare verified stories and passages across scriptures for a shared life theme."""
+        rt = get_runtime()
+        clean_theme = theme.strip().lower().replace(" ", "_")
+        cache_key = f"cross_scripture:{clean_theme}"
+        cached = rt.public_cache.get(cache_key)
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        if cached is not None:
+            return cached
+
+        bridges = rt.knowledge_graph.cross_work_bridges(clean_theme)
+        stories_by_work: dict[str, list[dict]] = {}
+        for st in rt.corpus.stories:
+            if clean_theme in st.themes:
+                stories_by_work.setdefault(st.source_work, []).append(st.model_dump())
+        verses_by_work: dict[str, list[dict]] = {}
+        for v in rt.corpus.verses:
+            if clean_theme in v.themes:
+                verses_by_work.setdefault(v.work, []).append(v.model_dump())
+
+        payload = {
+            "theme": clean_theme,
+            "bridge_count": len(bridges),
+            "bridges": bridges,
+            "stories_by_work": stories_by_work,
+            "verses_by_work": verses_by_work,
+        }
+        rt.public_cache.set(cache_key, payload)
+        return payload
+
     @app.post("/v1/guidance", response_model=GuidanceResponse)
     async def guidance(
         req: GuidanceRequest,
@@ -384,9 +455,20 @@ def create_app() -> FastAPI:
         rt = get_runtime()
         rt.total_requests += 1
 
-        forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-        client_ip = forwarded or (request.client.host if request.client else "anon")
-        client_key = x_session_token or client_ip
+        client_ip = request.client.host if request.client else "anon"
+        ip_ok, ip_retry = rt.ip_flood_limiter.allow_request(f"ip:{client_ip}")
+        if not ip_ok:
+            raise HTTPException(
+                status_code=429,
+                detail="IP flood limit exceeded",
+                headers={"Retry-After": str(int(ip_retry) + 1)},
+            )
+        valid_token = (
+            x_session_token
+            if x_session_token and re.fullmatch(r"[A-Za-z0-9_-]{8,96}", x_session_token)
+            else None
+        )
+        client_key = valid_token or f"ip:{client_ip}"
         allowed, retry_after = rt.rate_limiter.allow_request(client_key)
         if not allowed:
             raise HTTPException(
@@ -403,9 +485,9 @@ def create_app() -> FastAPI:
                 headers={"Retry-After": "10"},
             )
 
-        # Bounded concurrency control with backpressure timeout
+        # Bounded concurrency control with fast fail-closed backpressure
         try:
-            await asyncio.wait_for(rt.inference_semaphore.acquire(), timeout=0.5)
+            await asyncio.wait_for(rt.inference_semaphore.acquire(), timeout=2.0)
         except asyncio.TimeoutError as exc:
             rt.shed_requests += 1
             raise HTTPException(
@@ -450,18 +532,38 @@ def create_app() -> FastAPI:
         if cached is not None:
             return cached
         profiles = build_character_profiles(rt.corpus)
-        payload = {
-            "total": len(profiles),
-            "items": [
+        items = []
+        for p in profiles.values():
+            c_node_id = f"char:{p.name.lower()}"
+            nb = rt.knowledge_graph.neighborhood(c_node_id, max_edges=25)
+            node_labels = {
+                n["node_id"]: (n["label"], n["node_type"])
+                for n in nb.get("nodes", [])
+            }
+            kg_relations = []
+            for e in nb.get("edges", []):
+                other_id = e["target"] if e["source"] == c_node_id else e["source"]
+                lbl, ntype = node_labels.get(other_id, (other_id, "entity"))
+                kg_relations.append(
+                    {
+                        "relation": e["relation"],
+                        "target_label": lbl,
+                        "target_type": ntype,
+                    }
+                )
+            items.append(
                 {
                     "name": p.name,
                     "works": p.works,
                     "themes": p.themes,
                     "stories": [s.model_dump() for s in p.stories],
                     "verses": [v.model_dump() for v in p.verses],
+                    "kg_relations": kg_relations,
                 }
-                for p in profiles.values()
-            ],
+            )
+        payload = {
+            "total": len(items),
+            "items": items,
         }
         rt.public_cache.set(cache_key, payload)
         return payload
@@ -547,6 +649,8 @@ def create_app() -> FastAPI:
             raw_bytes = base64.b64decode(payload.content_base64, validate=True)
         except Exception as exc:
             raise HTTPException(status_code=400, detail="Invalid base64 upload payload") from exc
+        if len(raw_bytes) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Uploaded document exceeds 5 MB limit")
         res = extract_from_uploaded_bytes(payload.filename, raw_bytes)
         return {
             "ok": res.ok,
@@ -566,7 +670,13 @@ def create_app() -> FastAPI:
             raw_bytes = base64.b64decode(payload.image_base64, validate=True)
         except Exception as exc:
             raise HTTPException(status_code=400, detail="Invalid base64 image payload") from exc
-        res = scan_handwritten_image(raw_bytes, language=payload.language)
+        if len(raw_bytes) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Uploaded image exceeds 5 MB limit")
+        res = scan_handwritten_image(
+            raw_bytes,
+            language=payload.language,
+            rotate_degrees=payload.rotate_degrees,
+        )
         preproc_b64 = None
         if res.preprocessed is not None:
             buf = io.BytesIO()
@@ -591,6 +701,8 @@ def create_app() -> FastAPI:
             raw_bytes = base64.b64decode(payload.audio_base64, validate=True)
         except Exception as exc:
             raise HTTPException(status_code=400, detail="Invalid base64 audio payload") from exc
+        if len(raw_bytes) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Uploaded audio exceeds 10 MB limit")
         res = transcribe_audio_bytes(raw_bytes, language=payload.language)
         return {
             "status": res.status,
@@ -665,6 +777,18 @@ def create_app() -> FastAPI:
         )
         return updated.model_dump()
 
+    @app.delete("/v1/session/{session_id}/reflection/{reflection_id}")
+    def delete_user_reflection(
+        session_id: str, reflection_id: str, response: Response
+    ) -> dict:
+        response.headers["Cache-Control"] = "private, no-store"
+        rt = get_runtime()
+        sess = rt.session_store.get_session(session_id)
+        if sess is None:
+            raise HTTPException(status_code=404, detail="Session not found")
+        updated = rt.session_store.delete_reflection(sess, reflection_id=reflection_id)
+        return updated.model_dump()
+
     @app.post("/v1/session/{session_id}/quiz")
     def record_user_quiz(session_id: str, payload: SessionQuizIn, response: Response) -> dict:
         response.headers["Cache-Control"] = "private, no-store"
@@ -731,6 +855,7 @@ def create_app() -> FastAPI:
                 "retrieval_strategy": "hybrid_rrf_reranked" if rt.engine.retriever.reranker_available else "hybrid_rrf",
                 "semantic_backend": rt.engine.retriever.semantic_backend_name,
                 "generation_mode": CONFIG.generation_mode,
+                "session_encryption_at_rest": "fernet_aes128_hmac_sha256",
                 "circuit_breaker_state": rt.circuit_breaker.state,
                 "total_guidance_requests": rt.total_requests,
                 "shed_requests": rt.shed_requests,

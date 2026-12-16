@@ -1,5 +1,6 @@
-import React from "react";
-import { Bookmark, BookmarkCheck, Volume2, ExternalLink } from "lucide-react";
+import React, { useState } from "react";
+import { Bookmark, BookmarkCheck, Check, Share2, Volume2, ExternalLink } from "lucide-react";
+import { BRAND } from "../config/branding";
 import { loc } from "../i18n";
 import { Lang, VerseRecord } from "../types";
 
@@ -20,9 +21,21 @@ export const VerseCard: React.FC<VerseCardProps> = ({
   onListen,
   compact = false,
 }) => {
+  const [copied, setCopied] = useState(false);
   const meaning = loc(verse.meanings, lang);
   const context = loc(verse.philosophical_context, lang);
   const application = loc(verse.practical_application, lang);
+
+  const handleShareVerse = async () => {
+    const shareText = `${BRAND.name} — ${verse.canonical_ref}\n\n${verse.sanskrit_devanagari}\n${verse.transliteration_iast}\n\nMeaning: ${meaning}\nLicense: ${verse.license}`;
+    if (navigator.share) {
+      await navigator.share({ title: `${BRAND.name} — ${verse.canonical_ref}`, text: shareText }).catch(() => {});
+      return;
+    }
+    await navigator.clipboard?.writeText(shareText).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
 
   return (
     <div className="rounded-xl border border-gold/40 bg-ivory-soft/60 p-4 transition-colors dark:border-gold/30 dark:bg-navy-light">
@@ -51,6 +64,14 @@ export const VerseCard: React.FC<VerseCardProps> = ({
               Listen
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => void handleShareVerse()}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gold/40 px-2.5 py-1 text-xs font-medium text-navy hover:bg-gold/15 dark:text-ivory"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-sage" /> : <Share2 className="h-3.5 w-3.5 text-gold" />}
+            {copied ? "Copied" : "Share"}
+          </button>
           {onToggleSave && (
             <button
               type="button"
