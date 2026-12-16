@@ -198,3 +198,12 @@ Seed-only corpus (`51` verses / `23` stories), CPU-only LSA semantic index (unru
 - Qualitative answer fluency & latency of a real local quantized LLM (e.g., `qwen2.5:1.5b` via Ollama) compared against current deterministic `extractive_grounded` templates.
 - Full-corpus scaling impact (latency & RAM when scaling from `51` verses to `700`–`25,000+` verses).
 
+---
+
+## 33. Post-Audit Resolutions Already Implemented (Commits `652bb3b` & `29d8108`)
+The initial audit above was captured at commit `564dc4b`. Immediately afterward, the owner approved implementing the top audit fixes plus the new React frontend (**`51 passed in 44.60s`** at `29d8108`, **₹0** spend):
+1. **New React + TypeScript + Tailwind CSS SPA (`frontend_react/`, served at `http://127.0.0.1:8000/app/`):** Implements exact `#101A29 / #FAF5E9 / #C6A064 / #D68B42 / #426B58` palette, `Noto Sans` / `Telugu` / `Devanagari` typography, 3 generated non-watermarked illustrations (`hero-temple-light.jpg`, `hero-mandala-dark.jpg`, `story-kurukshetra-dharma.jpg`), Home quick-action deep links, ChatGPT-simple Ask composer (inline photo OCR/doc upload + voice + Children's View + Dharma Decision Mode), SVG Knowledge Graph, Sanskrit Key Terms grid, Spiritual Journal, Quizzes, and privacy-safe System Telemetry (`GET /v1/admin/telemetry`).
+2. **Legacy PWA Fixed (`frontend/`):** `app.js` updated cleanly to `GuidanceResponse` fields, `<option value="Pancha Mahakavyas">` fixed, EN/TE/HI translations expanded, SVG manifest icon added.
+3. **Database & API Resilience Hardened:** `session_store.py` uses `contextlib.closing()`, `PRAGMA journal_mode=WAL`, `PRAGMA busy_timeout=5000`, secondary expiry index, and `remove_verse`/`remove_story`/`purge_expired_sessions`. `main.py` wires thread-safe `CircuitBreaker`, `SlidingWindowRateLimiter` key pruning, `X-Forwarded-For` support, and `/v1/session/*`, `/v1/multimodal/*`, `/v1/characters`, `/v1/learning/*` routes.
+4. **Retrieval, License & Citation Guards Hardened:** Added ASCII word-boundary matching in `phase1_retriever.py` & `query_understanding.py`, explicit unknown canonical ref rejection (`status="no_match"`, `error_key="unknown_verse_ref"` for e.g. `BG 99.99`), `corpus_ingestor.py` explicit rejection of `CC-BY-NC`/`Non-Commercial`, `(work_key, verse_number)` pair validation in `response_validator.py`, and `@media (max-width: 768px / 480px)` responsive rules in `streamlit_app/app.py`. CI (`.github/workflows/ci.yml`) updated to build `frontend_react` via `setup-node` before running `pytest`.
+
