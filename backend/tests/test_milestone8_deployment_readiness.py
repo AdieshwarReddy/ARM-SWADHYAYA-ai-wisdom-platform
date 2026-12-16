@@ -43,3 +43,12 @@ def test_split_hosting_cors_env_override(monkeypatch) -> None:
         )
         assert resp.status_code == 200
         assert resp.headers.get("access-control-allow-origin") == "https://arm-swadhyaya.pages.dev"
+
+
+def test_one_click_unified_launcher_exists() -> None:
+    root = CONFIG.data_dir.parent
+    assert (root / "START_ARM_SWADHYAYA.bat").exists()
+    launcher = (root / "start_arm_swadhyaya.py").read_text(encoding="utf-8")
+    assert "http://127.0.0.1:8000/app/" in launcher
+    assert "run_api.py" in launcher
+

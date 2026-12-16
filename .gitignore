@@ -42,12 +42,14 @@ uploads/
 logs/
 
 # ML artifacts & caches (large checkpoints should not be committed directly)
-ml/checkpoints/
+ml/checkpoints/*
 *.bin
 *.pt
 *.pth
 *.onnx
 *.faiss
+!ml/checkpoints/reranker_v1.pt
+!ml/checkpoints/reranker_v2.pt
 .cache/
 .hf_cache/
 

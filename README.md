@@ -21,17 +21,40 @@
 - **Custom ML Training & Live Runtime Reranker ([MODEL_CARD.md](MODEL_CARD.md)):** `378` reviewed EN/TE/HI `v2` queries (`126/126/126`) split strictly by `paraphrase_group_id` (`train=225`, `val=72`, `test=81`, zero leakage; `306` v1 preserved), plus Roman Telugu & Hinglish phrase normalization (`expand_roman_indic_hints`), PyTorch InfoNCE contrastive negative baseline (disabled), and **PyTorch `PairwiseRerankerMLP-v2`** (`reranker_v2.pt`, `193` params, **`0.9403 MRR` / `0.8889 R@1` / `0.9877 R@3` / `11.62 ms`** on 81 unseen held-out test queries) wired live into `StoryGuidanceEngine` and `POST /v1/guidance`. Ready-to-run Colab notebook at [ARM_SWADHYAYA_Colab_FineTune_E5.ipynb](ml/training/ARM_SWADHYAYA_Colab_FineTune_E5.ipynb).
 - **Free Deployment Manifests ([FREE_DEPLOYMENT_GUIDE.md](deployment/FREE_DEPLOYMENT_GUIDE.md), [COST_REGISTER.md](COST_REGISTER.md)):** Single-container Hugging Face Spaces Dockerfile ([Dockerfile.hf-spaces](deployment/Dockerfile.hf-spaces), port `7860`, non-root), CPU-only Streamlit Cloud manifest ([requirements-cloud.txt](deployment/requirements-cloud.txt)), `CORS_ALLOW_ORIGINS` env support for split static Pages, and **₹0** expenditure.
 
-## Quickstart (Local)
+## Unified Architecture (No Manual Linking Needed)
 
-```powershell
-cd adhi-tattva
-python -m pip install -r requirements.txt
-npm --prefix frontend_react install
-npm --prefix frontend_react run build
-python -m pytest -v
-python run_api.py        # FastAPI + React UI (http://127.0.0.1:8000/app/) & PWA (/pwa/)
-python run_app.py        # Streamlit Web UI (http://127.0.0.1:8501)
-```
+Frontend, Backend, and Database already run **together inside one process** on port `8000`:
+
+1. **Frontend + Backend (`run_api.py`):** FastAPI serves both the `/v1/*` AI endpoints and the built React SPA at `http://127.0.0.1:8000/app/` (`frontend_react/dist/`) using relative same-origin API calls (`""`), so there is zero CORS configuration or separate frontend server linking needed.
+2. **Database (`data/*` + `data/tmp/adhi_tattva_sessions.db`):** Public scriptures & stories load automatically from versioned JSONL files (`data/`). User sessions stay ephemeral in RAM by default and automatically use embedded **SQLite WAL + Fernet (`ENC1:`) encryption at rest** when consent is enabled — **zero external database server (MySQL/Postgres) setup is required** for single-node local or free MVP hosting.
+
+## One-Click Quickstart (Local)
+
+- **Easiest (Windows double-click or terminal):** Double-click [START_ARM_SWADHYAYA.bat](START_ARM_SWADHYAYA.bat) or run:
+  ```powershell
+  cd adhi-tattva
+  python start_arm_swadhyaya.py
+  ```
+  This automatically detects if the server is already running (avoiding duplicate port errors), builds the React SPA if needed, starts the unified server (`127.0.0.1:8000`), waits for `/ready`, and opens `http://127.0.0.1:8000/app/` immediately.
+
+- **Manual / Development Commands:**
+  ```powershell
+  cd adhi-tattva
+  python -m pip install -r requirements.txt
+  npm --prefix frontend_react install
+  npm --prefix frontend_react run build
+  python -m pytest -v
+  python run_api.py        # FastAPI + React UI (http://127.0.0.1:8000/app/) & PWA (/pwa/)
+  python run_app.py        # Alternative Streamlit UI (http://127.0.0.1:8501)
+  ```
+
+## How to Deploy Free (₹0)
+
+Full details live in [deployment/FREE_DEPLOYMENT_GUIDE.md](deployment/FREE_DEPLOYMENT_GUIDE.md):
+
+- **Option 1 — Hugging Face Spaces (Docker, Recommended Full-Stack):** Create a new **Docker Space** (`₹0` CPU Basic, 16 GB RAM), upload this repo using [deployment/Dockerfile.hf-spaces](deployment/Dockerfile.hf-spaces) (`EXPOSE 7860`), and optionally add `ADHI_SESSION_KEY` in Space Secrets for persistent encrypted SQLite key continuity.
+- **Option 2 — Streamlit Community Cloud:** Connect GitHub repo → point dependency file to [deployment/requirements-cloud.txt](deployment/requirements-cloud.txt) (`--extra-index-url https://download.pytorch.org/whl/cpu`) and main file to `app.py`.
+- **Option 3 — Cloudflare Pages + External Backend:** Static hosts cannot run Python/FastAPI; build `frontend_react` with `VITE_API_BASE_URL=https://<your-backend-url>` and set `CORS_ALLOW_ORIGINS=https://<your-pages-url>` on the backend.
 
 ## Documentation & Audit Reports
 
