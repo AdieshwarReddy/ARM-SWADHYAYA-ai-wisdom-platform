@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import secrets
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
@@ -41,6 +42,8 @@ class PrivacySessionStore:
     def _ensure_db(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(self.db_path), timeout=5.0)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=5000")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS user_sessions (
@@ -50,6 +53,9 @@ class PrivacySessionStore:
                 retention_expires_at TEXT NOT NULL
             )
             """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_user_sessions_expires ON user_sessions(retention_expires_at)"
         )
         conn.commit()
         return conn
@@ -75,7 +81,7 @@ class PrivacySessionStore:
             return self._ephemeral_sessions[session_id]
         if not self.db_path.exists():
             return None
-        with self._ensure_db() as conn:
+        with closing(self._ensure_db()) as conn:
             row = conn.execute(
                 "SELECT payload_json, retention_expires_at FROM user_sessions WHERE session_id = ?",
                 (session_id,),
@@ -135,6 +141,33 @@ class PrivacySessionStore:
             update={"saved_story_ids": [*session.saved_story_ids, story_id]}
         )
         return self._save_session_state(updated)
+
+    def remove_verse(self, session: UserSessionRecord, verse_id: str) -> UserSessionRecord:
+        """Unbookmark a verse ID from the active session."""
+        updated = session.model_copy(
+            update={"saved_verse_ids": [vid for vid in session.saved_verse_ids if vid != verse_id]}
+        )
+        return self._save_session_state(updated)
+
+    def remove_story(self, session: UserSessionRecord, story_id: str) -> UserSessionRecord:
+        """Unbookmark a story ID from the active session."""
+        updated = session.model_copy(
+            update={"saved_story_ids": [sid for sid in session.saved_story_ids if sid != story_id]}
+        )
+        return self._save_session_state(updated)
+
+    def purge_expired_sessions(self) -> int:
+        """Actively remove any persisted SQLite sessions past retention_expires_at."""
+        if not self.db_path.exists():
+            return 0
+        now_iso = _utc_now_iso()
+        with closing(self._ensure_db()) as conn:
+            cur = conn.execute(
+                "DELETE FROM user_sessions WHERE retention_expires_at < ?",
+                (now_iso,),
+            )
+            conn.commit()
+            return int(cur.rowcount or 0)
 
     def add_reflection(
         self,
@@ -210,7 +243,7 @@ class PrivacySessionStore:
         expires = session.retention_expires_at or (
             datetime.now(timezone.utc) + timedelta(days=self.retention_days)
         ).isoformat()
-        with self._ensure_db() as conn:
+        with closing(self._ensure_db()) as conn:
             conn.execute(
                 """
                 INSERT INTO user_sessions (session_id, payload_json, updated_at, retention_expires_at)
@@ -232,7 +265,7 @@ class PrivacySessionStore:
     def _delete_from_sqlite(self, session_id: str) -> None:
         if not self.db_path.exists():
             return
-        with self._ensure_db() as conn:
+        with closing(self._ensure_db()) as conn:
             conn.execute("DELETE FROM user_sessions WHERE session_id = ?", (session_id,))
             conn.commit()
 

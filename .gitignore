@@ -54,6 +54,10 @@ ml/checkpoints/
 .coverage
 htmlcov/
 
+# Node / React frontend
+node_modules/
+*.tsbuildinfo
+
 # Streamlit local secrets
 .streamlit/secrets.toml
 

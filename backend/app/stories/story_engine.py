@@ -70,6 +70,26 @@ class StoryGuidanceEngine:
 
         history = conversation_history or []
         analysis, is_followup = enrich_followup_analysis(safety.sanitized_query, history)
+
+        if analysis.requested_verse_refs:
+            has_matching_verse = any(
+                ref in v.canonical_ref or f"{v.section_number}.{v.verse_number}" == ref
+                for ref in analysis.requested_verse_refs
+                for v in self.corpus.verses
+            )
+            if not has_matching_verse:
+                return GuidanceResponse(
+                    status="no_match",
+                    language=language,
+                    mode=mode,
+                    detected_themes=analysis.detected_themes,
+                    error_key="unknown_verse_ref",
+                    is_followup=is_followup,
+                    requires_professional_note=safety.requires_professional_note,
+                    citations_verified=True,
+                    response_latency_ms=_elapsed_ms(started),
+                )
+
         effective_strategy = (
             "hybrid_rrf_reranked"
             if (self.use_reranker and self.retriever.reranker_available)

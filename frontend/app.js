@@ -10,6 +10,18 @@
       graphHeading: "Wisdom Knowledge Graph Summary",
       listen: "Listen (Browser Speech)",
       offlineHint: "FastAPI backend unreachable — verify python run_api.py is running locally.",
+      navAsk: "Ask Tattva",
+      navDaily: "Daily Wisdom",
+      navLibrary: "Scripture Library",
+      navGraph: "Knowledge Graph",
+      askBtn: "Find Guidance",
+      apiLabel: "FastAPI Backend URL (local or deployed):",
+      checkHealthBtn: "Check API",
+      understanding: "Understanding & Context",
+      storyHeading: "Relevant Authentic Story",
+      crisisHeading: "Immediate Safety Support",
+      crisisBody: "If you are in immediate danger or severe distress, please contact local emergency services or a crisis helpline (India Tele-MANAS: 14416, Kiran: 1800-599-0019).",
+      noMatch: "No verified matching story was found in the current seed corpus for that specific reference or phrasing.",
     },
     te: {
       subtitle: "ప్రాచీన విజ్ఞానం. ఆధునిక మేధస్సు.",
@@ -19,6 +31,18 @@
       graphHeading: "విజ్ఞాన సంబంధాల గ్రాఫ్",
       listen: "వినండి (Web Speech)",
       offlineHint: "FastAPI సర్వర్ అందుబాటులో లేదు — python run_api.py ప్రారంభించండి.",
+      navAsk: "తత్త్వాన్ని అడగండి",
+      navDaily: "నేటి శ్లోకం",
+      navLibrary: "గ్రంథాలయం",
+      navGraph: "విజ్ఞాన గ్రాఫ్",
+      askBtn: "మార్గదర్శనం పొందండి",
+      apiLabel: "FastAPI సర్వర్ URL:",
+      checkHealthBtn: "API తనిఖీ",
+      understanding: "పరిస్థితి & సందర్భం",
+      storyHeading: "సందర్భానికి తగిన ప్రామాణిక కథ",
+      crisisHeading: "తక్షణ భద్రత & సహాయం",
+      crisisBody: "మీరు తీవ్ర మనోవేదనలో ఉంటే దయచేసి సహాయవాణిని సంప్రదించండి (Tele-MANAS: 14416, Kiran: 1800-599-0019).",
+      noMatch: "ఈ అభ్యర్థనకు సరిపోయే ధృవీకరించబడిన శ్లోకం/కథ ప్రస్తుత సంగ్రహంలో కనుగొనబడలేదు.",
     },
     hi: {
       subtitle: "प्राचीन ज्ञान, आधुनिक बुद्धिमत्ता।",
@@ -28,6 +52,18 @@
       graphHeading: "ज्ञान संबंध ग्राफ",
       listen: "सुनें (Web Speech)",
       offlineHint: "FastAPI सर्वर उपलब्ध नहीं है — कृपया python run_api.py चलाएँ।",
+      navAsk: "तत्त्व से पूछें",
+      navDaily: "दैनिक श्लोक",
+      navLibrary: "शास्त्र पुस्तकालय",
+      navGraph: "ज्ञान ग्राफ",
+      askBtn: "मार्गदर्शन प्राप्त करें",
+      apiLabel: "FastAPI सर्वर URL:",
+      checkHealthBtn: "API जाँचें",
+      understanding: "स्थिति की समझ",
+      storyHeading: "उपयुक्त प्रामाणिक कथा",
+      crisisHeading: "तत्काल सुरक्षा सहायता",
+      crisisBody: "यदि आप गंभीर संकट में हैं, तो कृपया हेल्पलाइन से संपर्क करें (Tele-MANAS: 14416, Kiran: 1800-599-0019)।",
+      noMatch: "इस प्रश्न या श्लोक संदर्भ के लिए वर्तमान सत्यापित संग्रह में कोई मिलान नहीं मिला।",
     },
   };
 
@@ -53,6 +89,19 @@
     el("dailyHeading").textContent = t.dailyHeading;
     el("libraryHeading").textContent = t.libraryHeading;
     el("graphHeading").textContent = t.graphHeading;
+    el("navAsk").textContent = t.navAsk;
+    el("navDaily").textContent = t.navDaily;
+    el("navLibrary").textContent = t.navLibrary;
+    el("navGraph").textContent = t.navGraph;
+    el("askBtn").textContent = t.askBtn;
+    el("apiLabel").textContent = t.apiLabel;
+    el("checkHealthBtn").textContent = t.checkHealthBtn;
+  }
+
+  function locField(obj) {
+    if (!obj) return "";
+    if (typeof obj === "string") return obj;
+    return obj[currentLang] || obj.en || "";
   }
 
   function speakText(text) {
@@ -114,32 +163,51 @@
       const data = await resp.json();
       stack.replaceChildren();
 
-      if (data.is_crisis_response) {
+      if (data.crisis_detected || data.status === "crisis_priority") {
         const alertCard = document.createElement("div");
         alertCard.className = "card";
-        alertCard.appendChild(textNode("h3", data.understanding));
-        alertCard.appendChild(textNode("p", data.safety_notice || ""));
+        alertCard.appendChild(textNode("h3", I18N[currentLang].crisisHeading));
+        alertCard.appendChild(textNode("p", I18N[currentLang].crisisBody));
         stack.appendChild(alertCard);
+        return;
+      }
+
+      if (data.status === "no_match" || data.status === "invalid_input" || !data.primary_story) {
+        const noMatchCard = document.createElement("div");
+        noMatchCard.className = "card";
+        noMatchCard.appendChild(textNode("h3", I18N[currentLang].understanding));
+        noMatchCard.appendChild(textNode("p", I18N[currentLang].noMatch));
+        stack.appendChild(noMatchCard);
         return;
       }
 
       const understandCard = document.createElement("div");
       understandCard.className = "card";
-      understandCard.appendChild(textNode("h3", "Understanding"));
-      understandCard.appendChild(textNode("p", data.understanding));
+      understandCard.appendChild(textNode("h3", I18N[currentLang].understanding));
+      understandCard.appendChild(textNode("p", data.generated_synthesis || ""));
+      if (data.explanation && data.explanation.retrieval_strategy) {
+        understandCard.appendChild(
+          textNode("div", "Strategy: " + data.explanation.retrieval_strategy + " • Citations Verified: " + String(data.citations_verified), "status-pill")
+        );
+      }
       stack.appendChild(understandCard);
 
-      if (data.story) {
+      const storyObj = data.primary_story && data.primary_story.story ? data.primary_story.story : null;
+      if (storyObj) {
         const sCard = document.createElement("div");
         sCard.className = "card";
-        sCard.appendChild(textNode("h3", data.story.title));
-        sCard.appendChild(textNode("p", data.story.summary));
-        sCard.appendChild(textNode("p", data.story.connection_to_problem));
+        sCard.appendChild(textNode("h3", I18N[currentLang].storyHeading + ": " + locField(storyObj.title)));
+        sCard.appendChild(textNode("p", locField(storyObj.summary)));
+        sCard.appendChild(textNode("p", locField(storyObj.modern_applications)));
+        const listenStory = textNode("button", I18N[currentLang].listen, "btn-secondary");
+        listenStory.type = "button";
+        listenStory.addEventListener("click", () => speakText(locField(storyObj.summary)));
+        sCard.appendChild(listenStory);
         stack.appendChild(sCard);
       }
 
-      if (Array.isArray(data.verses)) {
-        data.verses.forEach((v) => renderVerseBlock(stack, v));
+      if (Array.isArray(data.supporting_verses)) {
+        data.supporting_verses.forEach((v) => renderVerseBlock(stack, v));
       }
     } catch (_err) {
       stack.replaceChildren(textNode("div", I18N[currentLang].offlineHint, "card"));

@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Optional
 
 
@@ -47,33 +47,37 @@ class PublicTTLCache:
 
 @dataclass
 class CircuitBreaker:
-    """Protects optional generative inference from cascading failures under overload."""
+    """Thread-safe breaker protecting guidance inference from cascading overload failures."""
 
     failure_threshold: int = 3
     recovery_timeout_seconds: float = 30.0
     state: str = "closed"  # "closed" | "open" | "half_open"
     consecutive_failures: int = 0
     opened_at: float = 0.0
+    _lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
 
     def allow(self, now: Optional[float] = None) -> bool:
         ts = now if now is not None else time.monotonic()
-        if self.state == "closed":
-            return True
-        if self.state == "open":
-            if ts - self.opened_at >= self.recovery_timeout_seconds:
-                self.state = "half_open"
+        with self._lock:
+            if self.state == "closed":
                 return True
-            return False
-        return True  # half_open trial
+            if self.state == "open":
+                if ts - self.opened_at >= self.recovery_timeout_seconds:
+                    self.state = "half_open"
+                    return True
+                return False
+            return True  # half_open trial
 
     def record_success(self) -> None:
-        self.consecutive_failures = 0
-        self.state = "closed"
+        with self._lock:
+            self.consecutive_failures = 0
+            self.state = "closed"
 
     def record_failure(self, now: Optional[float] = None) -> None:
         ts = now if now is not None else time.monotonic()
-        self.consecutive_failures += 1
-        if self.state == "half_open" or self.consecutive_failures >= self.failure_threshold:
-            self.state = "open"
-            self.opened_at = ts
+        with self._lock:
+            self.consecutive_failures += 1
+            if self.state == "half_open" or self.consecutive_failures >= self.failure_threshold:
+                self.state = "open"
+                self.opened_at = ts
 

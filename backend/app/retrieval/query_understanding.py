@@ -30,6 +30,16 @@ CHARACTER_ALIASES: dict[str, tuple[str, ...]] = {
     "Damayanti": ("damayanti", "दमयंती", "దమయంతి"),
 }
 
+_CHARACTER_PATTERNS: dict[str, tuple[re.Pattern[str] | str, ...]] = {
+    canonical: tuple(
+        re.compile(rf"\b{re.escape(alias)}\b") if alias.isascii() else alias
+        for alias in aliases
+    )
+    for canonical, aliases in CHARACTER_ALIASES.items()
+}
+
+_EXPLICIT_VERSE_NUM_RE = re.compile(r"\b(\d{1,3}\.\d{1,3}(?:\.\d{1,3})?)\b")
+
 _SCRIPTURE_LOOKUP_RE = re.compile(
     r"\b(chapter|verse|shloka|sloka|kanda|sarga|bg\s*\d|gita\s*\d+\.\d+|\d+\.\d+)\b|"
     r"(అధ్యాయం|శ్లోకం|కాండ|अध्याय|श्लोक|कांड)",
@@ -50,6 +60,7 @@ class QueryAnalysis:
     intent: str
     detected_themes: list[str] = field(default_factory=list)
     mentioned_characters: list[str] = field(default_factory=list)
+    requested_verse_refs: tuple[str, ...] = ()
 
 
 def normalize_query(text: str) -> str:
@@ -67,11 +78,15 @@ def analyze_query(raw_query: str) -> QueryAnalysis:
 
     characters = [
         canonical
-        for canonical, aliases in CHARACTER_ALIASES.items()
-        if any(alias in lowered for alias in aliases)
+        for canonical, patterns in _CHARACTER_PATTERNS.items()
+        if any(
+            (pat.search(lowered) if isinstance(pat, re.Pattern) else pat in lowered)
+            for pat in patterns
+        )
     ]
+    verse_refs = tuple(_EXPLICIT_VERSE_NUM_RE.findall(norm))
 
-    if _SCRIPTURE_LOOKUP_RE.search(norm):
+    if _SCRIPTURE_LOOKUP_RE.search(norm) or verse_refs:
         intent = "scripture_lookup"
     elif characters and not themes:
         intent = "character_inquiry"
@@ -86,5 +101,6 @@ def analyze_query(raw_query: str) -> QueryAnalysis:
         intent=intent,
         detected_themes=themes,
         mentioned_characters=characters,
+        requested_verse_refs=verse_refs,
     )
 

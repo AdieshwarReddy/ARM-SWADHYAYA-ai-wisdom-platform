@@ -8,9 +8,11 @@ from backend.app.database.schemas import ConversationTurn
 from backend.app.retrieval.query_understanding import QueryAnalysis, analyze_query
 
 _FOLLOWUP_CUES_RE = re.compile(
-    r"\b(more|explain|elaborate|meaning|practically|another|follow\s*up|that\s+story|this\s+verse|this\s+shloka|why\s+did)\b|"
-    r"(మరింత|వివరించండి|అర్థం|ఆ\s+కథ|ఈ\s+శ్లోకం|అందులో)|"
-    r"(और\s+बताएँ|विस्तार|अर्थ|उस\s+कथा|इस\s+श्लोक|क्यों)",
+    r"\b(more|explain|elaborate|meaning|practically|practice|apply|another|follow\s*up|"
+    r"that\s+story|this\s+verse|this\s+shloka|why\s+did|based\s+on\s+this|every\s+morning|"
+    r"what\s+should\s+i\s+practice|how\s+can\s+i\s+apply)\b|"
+    r"(మరింత|వివరించండి|అర్థం|ఆ\s+కథ|ఈ\s+శ్లోకం|అందులో|దీని\s*ఆధారంగా)|"
+    r"(और\s+बताएँ|विस्तार|अर्थ|उस\s+कथा|इस\s+श्लोक|क्यों|इसके\s+आधार\s+पर)",
     re.IGNORECASE,
 )
 

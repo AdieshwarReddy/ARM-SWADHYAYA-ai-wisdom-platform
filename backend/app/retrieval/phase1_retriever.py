@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -370,12 +371,25 @@ THEME_KEYWORDS: dict[str, tuple[str, ...]] = {
 }
 
 
+_THEME_PATTERNS: dict[str, tuple[re.Pattern[str] | str, ...]] = {
+    theme_id: tuple(
+        re.compile(rf"\b{re.escape(kw)}\b") if kw.isascii() else kw
+        for kw in keywords
+    )
+    for theme_id, keywords in THEME_KEYWORDS.items()
+}
+
+
 def classify_problem_themes(query: str) -> list[str]:
-    """Classify a user situation into one or more relevant life themes."""
+    """Classify a user situation into one or more relevant life themes using boundary-safe matching."""
     lowered = query.lower()
     scores: list[tuple[int, str]] = []
-    for theme_id, keywords in THEME_KEYWORDS.items():
-        hits = sum(1 for kw in keywords if kw in lowered)
+    for theme_id, patterns in _THEME_PATTERNS.items():
+        hits = sum(
+            1
+            for pat in patterns
+            if (pat.search(lowered) if isinstance(pat, re.Pattern) else pat in lowered)
+        )
         if hits > 0:
             scores.append((hits, theme_id))
     scores.sort(key=lambda item: (-item[0], item[1]))

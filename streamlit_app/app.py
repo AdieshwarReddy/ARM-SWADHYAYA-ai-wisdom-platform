@@ -486,7 +486,7 @@ def _render_guidance_response(
         return
 
     if response.status == "no_match" or response.primary_story is None:
-        st.info(get_text(lang, "no_match_notice"))
+        st.info(get_text(lang, response.error_key or "no_match_notice"))
         if response.requires_professional_note:
             st.warning(get_text(lang, "medical_note"))
         return
