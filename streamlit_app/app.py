@@ -1,7 +1,8 @@
-"""ADHI TATTVA — Phase 1 Streamlit Application."""
+"""ARM SWADHYAYA AI — Streamlit Web Application."""
 
 from __future__ import annotations
 
+import base64
 import json
 import sys
 from pathlib import Path
@@ -90,52 +91,52 @@ def _init_state() -> None:
 
 
 def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
-    """Inject brand palette grounded in color psychology (Trust Blue, Calm Ivory, Clarity Gold, Warm Saffron, Peaceful Sage)."""
+    """Inject ARM SWADHYAYA AI brand palette (#101A29, #FAF5E9, #C6A064, #D68B42, #426B58) with accessible contrast."""
     base_font = "19px" if large_text else "16px"
     shloka_font = "1.35rem" if large_text else "1.18rem"
     color_scheme = "dark" if theme_mode == "dark" else "light"
 
     if theme_mode == "dark":
-        bg = "#0B172A"
-        sidebar_bg = "#0F1F38"
-        card_bg = "#132642"
-        shloka_bg = "#183052"
-        input_bg = "#132642"
-        text_main = "#F5F0E6"
+        bg = "#101A29"
+        sidebar_bg = "#0C1420"
+        card_bg = "#16243A"
+        shloka_bg = "#1D304D"
+        input_bg = "#16243A"
+        text_main = "#FAF5E9"
         text_muted = "#C4D1E3"
-        border = "#2B4872"
-        input_border = "#375B8D"
-        accent_trust = "#4D88D6"
-        accent_gold = "#E0B450"
-        accent_saffron = "#E8833A"
-        accent_saffron_hover = "#D66F26"
-        accent_peace = "#56C296"
-        peace_bg = "#12342C"
-        accent_wise = "#B29FF0"
-        btn_sec_bg = "#183052"
-        btn_sec_hover_bg = "#213F6B"
-        btn_sec_text = "#F5F0E6"
+        border = "#283B58"
+        input_border = "#354F73"
+        accent_trust = "#C6A064"
+        accent_gold = "#C6A064"
+        accent_saffron = "#D68B42"
+        accent_saffron_hover = "#C27932"
+        accent_peace = "#426B58"
+        peace_bg = "#132922"
+        accent_wise = "#E6C994"
+        btn_sec_bg = "#182840"
+        btn_sec_hover_bg = "#213656"
+        btn_sec_text = "#FAF5E9"
         btn_disabled_bg = "#11223B"
         btn_disabled_text = "#8BA0BD"
     else:
         bg = "#FAF6EE"
         sidebar_bg = "#F4EFE4"
         card_bg = "#FFFFFF"
-        shloka_bg = "#F4EFE4"
+        shloka_bg = "#F6EFE0"
         input_bg = "#FFFFFF"
         text_main = "#142B4D"
         text_muted = "#475D7C"
-        border = "#DDD0B8"
-        input_border = "#C8B89A"
-        accent_trust = "#1D4B8F"
-        accent_gold = "#C28F2C"
+        border = "#DFD3B8"
+        input_border = "#C6B692"
+        accent_trust = "#142B4D"
+        accent_gold = "#C6A064"
         accent_saffron = "#C8611A"
         accent_saffron_hover = "#A94D0E"
-        accent_peace = "#21684B"
-        peace_bg = "#ECF7F1"
-        accent_wise = "#55428A"
+        accent_peace = "#426B58"
+        peace_bg = "#ECF5F0"
+        accent_wise = "#8C692F"
         btn_sec_bg = "#FFFDF9"
-        btn_sec_hover_bg = "#EEF3FA"
+        btn_sec_hover_bg = "#F1EAD8"
         btn_sec_text = "#142B4D"
         btn_disabled_bg = "#EDE6D8"
         btn_disabled_text = "#5C6D84"
@@ -314,23 +315,40 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
             border-radius: 10px;
         }}
         .adhi-hero {{
-            background: linear-gradient(135deg, #132C52 0%, #1F457E 100%);
-            color: #FAF6EE !important;
-            padding: 1.35rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.15rem;
+            background: linear-gradient(135deg, #101A29 0%, #1B2C45 100%);
+            color: #FAF5E9 !important;
+            padding: 1.15rem 1.4rem;
             border-radius: 14px;
+            border: 1px solid rgba(198, 160, 100, 0.45);
             border-bottom: 3px solid {accent_gold};
-            margin-bottom: 1rem;
+            margin-bottom: 0.9rem;
             overflow-wrap: anywhere;
-            box-shadow: 0 4px 14px rgba(19, 44, 82, 0.14);
+            box-shadow: 0 6px 18px rgba(16, 26, 41, 0.16);
+        }}
+        .adhi-hero-text {{
+            flex: 1;
+            min-width: 0;
+        }}
+        .adhi-hero-art {{
+            width: 112px;
+            height: 76px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid rgba(198, 160, 100, 0.55);
+            flex-shrink: 0;
         }}
         .adhi-hero h1 {{
             margin: 0;
-            font-size: 1.75rem;
+            font-size: 1.65rem;
             letter-spacing: 0.04em;
-            color: #FAF6EE !important;
+            color: #FAF5E9 !important;
         }}
         .adhi-hero p {{
-            margin: 0.3rem 0 0 0;
+            margin: 0.25rem 0 0 0;
             color: #E7DEC8 !important;
         }}
         .adhi-card {{
@@ -392,10 +410,14 @@ def _inject_brand_css(theme_mode: str, large_text: bool) -> None:
         }}
         @media (max-width: 768px) {{
             .adhi-hero {{
-                padding: 1rem 1.1rem;
+                padding: 0.95rem 1.05rem;
             }}
             .adhi-hero h1 {{
-                font-size: 1.42rem;
+                font-size: 1.38rem;
+            }}
+            .adhi-hero-art {{
+                width: 84px;
+                height: 60px;
             }}
             .adhi-card, .adhi-shloka-box {{
                 padding: 0.85rem 0.95rem;
@@ -465,7 +487,7 @@ def _format_markdown_export(response: GuidanceResponse, lang: str) -> str:
         return ""
     story = response.primary_story.story
     lines = [
-        f"# ADHI TATTVA — {_localized(story.title, lang)}",
+        f"# ARM SWADHYAYA AI — {_localized(story.title, lang)}",
         f"**Source:** {story.source_work} ({story.section})",
         f"**Generation Mode:** {response.generation_mode}",
         "",
@@ -623,7 +645,7 @@ def _render_guidance_response(
         st.download_button(
             label=get_text(lang, "download_answer_btn"),
             data=_format_markdown_export(response, lang),
-            file_name=f"adhi_tattva_{story.story_id}.md",
+            file_name=f"arm_swadhyaya_{story.story_id}.md",
             mime="text/markdown",
             key=f"dl_{story.story_id}_{response.mode}",
         )
@@ -930,7 +952,7 @@ def _render_daily_page(corpus: VerifiedCorpus, lang: str) -> None:
     st.download_button(
         label=get_text(lang, "share_card_btn"),
         data=card_txt,
-        file_name=f"adhi_tattva_daily_{bundle.day_iso}.txt",
+        file_name=f"arm_swadhyaya_daily_{bundle.day_iso}.txt",
         mime="text/plain",
     )
 
@@ -1174,7 +1196,7 @@ def _render_saved_privacy_page(
         st.download_button(
             label=get_text(lang, "export_btn"),
             data=export_payload,
-            file_name="adhi_tattva_session_export.json",
+            file_name="arm_swadhyaya_session_export.json",
             mime="application/json",
         )
     with col_off:
@@ -1182,7 +1204,7 @@ def _render_saved_privacy_page(
         st.download_button(
             label=get_text(lang, "offline_export_btn"),
             data=offline_json,
-            file_name="adhi_tattva_offline_corpus.json",
+            file_name="arm_swadhyaya_offline_corpus.json",
             mime="application/json",
         )
     with col_del:
@@ -1211,10 +1233,23 @@ def _render_about_page(corpus: VerifiedCorpus, lang: str) -> None:
             )
 
 
+def _hero_art_tag(theme_mode: str) -> str:
+    """Load bespoke non-watermarked hero artwork as inline base64 thumbnail if available."""
+    filename = "hero-mandala-dark.jpg" if theme_mode == "dark" else "hero-temple-light.jpg"
+    asset_path = PROJECT_ROOT / "frontend_react" / "public" / "assets" / filename
+    if not asset_path.exists():
+        return ""
+    encoded = base64.b64encode(asset_path.read_bytes()).decode("ascii")
+    return (
+        f'<img class="adhi-hero-art" src="data:image/jpeg;base64,{encoded}" '
+        f'alt="ARM SWADHYAYA AI artwork" />'
+    )
+
+
 def main() -> None:
     st.set_page_config(
-        page_title="ADHI TATTVA — Ancient Wisdom. Modern Intelligence.",
-        page_icon="🪔",
+        page_title="ARM SWADHYAYA AI — Ancient Wisdom. Modern Intelligence.",
+        page_icon="🕉️",
         layout="wide",
     )
     _init_state()
@@ -1223,6 +1258,13 @@ def main() -> None:
     session = st.session_state["user_session"]
 
     with st.sidebar:
+        st.markdown(
+            "### 🕉️ ARM SWADHYAYA AI\n"
+            "<span style='font-size:0.82rem;opacity:0.82;'>"
+            "स्वाध्याय • స్వాధ్యాయం · Private session"
+            "</span>",
+            unsafe_allow_html=True,
+        )
         lang = st.selectbox(
             get_text(session.preferred_language, "lang_select"),
             options=list(CONFIG.supported_languages),
@@ -1284,13 +1326,17 @@ def main() -> None:
         )
 
     _inject_brand_css(theme_mode=theme_mode, large_text=large_text)
+    hero_art = _hero_art_tag(theme_mode)
 
     st.markdown(
         f"""
         <div class="adhi-hero">
-            <h1>{get_text(lang, 'brand_title')}</h1>
-            <p>{get_text(lang, 'brand_subtitle')}</p>
-            <p style="font-size:0.92rem; opacity:0.9;">{get_text(lang, 'mission_line')}</p>
+            <div class="adhi-hero-text">
+                <h1>🕉️ {get_text(lang, 'brand_title')}</h1>
+                <p>{get_text(lang, 'brand_subtitle')}</p>
+                <p style="font-size:0.9rem; opacity:0.9;">{get_text(lang, 'mission_line')}</p>
+            </div>
+            {hero_art}
         </div>
         <div class="adhi-boundary">{get_text(lang, 'boundary_banner')}</div>
         """,
