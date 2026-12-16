@@ -1,8 +1,8 @@
 # Single-Container Full-Stack Build (Render Free Docker / Local Docker, Non-Root, ₹0 Tier)
 FROM node:20-slim AS frontend-builder
 WORKDIR /web
-COPY frontend_react/package*.json ./
-RUN npm ci --no-audit --no-fund
+COPY frontend_react/package.json ./
+RUN npm install --no-audit --no-fund
 COPY frontend_react/ ./
 RUN npm run build
 

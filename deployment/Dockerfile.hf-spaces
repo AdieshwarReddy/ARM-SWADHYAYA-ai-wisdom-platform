@@ -1,8 +1,8 @@
 # Hugging Face Spaces / Single-Container Full-Stack Build (Port 7860, Non-Root, ₹0 CPU Tier)
 FROM node:20-slim AS frontend-builder
 WORKDIR /web
-COPY frontend_react/package*.json ./
-RUN npm ci --no-audit --no-fund
+COPY frontend_react/package.json ./
+RUN npm install --no-audit --no-fund
 COPY frontend_react/ ./
 RUN npm run build
 
