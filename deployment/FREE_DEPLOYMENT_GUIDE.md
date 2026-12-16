@@ -25,9 +25,9 @@
   - Container disk resets on Space rebuilds/restarts — set `ADHI_SESSION_KEY` via Space Secrets if temporary opted-in SQLite sessions are used, and disclose ephemeral storage.
   - Tesseract/Whisper native packages are absent unless explicitly added to the Dockerfile `apt-get` layer.
 
-### Option B — Streamlit Community Cloud (`app.py` / `run_app.py`)
-- **Manifest:** `deployment/requirements-cloud.txt` (includes `--extra-index-url https://download.pytorch.org/whl/cpu` to avoid CUDA PyTorch bloat on ~1 GB RAM containers).
-- **Suitability:** Serves the 10-screen Streamlit interface at `₹0`. Does **not** expose FastAPI `/v1/*` or the React `/app/` UI.
+### Option B — Streamlit Community Cloud (`streamlit_app/app.py`)
+- **Manifest:** Root `requirements.txt` includes `--extra-index-url https://download.pytorch.org/whl/cpu` and pins `torch==2.6.0+cpu` on Linux `x86_64` to avoid multi-GB CUDA PyTorch wheel bloat on ~1 GB RAM containers (`deployment/requirements-cloud.txt` mirrors the same CPU index).
+- **Suitability:** Serves the 10-screen Streamlit interface (`streamlit_app/app.py`) at `₹0`. Does **not** expose FastAPI `/v1/*` or the React `/app/` UI.
 
 ### Option C — Cloudflare Pages / GitHub Pages + External Backend
 - **Static Folder:** `frontend_react/dist/` (`2.38 MB`) or `frontend/` (`23.8 KB`).
