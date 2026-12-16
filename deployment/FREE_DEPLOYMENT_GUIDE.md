@@ -26,7 +26,7 @@
   - Tesseract/Whisper native packages are absent unless explicitly added to the Dockerfile `apt-get` layer.
 
 ### Option B — Streamlit Community Cloud (`streamlit_app/app.py`)
-- **Manifest:** Root `requirements.txt` includes `--extra-index-url https://download.pytorch.org/whl/cpu` and pins `torch==2.6.0+cpu` on Linux `x86_64` to avoid multi-GB CUDA PyTorch wheel bloat on ~1 GB RAM containers (`deployment/requirements-cloud.txt` mirrors the same CPU index).
+- **Manifest:** Root `requirements.txt` includes `--extra-index-url https://download.pytorch.org/whl/cpu` with `torch>=2.5.0,<3.0.0` (compatible across Python 3.11–3.14 cloud containers; `deployment/requirements-cloud.txt` mirrors the CPU index).
 - **Suitability:** Serves the 10-screen Streamlit interface (`streamlit_app/app.py`) at `₹0`. Does **not** expose FastAPI `/v1/*` or the React `/app/` UI.
 
 ### Option C — Cloudflare Pages / GitHub Pages + External Backend

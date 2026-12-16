@@ -53,7 +53,7 @@ Frontend, Backend, and Database already run **together inside one process** on p
 Full details live in [deployment/FREE_DEPLOYMENT_GUIDE.md](deployment/FREE_DEPLOYMENT_GUIDE.md):
 
 - **Option 1 — Hugging Face Spaces (Docker, Recommended Full-Stack):** Create a new **Docker Space** (`₹0` CPU Basic, 16 GB RAM), upload this repo using [deployment/Dockerfile.hf-spaces](deployment/Dockerfile.hf-spaces) (`EXPOSE 7860`), and optionally add `ADHI_SESSION_KEY` in Space Secrets for persistent encrypted SQLite key continuity.
-- **Option 2 — Streamlit Community Cloud:** Connect GitHub repo → set **Main file path** to `streamlit_app/app.py` (root `requirements.txt` now pins `--extra-index-url https://download.pytorch.org/whl/cpu` with `torch==2.6.0+cpu` for lightweight ~1 GB container installs).
+- **Option 2 — Streamlit Community Cloud:** Connect GitHub repo → set **Main file path** to `streamlit_app/app.py` (root `requirements.txt` supports Python 3.11–3.14 via `--extra-index-url https://download.pytorch.org/whl/cpu`).
 - **Option 3 — Cloudflare Pages + External Backend:** Static hosts cannot run Python/FastAPI; build `frontend_react` with `VITE_API_BASE_URL=https://<your-backend-url>` and set `CORS_ALLOW_ORIGINS=https://<your-pages-url>` on the backend.
 
 ## Documentation & Audit Reports

@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import os
+import sys
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from backend.app.api.main import create_app
 from backend.app.core.config import CONFIG
+from backend.app.core.env_isolation import isolate_foreign_venvs
 
 
 def test_free_deployment_manifests_and_dockerignore_hygiene() -> None:
@@ -51,4 +56,18 @@ def test_one_click_unified_launcher_exists() -> None:
     launcher = (root / "start_arm_swadhyaya.py").read_text(encoding="utf-8")
     assert "http://127.0.0.1:8000/app/" in launcher
     assert "run_api.py" in launcher
+
+
+def test_env_isolation_preserves_active_venv_and_drops_foreign_venv(monkeypatch) -> None:
+    root = Path(os.path.abspath("/mount/src/arm-swadhyaya-ai-wisdom-platform"))
+    active_site = os.path.abspath("/home/adminuser/venv/lib/python3.14/site-packages")
+    foreign_site = os.path.abspath("/other/project/venv/lib/python3.14/site-packages")
+    monkeypatch.setattr(sys, "prefix", os.path.abspath("/home/adminuser/venv"))
+    monkeypatch.setattr(sys, "base_prefix", os.path.abspath("/usr/local"))
+    monkeypatch.setattr(sys, "path", ["", active_site, foreign_site])
+
+    isolate_foreign_venvs(root)
+
+    assert active_site in sys.path
+    assert foreign_site not in sys.path
 
